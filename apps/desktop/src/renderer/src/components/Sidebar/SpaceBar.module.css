@@ -6,107 +6,65 @@
   min-height: 40px;
 }
 
-.name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 40%;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
-  color: var(--fg-muted);
-  font-weight: 500;
-}
-
-.name {
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast),
-    transform var(--dur-press) var(--ease-out);
-}
-
-.name:hover {
-  background: var(--surface-hover);
-  color: var(--fg);
-}
-
-.label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.privateMark {
-  flex: 0 0 auto;
-  color: var(--fg-muted);
-}
-
 .dots {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-}
-
-.dotsScroll {
-  display: flex;
-  align-items: center;
   justify-content: safe center;
-  gap: 4px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 2px 6px;
+  padding: 0 4px;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent);
 }
 
-.dotsScroll::-webkit-scrollbar {
+.dots::-webkit-scrollbar {
   display: none;
 }
 
-.dot {
-  flex: 0 0 auto;
-}
-
+/* Every Space keeps the same box; only a dot and the emoji cross-fade, so nothing shifts on switch. */
 .dot {
   position: relative;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  transition:
-    background-color var(--dur) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
-/* The indicator is a pseudo-element so switching never changes the button's box. */
+.dot:active {
+  transform: scale(0.88);
+}
+
 .dot::before {
   content: '';
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: color-mix(in oklab, var(--dot-color, var(--fg-faint)) 55%, var(--fg-faint));
+  background: var(--fg);
+  opacity: 0.28;
   transition:
-    transform var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out-expo),
     opacity var(--dur-fast) var(--ease-out);
 }
 
 .dot:hover::before {
-  transform: scale(1.35);
+  transform: scale(1.4);
+  opacity: 0.5;
 }
 
-.dotActive {
-  background: var(--surface-active);
-  box-shadow: 0 1px 2px rgba(18, 16, 30, 0.08);
+.emoji {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    transform var(--dur-slow) var(--ease-out-expo),
+    opacity var(--dur-fast) var(--ease-out);
 }
 
 .dotActive::before {
@@ -114,66 +72,34 @@
   opacity: 0;
 }
 
-.dotActive > span {
-  animation: dotIn var(--dur) var(--ease-out);
+.dotActive .emoji {
+  opacity: 1;
+  transform: scale(1);
 }
 
-@keyframes dotIn {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.add {
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--fg-faint);
-  border-radius: 50%;
-}
-
-.add {
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast),
-    transform var(--dur-press) var(--ease-out);
-}
-
-.add:hover {
-  background: var(--surface-hover);
-  color: var(--fg);
-}
-
-.actions {
-  display: flex;
-  gap: 2px;
-}
-
-.action {
-  width: 26px;
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--fg-muted);
-}
-
-.action {
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast),
-    transform var(--dur-press) var(--ease-out);
+.dotActive:hover .emoji {
+  transform: scale(1.12);
 }
 
 .action {
   position: relative;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-muted);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.action:hover,
+.actionOn {
+  background: var(--surface-hover);
+  color: var(--fg);
 }
 
 /* Download in flight: a thin ring around the button fills with the average progress. */
@@ -192,10 +118,4 @@
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
-}
-
-.action:hover,
-.actionOn {
-  background: var(--surface-hover);
-  color: var(--fg);
 }

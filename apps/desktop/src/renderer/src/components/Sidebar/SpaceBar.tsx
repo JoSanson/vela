@@ -38,86 +38,74 @@ export function SpaceBar() {
   }, [core.activeSpaceId]);
   return (
     <div className={styles.bar}>
-      <div className={styles.dots} role="group" aria-label={t('shortcut.group.spaces')}>
-        <div
-          className={styles.dotsScroll}
-          ref={dotsRef}
-          onWheel={(e) => {
-            const el = e.currentTarget;
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY;
-          }}
-          data-testid="space-dots"
-        >
-          {core.spaceOrder.map((id, i) => {
-            const sp = core.spaces[id];
-            if (!sp) return null;
-            const isActive = id === rootSpaceId(core, core.activeSpaceId);
-            return (
-              <button
-                key={id}
-                aria-pressed={isActive}
-                aria-label={t('shell.spaceBar.spaceShortcut', { name: sp.name, n: i + 1 })}
-                title={sp.name}
-                className={`${styles.dot} ${isActive ? styles.dotActive : ''}`}
-                style={{ '--dot-color': sp.theme.from } as React.CSSProperties}
-                onClick={() => dispatch({ type: 'space/activate', id, now: Date.now() })}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  void invoke('menu/show', { kind: 'space', id });
-                }}
-                data-space-id={id}
-                data-dnd-space={id}
-              >
-                {isActive ? <span aria-hidden="true">{sp.emoji}</span> : null}
-              </button>
-            );
-          })}
-        </div>
-        <button
-          className={styles.add}
-          aria-label={t('shortcut.allSpaces')}
-          title={t('shell.spaceBar.allSpacesTitle', { shortcut: `${modKey}⇧S` })}
-          onClick={() => void invoke('overlay/show', { kind: 'spaces' })}
-          data-testid="all-spaces"
-        >
-          <Icon name="layers" size={13} />
-        </button>
-        <button
-          className={styles.add}
-          aria-label={t('shortcut.newSpace')}
-          title={t('shell.spaceBar.newSpaceTitle', { shortcut: `${modKey}⇧N` })}
-          onClick={() => editSpace('new')}
-          data-testid="new-space"
-        >
-          <Icon name="plus" size={13} />
-        </button>
+      <button
+        className={`${styles.action} ${downloadsOpen ? styles.actionOn : ''} ${progress !== null ? styles.busy : ''}`}
+        aria-label={
+          progress !== null
+            ? t('shell.spaceBar.downloadsProgress', {
+                pct: new Intl.NumberFormat(t.locale, { style: 'percent' }).format(progress),
+              })
+            : t('shortcut.downloads')
+        }
+        title={t('shell.spaceBar.downloadsTitle', { shortcut: `${modKey}⇧J` })}
+        onClick={() => setDownloadsOpen(!downloadsOpen)}
+        style={{ '--p': `${Math.round((progress ?? 0) * 360)}deg` } as CSSProperties}
+        data-testid="downloads-toggle"
+      >
+        <Icon name="download" size={15} />
+      </button>
+      <div
+        className={styles.dots}
+        ref={dotsRef}
+        role="group"
+        aria-label={t('shortcut.group.spaces')}
+        onWheel={(e) => {
+          const el = e.currentTarget;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY;
+        }}
+        data-testid="space-dots"
+      >
+        {core.spaceOrder.map((id, i) => {
+          const sp = core.spaces[id];
+          if (!sp) return null;
+          const isActive = id === rootSpaceId(core, core.activeSpaceId);
+          return (
+            <button
+              key={id}
+              aria-pressed={isActive}
+              aria-label={t('shell.spaceBar.spaceShortcut', { name: sp.name, n: i + 1 })}
+              title={isActive ? t('shell.spaceBar.allSpacesTitle', { shortcut: `${modKey}⇧S` }) : sp.name}
+              className={`${styles.dot} ${isActive ? styles.dotActive : ''}`}
+              // The active Space is already shown: clicking it opens the palette of every Space.
+              onClick={() =>
+                isActive
+                  ? void invoke('overlay/show', { kind: 'spaces' })
+                  : dispatch({ type: 'space/activate', id, now: Date.now() })
+              }
+              onContextMenu={(e) => {
+                e.preventDefault();
+                void invoke('menu/show', { kind: 'space', id });
+              }}
+              data-space-id={id}
+              data-dnd-space={id}
+              {...(isActive ? { 'data-testid': 'all-spaces' } : {})}
+            >
+              <span className={styles.emoji} aria-hidden="true">
+                {sp.emoji}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <div className={styles.actions}>
-        <button
-          className={`${styles.action} ${downloadsOpen ? styles.actionOn : ''} ${progress !== null ? styles.busy : ''}`}
-          aria-label={
-            progress !== null
-              ? t('shell.spaceBar.downloadsProgress', {
-                  pct: new Intl.NumberFormat(t.locale, { style: 'percent' }).format(progress),
-                })
-              : t('shortcut.downloads')
-          }
-          title={t('shell.spaceBar.downloadsTitle', { shortcut: `${modKey}⇧J` })}
-          onClick={() => setDownloadsOpen(!downloadsOpen)}
-          style={{ '--p': `${Math.round((progress ?? 0) * 360)}deg` } as CSSProperties}
-          data-testid="downloads-toggle"
-        >
-          <Icon name="download" size={15} />
-        </button>
-        <button
-          className={styles.action}
-          aria-label={t('shortcut.settings')}
-          title={t('shortcut.settings')}
-          onClick={() => void invoke('tab/openUrl', { input: 'vela://settings', noAtc: true })}
-        >
-          <Icon name="settings" size={15} />
-        </button>
-      </div>
+      <button
+        className={styles.action}
+        aria-label={t('shortcut.newSpace')}
+        title={t('shell.spaceBar.newSpaceTitle', { shortcut: `${modKey}⇧N` })}
+        onClick={() => editSpace('new')}
+        data-testid="new-space"
+      >
+        <Icon name="plus" size={16} />
+      </button>
     </div>
   );
 }
