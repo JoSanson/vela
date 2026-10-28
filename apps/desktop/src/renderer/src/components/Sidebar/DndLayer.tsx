@@ -23,7 +23,6 @@ export function DndLayer({ dnd }: { dnd: DndState | null }) {
               favicon: dnd.item.favicon,
               emoji: dnd.item.emoji,
               url: dnd.item.url,
-              sleeping: false,
               loading: false,
             }}
             size={14}

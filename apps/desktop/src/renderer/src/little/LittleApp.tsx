@@ -98,7 +98,6 @@ export function LittleApp() {
                 favicon: little.favicon,
                 emoji: null,
                 url: little.url,
-                sleeping: false,
                 loading: little.loading,
               }}
               size={14}
