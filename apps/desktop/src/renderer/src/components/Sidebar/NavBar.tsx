@@ -4,6 +4,7 @@ import { useT } from '../../lib/i18n';
 import { selectActiveTab, useShell } from '../../lib/store';
 import { Icon } from '../Icon';
 import styles from './NavBar.module.css';
+import { WindowControls } from './WindowControls';
 
 export function NavBar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const tab = useShell(selectActiveTab);
@@ -12,9 +13,11 @@ export function NavBar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const fullscreen = useShell((s) => s.fullscreen);
   const t = useT();
   const id = tab?.id;
+  const controls = isMac && !fullscreen;
   return (
-    <div className={`${styles.bar} drag`} data-inset={isMac && !fullscreen ? 'mac' : 'none'}>
+    <div className={`${styles.bar} drag`} data-inset={controls ? 'mac' : 'none'}>
       <div className={styles.group}>
+        {controls && <WindowControls />}
         <button
           className={`${styles.btn} no-drag`}
           onClick={onToggleSidebar}

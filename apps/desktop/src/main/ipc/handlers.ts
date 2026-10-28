@@ -156,7 +156,11 @@ export function registerCoreHandlers(ctx: AppContext): void {
       void ctx.openWindow();
       return undefined;
     }
-    const win = (windows.byShell(event.sender) ?? windows.main)?.win;
+    const win = (
+      windows.byShell(event.sender) ??
+      (overlay.view?.webContents.id === event.sender.id ? overlay.host : null) ??
+      windows.main
+    )?.win;
     if (!win) return undefined;
     switch (action) {
       case 'minimize':

@@ -2,7 +2,7 @@ import type { Id } from '@vela/core';
 import { contentBounds, contentRadius, topBarHeight, type Layout } from '@vela/shared';
 import { BrowserWindow, type Rectangle } from 'electron';
 import { preloadPath, rendererUrl } from '../context';
-import { trustShell } from '../ipc/typed';
+import { emit, trustShell } from '../ipc/typed';
 
 export const TOP_BAR_HEIGHT = topBarHeight(process.platform);
 
@@ -65,6 +65,15 @@ export class MainWindow {
     });
     trustShell(this.win.webContents);
     if (opts.glass) this.setGlass(true);
+    if (process.platform === 'darwin') {
+      // The sidebar draws its own window controls, tinted with the Space like Arc's detached
+      // buttons; the native ones only return in full screen, where macOS reveals them on hover.
+      this.win.setWindowButtonVisibility(false);
+      this.win.on('enter-full-screen', () => this.win.setWindowButtonVisibility(true));
+      this.win.on('leave-full-screen', () => this.win.setWindowButtonVisibility(false));
+      this.win.on('focus', () => emit(this.win.webContents, 'window/active', true));
+      this.win.on('blur', () => emit(this.win.webContents, 'window/active', false));
+    }
     this.win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     this.win.webContents.on('will-navigate', (e) => e.preventDefault());
     this.win.webContents.on('will-attach-webview', (e) => e.preventDefault());
@@ -88,13 +97,6 @@ export class MainWindow {
 
   async load(): Promise<void> {
     await this.win.loadURL(rendererUrl('index'));
-  }
-
-  /** The traffic lights live in the sidebar: docked, or floating over the page; never on the page alone. */
-  floatingSidebar = false;
-  syncWindowButtons(): void {
-    if (process.platform !== 'darwin' || this.win.isDestroyed()) return;
-    this.win.setWindowButtonVisibility(this.layout.sidebarVisible || this.floatingSidebar);
   }
 
   /** Region available to tab views, in window content coordinates. */

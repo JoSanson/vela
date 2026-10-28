@@ -522,6 +522,8 @@ export interface IpcEventMap {
   'credentials/autofillKey': AutofillKey;
   'update/changed': UpdateStatus;
   'window/fullscreen': boolean;
+  /** The window gained or lost key status (the shell draws its own window controls on macOS). */
+  'window/active': boolean;
   /** This window now displays another Space (multi-window, D024). */
   'window/space': Id;
   'shortcuts/changed': [string, string][];

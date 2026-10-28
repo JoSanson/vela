@@ -20,10 +20,6 @@
   flex: 1 1 auto;
 }
 
-.bar[data-inset='mac'] .group {
-  padding-left: 68px;
-}
-
 .btn {
   width: 28px;
   height: 28px;

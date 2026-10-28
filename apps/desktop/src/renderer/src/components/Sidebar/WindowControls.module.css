@@ -1,0 +1,73 @@
+.lights {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 14px 0 4px;
+}
+
+.light {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--fg) 22%, transparent);
+}
+
+.lights[data-active='false'] .light {
+  background: color-mix(in oklab, var(--fg) 12%, transparent);
+}
+
+/* The colour is a layer that fades in over the tint, so hover only animates opacity. */
+.light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.light svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: rgba(60, 20, 10, 0.62);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.light svg .fill {
+  fill: rgba(20, 60, 10, 0.62);
+  stroke: none;
+}
+
+.lights:hover .light::after,
+.lights:hover .light svg {
+  opacity: 1;
+}
+
+.light:active::after {
+  box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.16);
+}
+
+.close {
+  --light: #ff5f57;
+}
+
+.minimize {
+  --light: #febc2e;
+}
+
+.fullscreen {
+  --light: #28c840;
+}
