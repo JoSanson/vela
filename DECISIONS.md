@@ -398,3 +398,12 @@ source as `OmniCandidate`s.
   until the new one lands, and selection follows a row id, so the list neither blinks nor moves
   under the cursor.
 Budget: 2 000 candidates in < 30 ms (the bar never sees more than ~1 000).
+
+## D041 — Camera and microphone: undecided reads as "ask", one prompt, macOS access chained
+Electron's permission check is boolean, so an undecided camera/microphone read as "denied" in
+`navigator.permissions` and Google Meet refused to even call `getUserMedia`. The check now answers
+true unless the site was blocked; `getUserMedia` always goes through the request handler, so Vela's
+prompt still guards actual access. Cost: device labels are visible before the prompt (low entropy,
+accepted). A request for both devices shows one "camera and microphone" prompt and remembers both
+halves. On macOS an allowed request then asks the system for access when it was never asked, and
+opens the matching Privacy pane of System Settings when it was refused there.

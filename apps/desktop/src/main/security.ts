@@ -1,4 +1,4 @@
-import { app, desktopCapturer, webContents, type Session } from 'electron';
+import { app, desktopCapturer, shell, systemPreferences, webContents, type Session } from 'electron';
 import type { AppContext } from './context';
 import { errorPageUrl } from './tabs/tabManager';
 
@@ -39,14 +39,13 @@ export function hardenSession(ses: Session): void {
     const origin = safeOrigin(details.requestingUrl || wc?.getURL() || '');
     if (!origin || !wc) return callback(false);
     if (permission === 'media') {
-      // Decide camera and microphone separately so a mic-only grant never implies the camera;
-      // stop at the first denial so the user is not asked a second, already-moot question.
+      // A call asking for both gets one combined prompt; a mic-only request never grants the camera.
       const types = (details as { mediaTypes?: string[] }).mediaTypes ?? ['audio', 'video'];
-      const wanted = types.map((t) => (t === 'video' ? 'camera' : 'microphone'));
-      void (async () => {
-        for (const p of wanted) if ((await decider(origin, p, wc.id)) !== 'allow') return callback(false);
-        callback(true);
-      })();
+      const video = types.includes('video');
+      const kind = video && types.includes('audio') ? 'media' : video ? 'camera' : 'microphone';
+      void decider(origin, kind, wc.id).then(async (d) =>
+        callback(d === 'allow' && (await systemMediaAccess(types))),
+      );
       return;
     }
     void decider(origin, permission, wc.id).then((d) => callback(d === 'allow'));
@@ -70,9 +69,12 @@ export function hardenSession(ses: Session): void {
     if (ALWAYS_DENY.has(permission)) return false;
     const origin = safeOrigin(requestingOrigin);
     if (permission === 'media') {
+      // Electron has no "prompt" state: false reads as "denied" in navigator.permissions, and sites
+      // like Meet then refuse to even call getUserMedia. getUserMedia always goes through the request
+      // handler above, so reporting undecided as true still shows Vela's prompt.
       const t = (details as { mediaType?: string }).mediaType;
       const key = t === 'video' ? 'camera' : t === 'audio' ? 'microphone' : null;
-      return key ? (checkCache.get(`${origin}|${key}`) ?? false) : false;
+      return key ? (checkCache.get(`${origin}|${key}`) ?? true) : false;
     }
     return checkCache.get(`${origin}|${permission}`) ?? false;
   });
@@ -82,6 +84,25 @@ export function hardenSession(ses: Session): void {
   ses.webRequest.onBeforeSendHeaders((details, callback) => {
     callback({ requestHeaders: { ...details.requestHeaders, 'Sec-GPC': '1' } });
   });
+}
+
+/** macOS gates capture per app on top of Vela's per-site decision. */
+async function systemMediaAccess(types: string[]): Promise<boolean> {
+  if (process.platform !== 'darwin') return true;
+  for (const t of types) {
+    const device = t === 'video' ? 'camera' : 'microphone';
+    const status = systemPreferences.getMediaAccessStatus(device);
+    if (status === 'granted') continue;
+    if (status === 'not-determined') {
+      if (await systemPreferences.askForMediaAccess(device)) continue;
+      return false;
+    }
+    // macOS never asks twice: after a refusal the only way back is the switch in System Settings.
+    const pane = device === 'camera' ? 'Privacy_Camera' : 'Privacy_Microphone';
+    void shell.openExternal(`x-apple.systempreferences:com.apple.preference.security?${pane}`);
+    return false;
+  }
+  return true;
 }
 
 const checkCache = new Map<string, boolean>();

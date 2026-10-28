@@ -8,6 +8,7 @@ import { forgetPermission, rememberPermission } from './security';
 const KINDS: PermissionKind[] = [
   'notifications',
   'geolocation',
+  'media',
   'camera',
   'microphone',
   'clipboard-read',
@@ -57,8 +58,8 @@ export class PermissionManager {
   decide(origin: string, permission: string, wcId: number): Promise<'allow' | 'deny'> {
     const kind = normalizeKind(permission);
     if (kind === 'other') return Promise.resolve('deny');
-    const stored = this.repo.get(origin, kind);
-    if (stored) return Promise.resolve(stored.decision);
+    const stored = this.stored(origin, kind);
+    if (stored) return Promise.resolve(stored);
     const tabId = this.tabIdOf(wcId);
     if (!tabId) return Promise.resolve('deny');
     return new Promise((resolve) => {
@@ -79,16 +80,23 @@ export class PermissionManager {
     });
   }
 
+  /** 'media' (camera + microphone in one prompt) is stored as its two halves. */
+  private stored(origin: string, kind: PermissionKind): 'allow' | 'deny' | undefined {
+    if (kind !== 'media') return this.repo.get(origin, kind)?.decision;
+    const camera = this.repo.get(origin, 'camera')?.decision;
+    const microphone = this.repo.get(origin, 'microphone')?.decision;
+    if (camera === 'deny' || microphone === 'deny') return 'deny';
+    return camera === 'allow' && microphone === 'allow' ? 'allow' : undefined;
+  }
+
   respond(id: string, decision: 'allow' | 'deny', remember: boolean): void {
     const cur = this.current;
     if (cur?.prompt.id !== id) return;
     if (remember) {
-      this.set({
-        origin: cur.prompt.origin,
-        permission: cur.prompt.permission,
-        decision,
-        updatedAt: Date.now(),
-      });
+      const kinds: PermissionKind[] =
+        cur.prompt.permission === 'media' ? ['camera', 'microphone'] : [cur.prompt.permission];
+      for (const permission of kinds)
+        this.set({ origin: cur.prompt.origin, permission, decision, updatedAt: Date.now() });
     }
     cur.resolve(decision);
     this.current = null;
