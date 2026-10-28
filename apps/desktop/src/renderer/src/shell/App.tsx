@@ -5,10 +5,12 @@ import {
   SIDEBAR_MIN_WIDTH,
   shortcutForEvent,
   unreservedOf,
+  type LibraryPanel,
 } from '@vela/shared';
 import { useCallback, useEffect, useRef } from 'react';
 import { Spring, SPRING_CRISP, type SpringParams } from '@vela/shared';
 import { Sidebar } from '../components/Sidebar/Sidebar';
+import { Library } from '../library/Library';
 import { invoke, modKey, vela } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { connectStore, selectActiveTab, useShell } from '../lib/store';
@@ -70,7 +72,8 @@ export function App() {
   const setSiteControlOpen = useShell((s) => s.setSiteControlOpen);
   const activeTab = useShell(selectActiveTab);
   const glass = useShell((s) => s.prefs.glass);
-  const setDownloadsOpen = useShell((s) => s.setDownloadsOpen);
+  const library = useShell((s) => s.library);
+  const setLibrary = useShell((s) => s.setLibrary);
   const toast = useShell((s) => s.toast);
   const showToast = useShell((s) => s.showToast);
   const t = useT();
@@ -167,7 +170,13 @@ export function App() {
       }
       if (id === 'toggleSidebar') toggleSidebar();
       if (id === 'findInPage') openFind();
-      if (id === 'toggleDownloads') setDownloadsOpen(!useShell.getState().downloadsOpen);
+      if (id === 'library') {
+        // A named panel toggles that panel; no panel toggles the Library on the last one used.
+        const panel = (payload as { panel?: LibraryPanel } | undefined)?.panel;
+        const st = useShell.getState();
+        if (panel) setLibrary(st.library === panel ? null : panel);
+        else setLibrary(st.library ? null : st.libraryPanel);
+      }
       if (id === 'editSpace') void invoke('overlay/show', { kind: 'spaceEditor', payload });
       if (id === 'toast') {
         const p = payload as
@@ -185,7 +194,11 @@ export function App() {
         });
       }
     });
-  }, [toggleSidebar, openFind, setDownloadsOpen, showToast]);
+  }, [toggleSidebar, openFind, setLibrary, showToast]);
+
+  useEffect(() => {
+    if (ready) vela.send('library/visible', { open: library !== null });
+  }, [ready, library]);
 
   // Files dropped anywhere on the shell open as tabs (web pages, PDFs, images).
   const onDrop = useCallback((e: React.DragEvent) => {
@@ -326,6 +339,7 @@ export function App() {
         </main>
       </div>
       <SplitHandles />
+      {library && <Library />}
       {toast && sidebarVisible && (
         <div
           className={styles.toast}

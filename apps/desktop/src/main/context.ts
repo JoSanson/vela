@@ -12,6 +12,7 @@ import type { ContentBlocker } from './blocker';
 import type { ExtensionManager } from './extensions';
 import type { DownloadManager } from './downloads';
 import type { FaviconCache } from './favicons';
+import type { Library } from './library';
 import type { PermissionManager } from './permissions';
 import type { UpdateManager } from './updater';
 import type { PrefsStore } from './prefs';
@@ -40,6 +41,7 @@ export interface AppContext {
   overlay: OverlayManager;
   peek: PeekManager;
   downloads: DownloadManager;
+  library: Library;
   permissions: PermissionManager;
   auth: AuthManager;
   external: ExternalLinkManager;

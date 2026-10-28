@@ -35,6 +35,7 @@ import { LittleWindow } from './windows/littleWindow';
 import { BoostsRepo, DownloadsRepo, FaviconsRepo, PermissionsRepo } from './db/repos';
 import { FaviconCache } from './favicons';
 import { DownloadManager } from './downloads';
+import { Library } from './library';
 import { PermissionManager } from './permissions';
 import { BoostsManager } from './boosts';
 import { ContentBlocker } from './blocker';
@@ -203,8 +204,8 @@ async function boot(): Promise<void> {
     // A navigation that became a download leaves an empty tab behind: close it, keep the user's page.
     if (id && !wc.getURL() && Object.keys(store.state.tabs).length > 1)
       store.dispatch({ type: 'tab/close', id, now: Date.now() });
-    // The downloads view replaces the sidebar, so a download only shows progress on its button and
-    // a toast; opening the view stays the user's call.
+    // A download only shows progress on the Library button and a toast; opening the Library stays
+    // the user's call.
     const target = shellWcNow();
     if (target) {
       emit(target, 'ui/command', {
@@ -344,6 +345,7 @@ async function boot(): Promise<void> {
     overlay,
     peek: new PeekManager({ tabs, overlay, windows, store, history }),
     downloads,
+    library: new Library(downloads),
     permissions,
     auth,
     external,

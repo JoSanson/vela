@@ -1,6 +1,7 @@
 import { applyDelta, createDefaultState, type CoreState, type Id, type StateDelta } from '@vela/core';
 import {
   DEFAULT_PREFS,
+  type LibraryPanel,
   type OverlayState,
   type Platform,
   type Prefs,
@@ -29,7 +30,10 @@ export interface ShellStore {
   sidebarVisible: boolean;
   sidebarWidth: number;
   findOpen: boolean;
-  downloadsOpen: boolean;
+  /** The Library covering the window, on one of its panels; null when closed. */
+  library: LibraryPanel | null;
+  /** The panel the Library reopens on. */
+  libraryPanel: LibraryPanel;
   editingSpaceId: Id | null;
   editingItemId: Id | null;
   iconPickerFor: Id | null;
@@ -46,7 +50,7 @@ export interface ShellStore {
   setSidebarVisible: (v: boolean) => void;
   setSidebarWidth: (w: number) => void;
   setFindOpen: (v: boolean) => void;
-  setDownloadsOpen: (v: boolean) => void;
+  setLibrary: (panel: LibraryPanel | null) => void;
   setEditingSpace: (id: Id | null) => void;
   setEditingItem: (id: Id | null) => void;
   setIconPickerFor: (id: Id | null) => void;
@@ -75,7 +79,8 @@ export const useShell = create<ShellStore>((set) => ({
   sidebarVisible: true,
   sidebarWidth: DEFAULT_PREFS.sidebarWidth,
   findOpen: false,
-  downloadsOpen: false,
+  library: null,
+  libraryPanel: 'downloads',
   editingSpaceId: null,
   editingItemId: null,
   iconPickerFor: null,
@@ -115,7 +120,7 @@ export const useShell = create<ShellStore>((set) => ({
   setSidebarVisible: (sidebarVisible) => set({ sidebarVisible }),
   setSidebarWidth: (sidebarWidth) => set({ sidebarWidth }),
   setFindOpen: (findOpen) => set({ findOpen }),
-  setDownloadsOpen: (downloadsOpen) => set({ downloadsOpen }),
+  setLibrary: (library) => set((s) => ({ library, libraryPanel: library ?? s.libraryPanel })),
   setEditingSpace: (editingSpaceId) => set({ editingSpaceId }),
   setEditingItem: (editingItemId) => set({ editingItemId }),
   setIconPickerFor: (iconPickerFor) => set({ iconPickerFor }),

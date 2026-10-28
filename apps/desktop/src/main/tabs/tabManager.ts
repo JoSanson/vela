@@ -427,6 +427,7 @@ export class TabManager {
         if (!view || !r || this.attached.get(id) !== mw.win.id) return;
         view.setBounds(r);
         view.setBorderRadius(panes.length > 1 ? Math.min(radius, 8) : radius);
+        view.setVisible(!mw.libraryOpen);
       });
     }
     for (const hook of this.afterLayoutHooks) hook();

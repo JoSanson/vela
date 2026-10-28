@@ -4,14 +4,36 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { dispatch, invoke, modKey, vela } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useShell } from '../../lib/store';
+import { LibraryPeek } from '../../library/LibraryPeek';
 import { Icon } from '../Icon';
 import styles from './SpaceBar.module.css';
 
-export function SpaceBar() {
+const PEEK_DELAY = 220;
+const PEEK_LINGER = 180;
+
+export function SpaceBar({ onPeek }: { onPeek: (open: boolean) => void }) {
   const core = useShell((s) => s.core);
-  const setDownloadsOpen = useShell((s) => s.setDownloadsOpen);
-  const downloadsOpen = useShell((s) => s.downloadsOpen);
+  const libraryOpen = useShell((s) => s.library !== null);
   const t = useT();
+  // Hovering the Library button lifts the last files over the sidebar; leaving both lets them go.
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const schedulePeek = (open: boolean): void => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    peekTimer.current = setTimeout(
+      () => {
+        setPeek(open);
+        onPeek(open);
+      },
+      open ? PEEK_DELAY : PEEK_LINGER,
+    );
+  };
+  useEffect(
+    () => () => {
+      if (peekTimer.current) clearTimeout(peekTimer.current);
+    },
+    [],
+  );
   // Live download progress on the sidebar button: a ring fills while anything is in flight.
   const [downloads, setDownloads] = useState<DownloadItemState[]>([]);
   useEffect(() => {
@@ -38,22 +60,32 @@ export function SpaceBar() {
   }, [core.activeSpaceId]);
   return (
     <div className={styles.bar}>
-      <button
-        className={`${styles.action} ${downloadsOpen ? styles.actionOn : ''} ${progress !== null ? styles.busy : ''}`}
-        aria-label={
-          progress !== null
-            ? t('shell.spaceBar.downloadsProgress', {
-                pct: new Intl.NumberFormat(t.locale, { style: 'percent' }).format(progress),
-              })
-            : t('shortcut.downloads')
-        }
-        title={t('shell.spaceBar.downloadsTitle', { shortcut: `${modKey}⇧J` })}
-        onClick={() => setDownloadsOpen(!downloadsOpen)}
-        style={{ '--p': `${Math.round((progress ?? 0) * 360)}deg` } as CSSProperties}
-        data-testid="downloads-toggle"
+      <div
+        className={styles.libraryZone}
+        onPointerEnter={() => schedulePeek(true)}
+        onPointerLeave={() => schedulePeek(false)}
       >
-        <Icon name="download" size={15} />
-      </button>
+        {peek && <LibraryPeek downloads={downloads} />}
+        <button
+          className={`${styles.action} ${libraryOpen || peek ? styles.actionOn : ''} ${progress !== null ? styles.busy : ''}`}
+          aria-label={
+            progress !== null
+              ? t('shell.spaceBar.downloadsProgress', {
+                  pct: new Intl.NumberFormat(t.locale, { style: 'percent' }).format(progress),
+                })
+              : t('shell.library.open')
+          }
+          title={t('shell.library.open')}
+          onClick={() => {
+            schedulePeek(false);
+            void invoke('command/run', { id: 'library' });
+          }}
+          style={{ '--p': `${Math.round((progress ?? 0) * 360)}deg` } as CSSProperties}
+          data-testid="downloads-toggle"
+        >
+          <Icon name="archive" size={16} />
+        </button>
+      </div>
       <div
         className={styles.dots}
         ref={dotsRef}

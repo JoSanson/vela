@@ -99,6 +99,9 @@ export class MainWindow {
     await this.win.loadURL(rendererUrl('index'));
   }
 
+  /** The Library covers the whole window; tab views stay attached but hidden. */
+  libraryOpen = false;
+
   /** Region available to tab views, in window content coordinates. */
   contentBounds(): Rectangle {
     const [w, h] = this.win.getContentSize();

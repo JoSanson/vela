@@ -165,7 +165,12 @@ export function runCommand(ctx: AppContext, id: string, payload?: unknown): void
       return;
     }
     case 'downloads':
-      toShell('toggleDownloads');
+      toShell('library', { panel: 'downloads' });
+      return;
+    case 'library':
+      // Opened from the floating sidebar: the Library takes the window, the hover sidebar goes.
+      if (overlay.current.kind === 'sidebar') overlay.hide();
+      toShell('library', payload);
       return;
     case 'history':
       tabs.openUrl({ input: 'vela://history', noAtc: true });

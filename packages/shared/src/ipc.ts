@@ -77,6 +77,18 @@ export interface DownloadItemState {
   dangerous?: boolean;
 }
 
+/** An image or video shown in the Library's Media panel. */
+export interface MediaItem {
+  path: string;
+  name: string;
+  /** Last modification, ms since epoch. */
+  at: number;
+  kind: 'image' | 'video';
+  source: 'download' | 'screenshot';
+}
+
+export type LibraryPanel = 'media' | 'downloads' | 'spaces';
+
 export type PermissionKind =
   | 'notifications'
   | 'geolocation'
@@ -395,6 +407,12 @@ export interface IpcInvokeMap {
   'downloads/clear': { req: undefined; res: undefined };
   /** The OS icon of the downloaded file (Finder's), as a data URL; null when the file is gone. */
   'downloads/icon': { req: { id: string }; res: string | null };
+  'library/media': { req: undefined; res: MediaItem[] };
+  'library/thumbnail': { req: { path: string; size: number }; res: string | null };
+  'library/open': { req: { path: string; reveal?: boolean }; res: undefined };
+  'library/drag': { req: { path: string }; res: undefined };
+  /** The Library covers the window: the tab views are hidden while it shows. */
+  'library/visible': { req: { open: boolean }; res: undefined };
   /** Starts a native drag of the file (from the row's dragstart). */
   'downloads/drag': { req: { id: string }; res: undefined };
 

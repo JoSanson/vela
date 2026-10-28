@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState, type WheelEvent } from 'react
 import { dispatch, vela } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useShell } from '../../lib/store';
-import { DownloadsView } from '../../shell/DownloadsView';
 import { EmojiPicker } from '../EmojiPicker';
 import { useSidebarDnd } from './dnd';
 import { DndLayer } from './DndLayer';
@@ -31,27 +30,7 @@ export function Sidebar({ width, onToggle, floating = false }: Props) {
   const iconPickerFor = useShell((s) => s.iconPickerFor);
   const setIconPickerFor = useShell((s) => s.setIconPickerFor);
   const setEditing = useShell((s) => s.setEditingItem);
-  const downloadsOpen = useShell((s) => s.downloadsOpen);
-  const setDownloadsOpen = useShell((s) => s.setDownloadsOpen);
-  // Kept mounted through its exit slide, then removed.
-  const [leaving, setLeaving] = useState(false);
-  const [wasOpen, setWasOpen] = useState(downloadsOpen);
-  if (wasOpen !== downloadsOpen) {
-    setWasOpen(downloadsOpen);
-    setLeaving(!downloadsOpen);
-  }
-  useEffect(() => {
-    if (!leaving) return undefined;
-    const timer = setTimeout(() => setLeaving(false), 220);
-    return () => clearTimeout(timer);
-  }, [leaving]);
-  const downloadsMounted = downloadsOpen || leaving;
-  const closeDownloads = useCallback(() => {
-    setDownloadsOpen(false);
-    requestAnimationFrame(() =>
-      rootRef.current?.querySelector<HTMLElement>('[data-testid="downloads-toggle"]')?.focus(),
-    );
-  }, [setDownloadsOpen]);
+  const [peek, setPeek] = useState(false);
   const t = useT();
   const [slide, setSlide] = useState<'left' | 'right' | null>(null);
   const prevSpaceIdx = useRef(core.spaceOrder.indexOf(rootSpaceId(core, core.activeSpaceId)));
@@ -159,7 +138,7 @@ export function Sidebar({ width, onToggle, floating = false }: Props) {
     >
       <NavBar onToggleSidebar={onToggle} />
       <div className={styles.stage}>
-        <div className={styles.page} data-away={downloadsOpen ? 'true' : undefined} inert={downloadsOpen}>
+        <div className={styles.page} data-peek={peek ? 'true' : undefined}>
           <ExtensionBar />
           <FavoritesGrid onDragStart={onPointerDown} dragging={!!dnd && dnd.item.type === 'tab'} />
           <div
@@ -175,13 +154,8 @@ export function Sidebar({ width, onToggle, floating = false }: Props) {
             <PinnedList onDragStart={onPointerDown} />
             <TodayList onDragStart={onPointerDown} />
           </div>
-          <SpaceBar />
+          <SpaceBar onPeek={setPeek} />
         </div>
-        {downloadsMounted && (
-          <div className={styles.downloads} data-open={downloadsOpen ? 'true' : 'false'}>
-            <DownloadsView onClose={closeDownloads} />
-          </div>
-        )}
       </div>
       {iconPickerFor && pickerTarget && (
         <div className={styles.pickerAnchor}>

@@ -8,3 +8,4 @@ export * from './atc';
 export * from './omnibox';
 export * from './privacy';
 export * from './delta';
+export * from './time';

@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evalMain, expect, launchVela, test } from './helpers';
 
-test.describe('downloads view', () => {
-  test('replaces the sidebar, groups files by day, and Escape or Back brings the tabs back', async ({
+test.describe('library', () => {
+  test('opens on Downloads over the whole window, groups files by day, and Escape or Back closes it', async ({
     vela,
     fixtures,
   }) => {
@@ -17,31 +17,72 @@ test.describe('downloads view', () => {
     await expect.poll(() => evalMain<number>(vela, 'return __vela.ctx.downloads.list().length')).toBe(1);
 
     await vela.shell.getByTestId('downloads-toggle').click();
-    const view = vela.shell.getByTestId('downloads-view');
+    const library = vela.shell.getByTestId('library');
+    const view = library.getByTestId('downloads-view');
     await expect(view).toBeVisible();
-    await expect(vela.shell.getByRole('tree')).toBeHidden();
+    await expect.poll(() => evalMain<boolean>(vela, 'return __vela.ctx.windows.main.libraryOpen')).toBe(true);
     const row = view.getByTestId('download-item');
     await expect(row).toContainText('tool');
     await expect(row).toContainText('.sh');
-    await vela.shot('80-downloads-view');
+    await vela.shot('80-library-downloads');
 
     await vela.shell.keyboard.press('Escape');
-    await expect(view).toHaveCount(0);
-    await expect(vela.shell.getByRole('tree')).toBeVisible();
+    await expect(library).toHaveCount(0);
+    await expect
+      .poll(() => evalMain<boolean>(vela, 'return __vela.ctx.windows.main.libraryOpen'))
+      .toBe(false);
 
     await vela.shell.getByTestId('downloads-toggle').click();
     await expect(view).toBeVisible();
     await view.getByTestId('downloads-back').click();
-    await expect(view).toHaveCount(0);
+    await expect(library).toHaveCount(0);
 
     const list = await evalMain<{ path: string }[]>(vela, 'return __vela.ctx.downloads.list()');
     rmSync(list[0]?.path ?? '', { force: true });
   });
 
-  test('shows a designed empty state', async ({ vela }) => {
+  test('switches between Media, Downloads and Spaces, and reopens on the last panel', async ({ vela }) => {
     await vela.shell.getByTestId('downloads-toggle').click();
-    await expect(vela.shell.getByTestId('downloads-empty')).toBeVisible();
-    await vela.shot('81-downloads-empty');
+    const library = vela.shell.getByTestId('library');
+    await expect(library.getByTestId('downloads-empty')).toBeVisible();
+    await vela.shot('81-library-downloads-empty');
+
+    await library.getByTestId('library-tab-media').click();
+    await expect(library.getByTestId('library-media')).toBeVisible();
+    await vela.shot('82-library-media');
+
+    await library.getByTestId('library-tab-spaces').click();
+    await expect(library.getByTestId('library-space')).toHaveCount(1);
+    await vela.shot('83-library-spaces');
+
+    await library.getByTestId('library-back').click();
+    await expect(library).toHaveCount(0);
+    await vela.shell.getByTestId('downloads-toggle').click();
+    await expect(library.getByTestId('library-spaces')).toBeVisible();
+  });
+
+  test('hovering the Library button lifts the latest files over the sidebar', async ({ vela, fixtures }) => {
+    const id = await vela.openTab(`${fixtures}/page/Dl`);
+    await vela.tabPage('/page/Dl');
+    await evalMain(
+      vela,
+      `__vela.ctx.tabs.webContents(${JSON.stringify(id)}).downloadURL(${JSON.stringify(`${fixtures}/download/tool.sh`)})`,
+    );
+    await expect.poll(() => evalMain<number>(vela, 'return __vela.ctx.downloads.list().length')).toBe(1);
+    await expect
+      .poll(() => evalMain<string>(vela, 'return __vela.ctx.downloads.list()[0].state'))
+      .toBe('completed');
+
+    await vela.shell.getByTestId('downloads-toggle').hover();
+    const peek = vela.shell.getByTestId('library-peek');
+    await expect(peek).toBeVisible();
+    await expect(peek.getByTestId('library-peek-item')).toContainText('tool');
+    await vela.shot('84-library-peek');
+    await vela.shell.getByTestId('url-pill').hover();
+    await expect(peek).toHaveCount(0);
+
+    const list = await evalMain<{ path: string }[]>(vela, 'return __vela.ctx.downloads.list()');
+    rmSync(list[0]?.path ?? '', { force: true });
   });
 });
 

@@ -1,9 +1,15 @@
 .bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 6px 10px 10px;
   min-height: 40px;
+}
+
+/* Static so the peek positions against the whole bar, not the button. */
+.libraryZone {
+  display: flex;
 }
 
 .dots {

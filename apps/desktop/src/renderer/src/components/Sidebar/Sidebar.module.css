@@ -78,50 +78,19 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  transition:
-    transform var(--dur) var(--ease-out),
-    opacity var(--dur) var(--ease-out),
-    visibility 0s linear 0s;
 }
 
-.page[data-away='true'] {
-  transform: translateX(-24px);
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    transform var(--dur) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out),
-    visibility 0s linear var(--dur);
+/* While the Library peek rises, everything above the Space bar recedes behind it. */
+.page > :not(:last-child) {
+  transition: opacity var(--dur) var(--ease-out);
 }
 
-.downloads {
-  position: absolute;
-  inset: 0;
-  animation: downloadsIn var(--dur) var(--ease-out);
-}
-
-.downloads[data-open='false'] {
-  transform: translateX(24px);
-  opacity: 0;
-  transition:
-    transform var(--dur) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out);
-}
-
-@keyframes downloadsIn {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
+.page[data-peek='true'] > :not(:last-child) {
+  opacity: 0.12;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page,
-  .page[data-away='true'],
-  .downloads[data-open='false'] {
+  .page > :not(:last-child) {
     transition: none;
-  }
-  .downloads {
-    animation: none;
   }
 }

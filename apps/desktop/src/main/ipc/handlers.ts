@@ -317,11 +317,24 @@ export function registerCoreHandlers(ctx: AppContext): void {
   handle('downloads/icon', 'shell', async ({ id }) => {
     const item = ctx.downloads.list().find((d) => d.id === id);
     if (!item?.path || !existsSync(item.path)) return null;
-    try {
-      return (await app.getFileIcon(item.path, { size: 'normal' })).toDataURL();
-    } catch {
-      return null;
-    }
+    return ctx.library.thumbnail(item.path, 96);
+  });
+  handle('library/media', 'shell', () => ctx.library.media());
+  handle('library/thumbnail', 'shell', ({ path, size }) => ctx.library.thumbnail(path, size));
+  handle('library/open', 'shell', ({ path, reveal }) => {
+    ctx.library.open(path, reveal === true);
+    return undefined;
+  });
+  handle('library/drag', 'shell', async ({ path }, event) => {
+    await ctx.library.drag(path, event.sender);
+    return undefined;
+  });
+  handle('library/visible', 'shell', ({ open }, event) => {
+    const mw = windows.byShell(event.sender);
+    if (!mw) return undefined;
+    mw.libraryOpen = open;
+    tabs.layout(mw);
+    return undefined;
   });
   handle('downloads/drag', 'shell', async ({ id }, event) => {
     const item = ctx.downloads.list().find((d) => d.id === id);
