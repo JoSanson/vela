@@ -407,3 +407,14 @@ prompt still guards actual access. Cost: device labels are visible before the pr
 accepted). A request for both devices shows one "camera and microphone" prompt and remembers both
 halves. On macOS an allowed request then asks the system for access when it was never asked, and
 opens the matching Privacy pane of System Settings when it was refused there.
+
+## D042 — The Library: Media, Downloads, Spaces; Media includes macOS screenshots
+Arc's bottom-left button opens a Library that takes the window. Vela's keeps three panels (Media,
+Downloads, Spaces); Easels, Boosts and Archived Tabs stay where they already live. Media lists
+downloaded images/videos plus the user's screenshots, found through Spotlight
+(`kMDItemIsScreenCapture == 1`) in the folder `com.apple.screencapture location` names, else the
+Desktop: it works whatever the system language calls the files, at the cost of one macOS prompt for
+Desktop access the first time thumbnails load (chosen by the user over downloads-only). Thumbnails
+are Quick Look (`nativeImage.createThumbnailFromPath`), loaded only as tiles near the viewport. Main
+only opens, previews or drags paths it listed itself. The tab views are hidden (`setVisible`) while
+the Library shows, so the shell draws it over the whole window without a second view.
