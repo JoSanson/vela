@@ -36,12 +36,15 @@
     color-mix(in oklab, var(--space-from) 42%, white) 0%,
     color-mix(in oklab, var(--space-to) 36%, white) 100%
   );
-  --fg: rgba(18, 16, 30, 0.92);
-  --fg-muted: rgba(18, 16, 30, 0.68);
-  --fg-faint: rgba(18, 16, 30, 0.48);
-  --surface: rgba(255, 255, 255, 0.62);
-  --surface-hover: rgba(255, 255, 255, 0.38);
-  --surface-active: rgba(255, 255, 255, 0.78);
+  /* Text, icons and resting surfaces are a deep shade of the Space rather than neutral black and
+     milky white: the sidebar reads as one tinted material, and only the selected row turns light. */
+  --ink: color-mix(in oklab, var(--space-from) 24%, #0d0a08);
+  --fg: color-mix(in oklab, var(--ink) 94%, transparent);
+  --fg-muted: color-mix(in oklab, var(--ink) 66%, transparent);
+  --fg-faint: color-mix(in oklab, var(--ink) 44%, transparent);
+  --surface: color-mix(in oklab, var(--ink) 7%, transparent);
+  --surface-hover: color-mix(in oklab, var(--ink) 6%, transparent);
+  --surface-active: rgba(255, 255, 255, 0.84);
   --surface-strong: rgba(255, 255, 255, 0.92);
   --border: rgba(18, 16, 30, 0.08);
   --shadow: 0 1px 2px rgba(18, 16, 30, 0.06), 0 8px 24px rgba(18, 16, 30, 0.1);
@@ -55,6 +58,7 @@
 }
 
 :root[data-mode='dark'] {
+  --ink: color-mix(in oklab, var(--space-from) 10%, white);
   --sidebar-bg: linear-gradient(
     165deg,
     color-mix(in oklab, var(--space-from) 34%, #15141c) 0%,

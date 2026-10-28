@@ -58,7 +58,7 @@
 }
 
 .url:hover {
-  background: var(--surface-active);
+  background: color-mix(in oklab, var(--ink) 11%, transparent);
 }
 
 .url:active {

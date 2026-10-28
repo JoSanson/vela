@@ -11,14 +11,14 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius);
-  background: var(--surface-hover);
+  background: var(--surface);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
 
 .cell:hover {
-  background: var(--surface);
+  background: color-mix(in oklab, var(--ink) 11%, transparent);
   transform: translateY(-1px);
 }
 
