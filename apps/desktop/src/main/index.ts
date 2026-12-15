@@ -271,6 +271,7 @@ async function boot(): Promise<void> {
   const extensionApis = new ExtensionApis({
     tabs,
     windows,
+    holdSidebar: () => overlay.sidebarHold.hold(),
     activateTab: (id) => store.dispatch({ type: 'tab/activate', id, now: Date.now() }),
     confirmPermissions: async (ext, permissions) => {
       const warnings = permissionWarnings({

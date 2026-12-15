@@ -1,6 +1,7 @@
 import type { OverlayKind, OverlayState } from '@velair/shared';
-import { WebContentsView } from 'electron';
+import { screen, WebContentsView } from 'electron';
 import { preloadPath, rendererUrl } from './context';
+import { HoverHold } from './hoverHold';
 import { emit, trustShell } from './ipc/typed';
 import type { TabManager } from './tabs/tabManager';
 import type { MainWindow } from './windows/mainWindow';
@@ -20,6 +21,10 @@ export class OverlayManager {
   current: OverlayState = { kind: 'none', payload: null };
   visible = false;
   host: MainWindow | null = null;
+  /** Held while something opened from the hover sidebar has the pointer; see `leaveSidebar`. */
+  readonly sidebarHold = new HoverHold(() => {
+    if (this.current.kind === 'sidebar' && !this.pointerOverView()) this.hide();
+  });
   private hideHooks: ((kind: OverlayKind) => void)[] = [];
   private onceHooks: (() => void)[] = [];
   private detachTimer: NodeJS.Timeout | null = null;
@@ -149,6 +154,23 @@ export class OverlayManager {
     const active = host ? this.tabs.state.spaces[host.spaceId]?.activeTabId : null;
     if (active) this.tabs.focusTab(active);
     else host?.win.webContents.focus();
+  }
+
+  /** The overlay page asks to close (pointer left, Escape, backdrop): not while the sidebar is held. */
+  requestHide(): void {
+    if (this.current.kind === 'sidebar' && this.sidebarHold.held) return;
+    this.hide();
+  }
+
+  private pointerOverView(): boolean {
+    const win = this.host?.win;
+    if (!win || win.isDestroyed() || !this.view) return false;
+    const content = win.getContentBounds();
+    const view = this.view.getBounds();
+    const p = screen.getCursorScreenPoint();
+    const x = p.x - content.x - view.x;
+    const y = p.y - content.y - view.y;
+    return x >= 0 && y >= 0 && x < view.width && y < view.height;
   }
 
   toggle(kind: OverlayKind, payload: unknown = null): void {

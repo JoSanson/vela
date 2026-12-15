@@ -193,7 +193,7 @@ export function registerCoreHandlers(ctx: AppContext): void {
     return undefined;
   });
   handle('overlay/hide', 'shell', () => {
-    overlay.hide();
+    overlay.requestHide();
     return undefined;
   });
 
