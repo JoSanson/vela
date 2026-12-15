@@ -22,6 +22,7 @@ const EXPECTED = {
   EnableCookieEncryption: ON,
   EnableEmbeddedAsarIntegrityValidation: ON,
   OnlyLoadAppFromAsar: ON,
+  GrantFileProtocolExtraPrivileges: OFF,
 };
 
 function packagedApp() {

@@ -478,3 +478,13 @@ scripts need it; turning it off means serving the shell from `velair://` first.
 The e2e and perf suites run the bundle with the development Electron and see none of this, so
 `scripts/smoke-packaged.mjs` starts the packaged app on every CI and release build, and fails on a
 wrong fuse, a window that does not open, or an inspector that does.
+
+## D048 — The shell is served from `velair://shell`, not `file://`
+
+Completes D047. The main window, the overlay and the Little window were loaded from `file://`,
+which only runs module scripts because Electron grants the file protocol extra privileges; the
+fuse had to stay on. They are now `velair://shell/<document>.html`, served by the same handler as
+the internal pages, and `grantFileProtocolExtraPrivileges` is off: a local HTML file opened in a
+tab gets what Chrome gives it, nothing more. Trust is unchanged: the shell's IPC rights come from
+its WebContents id (`trustShell`), never from its URL, so loading a shell document in a tab gives
+that tab nothing. The shell keeps no origin-bound storage, so the origin change loses no state.

@@ -1,7 +1,6 @@
 import { net, protocol, type Session } from 'electron';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 export const INTERNAL_SCHEME = 'velair';
 
@@ -34,8 +33,17 @@ export function registerInternalScheme(): void {
 
 /**
  * velair://<page>/<path>  → pages.html (SPA, routes on location.host) or a bundled asset.
+ * velair://shell/<doc>.html → the shell documents (main window, overlay, Little window).
  * Registered per session so tabs in any profile can show internal pages.
  */
+const SHELL_DOCUMENTS = new Set(['index.html', 'overlay.html', 'little.html']);
+
+/** `velair://shell/<document>.html`: the window chrome itself, served like any internal page. */
+export function shellDocument(host: string, pathname: string): string | null {
+  const name = pathname.replace(/^\//, '');
+  return host === 'shell' && SHELL_DOCUMENTS.has(name) ? name : null;
+}
+
 /** Receives the path after `velair://favicon/` (`<token>/<host>`); the provider validates the token. */
 export type FaviconProvider = (path: string) => { mime: string; data: Buffer } | null;
 
@@ -61,6 +69,18 @@ export function installInternalProtocol(
       });
     }
     const pathname = decodeURIComponent(url.pathname);
+    const shell = shellDocument(url.hostname, pathname);
+    if (shell) {
+      // Each shell document carries its own CSP in a <meta> (it also allows crx: icons).
+      try {
+        return new Response(await readFile(join(rendererDir, shell)), {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+        });
+      } catch {
+        return new Response('not found', { status: 404 });
+      }
+    }
     const isAsset = pathname.startsWith('/assets/') || /\.(ico|png|svg|woff2?|json|map)$/.test(pathname);
     const headers = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff' };
     if (devUrl) {
@@ -81,8 +101,4 @@ export function installInternalProtocol(
       return new Response('not found', { status: 404, headers });
     }
   });
-}
-
-export function rendererFileUrl(rendererDir: string, file: string): string {
-  return pathToFileURL(join(rendererDir, file)).toString();
 }

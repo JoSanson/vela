@@ -23,7 +23,7 @@ electronLanguages:
   - en
   - fr
 # Flipped in the Electron binary before signing; `scripts/smoke-packaged.mjs` checks them on
-# every build. grantFileProtocolExtraPrivileges stays on: the shell is loaded from file://.
+# every build.
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false
@@ -31,6 +31,7 @@ electronFuses:
   enableCookieEncryption: true
   enableEmbeddedAsarIntegrityValidation: true
   onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
 publish:
   provider: github
   owner: JoSanson
