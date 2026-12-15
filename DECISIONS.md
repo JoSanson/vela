@@ -441,3 +441,12 @@ Pages with a GitHub Pages mirror). OpenPhish is unchanged. Non-2xx answers are e
 `audit.yml` fetches every list the app fetches, daily: a feed that moves opens an issue.
 Cost: one more party between URLhaus and the user, up to 12 h behind it.
 
+
+## D045 — End-to-end tests get one retry on CI
+
+The e2e jobs are required checks, for pull requests and for the engine pipeline that ships
+security updates unattended. A few tests depend on things outside the repo (the live Chrome Web
+Store, window focus on a hosted runner), and with no retry any one of them stops a release.
+One retry, on CI only; locally a failure stays a failure. Playwright reports a test that passed
+on retry as "flaky" in the job log, and a real race still fails twice. Races found this way are
+fixed in the test or the app, not left to the retry.
