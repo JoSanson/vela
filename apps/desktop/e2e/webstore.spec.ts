@@ -40,7 +40,10 @@ async function clickAddFromStore(vela: VelaApp): Promise<boolean> {
     return false;
   }
   await expect(button).toHaveText(/add to vela/i);
-  await button.click();
+  await expect(button).toBeEnabled();
+  // Google sometimes lays a "Sign in" callout over the button: a real click first, and when
+  // something of theirs is in the way, the click event alone. What is under test is ours.
+  await button.click({ timeout: 5_000 }).catch(() => button.dispatchEvent('click'));
   return true;
 }
 
