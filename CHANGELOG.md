@@ -6,6 +6,12 @@ All notable changes to Vela are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-15
+
+### Security
+
+- Engine updated to Electron 44.12.2 (Chromium 152.0.7977.169).
+
 ## [0.5.0] - 2026-10-12
 
 ### Added
