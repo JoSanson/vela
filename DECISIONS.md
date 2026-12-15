@@ -454,3 +454,12 @@ fixed in the test or the app, not left to the retry.
 ## 2026-12-15 · Velair identity
 
 The visible name, workspace packages, internal URLs and repository use Velair. Keep the original bundle and installer ID to preserve the update path. When an installed build finds an existing Vela profile and no Velair state, it reuses the original directory without moving or deleting data. On macOS, initialize Electron with the original keychain name for that profile. Existing exports and saved internal URLs remain readable. Release tags, historical binary names and signed artifacts remain unchanged.
+
+## D046 — The website moved to its own repository
+
+Supersedes D039 on where the site lives. `site/` is now `JoSanson/velair-site`, deployed by Vercel
+to https://velair.app on every push to its `main`. Why: the site ships on its own rhythm (copy,
+articles, SEO) and has nothing to build from the app; in this repo every copy change ran the app's
+whole CI, and a Vercel project on this repo would have deployed on every engine bump. History was
+kept (subtree split). The app's social preview image (`docs/images/social-preview.png`) is still
+rendered by the site's `film/social.mjs` and copied here by hand.
