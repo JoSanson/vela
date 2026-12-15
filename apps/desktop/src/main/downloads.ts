@@ -3,31 +3,8 @@ import { app, shell, type DownloadItem, type Session } from 'electron';
 import { existsSync, renameSync, rmSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import type { DownloadsRepo } from './db/repos';
+import { isDangerousDownload } from './downloadRisk';
 import type { PrefsStore } from './prefs';
-
-const DANGEROUS_EXT = new Set([
-  '.exe',
-  '.msi',
-  '.msix',
-  '.dmg',
-  '.pkg',
-  '.app',
-  '.sh',
-  '.command',
-  '.bat',
-  '.cmd',
-  '.ps1',
-  '.scr',
-  '.jar',
-  '.apk',
-  '.deb',
-  '.rpm',
-  '.appimage',
-  '.vbs',
-  '.js',
-  '.hta',
-  '.reg',
-]);
 
 export class DownloadManager {
   private items = new Map<string, DownloadItem>();
@@ -93,7 +70,7 @@ export class DownloadManager {
     const prefs = this.prefs?.value;
     // Executables and installers land in a side file that cannot be opened until the user says
     // "Keep" (then it is renamed into place) — the quarantine Chrome applies, without a pause.
-    const dangerous = DANGEROUS_EXT.has(extname(item.getFilename() || '').toLowerCase());
+    const dangerous = isDangerousDownload(item.getFilename() || '');
     let held = dangerous;
     const finalPath = DownloadManager.uniquePath(
       item.getFilename() || 'download',

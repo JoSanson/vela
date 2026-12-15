@@ -93,7 +93,6 @@ export const menu = {
   'menu.dialog.extension.allow': 'Allow',
   'menu.dialog.extension.confirm': 'Add extension',
   'menu.dialog.extension.canDo': 'It can:',
-  'menu.dialog.extension.nothing': 'It needs no special permissions.',
   'menu.dialog.extension.everywhere': 'It will be available in every space and profile.',
   'menu.dialog.extension.perm.allSites': 'Read and change all your data on all websites',
   'menu.dialog.extension.perm.someSites': 'Read and change your data on {hosts}',

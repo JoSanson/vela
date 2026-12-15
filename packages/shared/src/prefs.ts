@@ -79,3 +79,12 @@ export const DEFAULT_PREFS: Prefs = {
 
 export const SIDEBAR_MIN_WIDTH = 200;
 export const SIDEBAR_MAX_WIDTH = 480;
+
+/**
+ * Settings only main writes: `extensionPaths` loads code at the next launch and `externalSchemes`
+ * lets a site start another application without asking. A patch coming from a page loses them.
+ */
+export function pagePrefsPatch(patch: Partial<Prefs>): Partial<Prefs> {
+  const { extensionPaths: _paths, externalSchemes: _schemes, ...rest } = patch;
+  return rest;
+}

@@ -1,5 +1,5 @@
 import { isEphemeralSpace, normalizeText, rootSpaceId, SEARCH_ENGINES, tokenize } from '@velair/core';
-import type { ShellSnapshot } from '@velair/shared';
+import { pagePrefsPatch, type ShellSnapshot } from '@velair/shared';
 import { app, dialog, session, shell } from 'electron';
 import { pathToFileURL } from 'node:url';
 import { openLocalFile, runCommand, savePageAs } from '../commands';
@@ -86,7 +86,7 @@ export function registerCoreHandlers(ctx: AppContext): void {
     return undefined;
   });
 
-  handle('prefs/set', 'internal', (patch) => prefs.set(patch));
+  handle('prefs/set', 'internal', (patch) => prefs.set(pagePrefsPatch(patch)));
 
   handle('tab/openUrl', 'internal', (req) => tabs.openUrl(req));
   handle('tab/navigate', 'shell', ({ tabId, input }) => {
@@ -413,8 +413,9 @@ export function registerCoreHandlers(ctx: AppContext): void {
     if (dir) prefs.set({ downloadDir: dir });
     return dir;
   });
-  handle('safebrowsing/allow', 'internal', ({ host }) => {
-    ctx.safeBrowsing.allow(host);
+  handle('safebrowsing/allow', 'internal', (_req, event) => {
+    const offer = tabs.bypass.accept(event.sender.id, 'unsafe', event.sender.getURL());
+    if (offer) ctx.safeBrowsing.allow(offer.host);
     return undefined;
   });
   handle('tab/print', 'internal', ({ tabId }) => {
@@ -522,8 +523,9 @@ export function registerCoreHandlers(ctx: AppContext): void {
   );
   handle('theme/fromImagePath', 'shell', ({ path }) => paletteFromFile(path));
 
-  handle('certificate/trust', 'internal', ({ fingerprint }) => {
-    tabs.trustedCertificates.add(fingerprint);
+  // Nothing comes from the page: main trusts the certificate it showed the warning for (bypass.ts).
+  handle('certificate/trust', 'internal', (_req, event) => {
+    tabs.bypass.accept(event.sender.id, 'cert', event.sender.getURL());
     return undefined;
   });
 

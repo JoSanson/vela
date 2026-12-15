@@ -9,6 +9,26 @@ const FONT_PRESETS: Record<string, string> = {
   mono: '"SF Mono", Menlo, Consolas, monospace',
 };
 
+/**
+ * One boost read from a file. The file can come from anyone: a boost that carries script arrives
+ * switched off, and runs on its site only once the user turns it on.
+ */
+export function boostFromImport(raw: unknown, now: number): Boost | null {
+  const b = (raw ?? {}) as Partial<Record<keyof Boost, unknown>>;
+  if (typeof b.host !== 'string' || !b.host) return null;
+  const js = typeof b.js === 'string' ? b.js : '';
+  return {
+    id: typeof b.id === 'string' ? b.id : crypto.randomUUID(),
+    host: b.host.toLowerCase(),
+    enabled: b.enabled !== false && js === '',
+    css: typeof b.css === 'string' ? b.css : '',
+    js,
+    zapped: Array.isArray(b.zapped) ? b.zapped.filter((s): s is string => typeof s === 'string') : [],
+    font: typeof b.font === 'string' ? b.font : null,
+    updatedAt: now,
+  };
+}
+
 /** Builds the CSS injected for a host from all its enabled boosts. */
 export function compileBoostCss(boosts: readonly Boost[]): string {
   const parts: string[] = [];
@@ -171,18 +191,9 @@ export class BoostsManager {
     const list = Array.isArray(parsed.boosts) ? parsed.boosts : [];
     let n = 0;
     for (const raw of list) {
-      const b = raw as Partial<Boost>;
-      if (typeof b.host !== 'string' || !b.host) continue;
-      this.repo.save({
-        id: typeof b.id === 'string' ? b.id : crypto.randomUUID(),
-        host: b.host.toLowerCase(),
-        enabled: b.enabled !== false,
-        css: typeof b.css === 'string' ? b.css : '',
-        js: typeof b.js === 'string' ? b.js : '',
-        zapped: Array.isArray(b.zapped) ? b.zapped.filter((s): s is string => typeof s === 'string') : [],
-        font: typeof b.font === 'string' ? b.font : null,
-        updatedAt: Date.now(),
-      });
+      const boost = boostFromImport(raw, Date.now());
+      if (!boost) continue;
+      this.repo.save(boost);
       n++;
     }
     return n;

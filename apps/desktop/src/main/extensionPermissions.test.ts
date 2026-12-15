@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { permissionWarnings } from './extensionPermissions';
 
 describe('permissionWarnings', () => {
-  it('says nothing for an extension that asks for nothing sensitive', () => {
-    expect(permissionWarnings({ permissions: ['storage', 'alarms'] })).toEqual([]);
+  it('always says the open tabs are readable: no manifest permission guards them here', () => {
+    expect(permissionWarnings({ permissions: ['storage', 'alarms'] })).toEqual([{ key: 'history' }]);
+    expect(permissionWarnings({})).toEqual([{ key: 'history' }]);
   });
 
   it('collapses any all-sites pattern, from hosts or content scripts, into one warning', () => {
@@ -13,7 +14,7 @@ describe('permissionWarnings', () => {
       { permissions: ['https://*/*'] },
       { content_scripts: [{ matches: ['http://*/*', 'https://*/*'] }] },
     ])
-      expect(permissionWarnings(m)).toEqual([{ key: 'allSites' }]);
+      expect(permissionWarnings(m)).toEqual([{ key: 'allSites' }, { key: 'history' }]);
   });
 
   it('lists specific sites once, sorted, from hosts and content scripts', () => {
@@ -22,7 +23,7 @@ describe('permissionWarnings', () => {
         host_permissions: ['https://*.github.com/*', 'https://mail.google.com/*'],
         content_scripts: [{ matches: ['https://mail.google.com/*'] }],
       }),
-    ).toEqual([{ key: 'someSites', hosts: 'github.com, mail.google.com' }]);
+    ).toEqual([{ key: 'someSites', hosts: 'github.com, mail.google.com' }, { key: 'history' }]);
   });
 
   it('maps API permissions to Chrome-style warnings, deduplicated, in a stable order', () => {
@@ -39,7 +40,7 @@ describe('permissionWarnings', () => {
   });
 
   it('ignores malformed manifests instead of throwing', () => {
-    expect(permissionWarnings({ permissions: 'tabs' as unknown as string[] })).toEqual([]);
-    expect(permissionWarnings({ content_scripts: [{}] })).toEqual([]);
+    expect(permissionWarnings({ permissions: 'tabs' as unknown as string[] })).toEqual([{ key: 'history' }]);
+    expect(permissionWarnings({ content_scripts: [{}] })).toEqual([{ key: 'history' }]);
   });
 });

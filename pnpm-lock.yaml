@@ -9,6 +9,11 @@ overrides:
   node-gyp: ^13.2.0
   tar: ^8.0.2
 
+patchedDependencies:
+  electron-chrome-extensions@4.9.0:
+    hash: c3a660718dd5c5e832eae547266fd3f260055424d59a3718d890130bfff0aef1
+    path: patches/electron-chrome-extensions@4.9.0.patch
+
 importers:
 
   .:
@@ -66,7 +71,7 @@ importers:
         version: 13.2.0
       electron-chrome-extensions:
         specifier: 4.9.0
-        version: 4.9.0
+        version: 4.9.0(patch_hash=c3a660718dd5c5e832eae547266fd3f260055424d59a3718d890130bfff0aef1)
       electron-chrome-web-store:
         specifier: 0.13.0
         version: 0.13.0
@@ -3377,7 +3382,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.0.3(@types/node@26.6.5)(@vitest/coverage-v8@5.0.3)(vite@7.3.8(@types/node@26.6.5)(jiti@2.7.0))
+      vitest: 5.0.3(@types/node@26.6.12)(@vitest/coverage-v8@5.0.3)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0))
 
   '@vitest/istanbul-lib-coverage@1.0.2': {}
 
@@ -3758,7 +3763,7 @@ snapshots:
       - electron-builder-squirrel-windows
       - supports-color
 
-  electron-chrome-extensions@4.9.0:
+  electron-chrome-extensions@4.9.0(patch_hash=c3a660718dd5c5e832eae547266fd3f260055424d59a3718d890130bfff0aef1):
     dependencies:
       debug: 4.4.3
     transitivePeerDependencies:

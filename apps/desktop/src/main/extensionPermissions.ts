@@ -60,6 +60,9 @@ export function permissionWarnings(manifest: PermissionManifest): PermissionWarn
     const hosts = [...new Set(patterns.map((p) => HOST.exec(p)?.[1]).filter((h): h is string => !!h))].sort();
     if (hosts.length) out.push({ key: 'someSites', hosts: hosts.join(', ') });
   }
-  for (const [key, names] of API_WARNINGS) if (names.some((n) => apis.has(n))) out.push({ key });
+  // Always `history`: the extension layer hands every extension the address and title of the open
+  // tabs, whether or not its manifest asks for "tabs". The prompt says what it can do, not what it asked.
+  for (const [key, names] of API_WARNINGS)
+    if (key === 'history' || names.some((n) => apis.has(n))) out.push({ key });
   return out;
 }

@@ -50,6 +50,7 @@ export class ExtensionApis {
         createTab: (details) => {
           const id = tabs.openUrl({
             input: details.url ?? 'about:blank',
+            from: 'extension',
             activate: details.active !== false,
             noAtc: true,
           });
@@ -70,7 +71,7 @@ export class ExtensionApis {
         // URL (if any) opens as a tab there.
         createWindow: (details) => {
           const urls = typeof details.url === 'string' ? [details.url] : (details.url ?? []);
-          for (const url of urls) tabs.openUrl({ input: url, noAtc: true });
+          for (const url of urls) tabs.openUrl({ input: url, from: 'extension', noAtc: true });
           const win = this.deps.windows.main?.win;
           return win ? Promise.resolve(win) : Promise.reject(new Error('no window'));
         },

@@ -61,7 +61,7 @@ export function ErrorPage() {
   };
   const proceed = (): void => {
     if (!cert) return;
-    void invoke('certificate/trust', { fingerprint: cert.fingerprint, tabId: '' }).then(() => {
+    void invoke('certificate/trust', undefined).then(() => {
       location.href = url;
     });
   };
@@ -95,7 +95,7 @@ export function ErrorPage() {
               <button
                 className={styles.secondary}
                 onClick={() => {
-                  void invoke('safebrowsing/allow', { host }).then(() => {
+                  void invoke('safebrowsing/allow', undefined).then(() => {
                     location.href = url;
                   });
                 }}
