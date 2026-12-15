@@ -48,6 +48,27 @@ const LOCAL_HOST_RE =
   /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[^.]+\.local)$/i;
 
 /** HTTPS-first: the https:// twin of a plain http:// URL, or null when upgrading makes no sense (local hosts). */
+export function isWebUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
+
+/**
+ * `resolveInput` for an address the user did not type: a link, an image or a selection from a
+ * page, or a URL chosen by an extension. Only the web is reachable; anything else (internal pages,
+ * local files, other schemes) becomes a search for the text. An extension may also open its own
+ * pages and a blank tab.
+ */
+export function resolveUntrustedInput(
+  raw: string,
+  engine: SearchEngine,
+  source: 'page' | 'extension',
+): { url: string; isSearch: boolean } {
+  const resolved = resolveInput(raw, engine);
+  if (resolved.isSearch || isWebUrl(resolved.url)) return resolved;
+  if (source === 'extension' && /^(chrome-extension:\/\/|about:blank$)/i.test(resolved.url)) return resolved;
+  return { url: searchUrl(raw.trim(), engine), isSearch: true };
+}
+
 export function httpsUpgradeCandidate(url: string): string | null {
   if (!/^http:\/\//i.test(url)) return null;
   try {

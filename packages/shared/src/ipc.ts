@@ -262,6 +262,8 @@ export interface OpenUrlRequest {
   index?: number;
   /** Bypass ATC routing. */
   noAtc?: boolean;
+  /** The input was chosen by a web page or an extension, not typed by the user: web addresses only. */
+  from?: 'page' | 'extension';
 }
 
 export interface FindRequest {

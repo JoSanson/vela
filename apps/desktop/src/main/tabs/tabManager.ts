@@ -5,7 +5,9 @@ import {
   isEphemeralSpace,
   matchAtc,
   pickNextActive,
+  isWebUrl,
   resolveInput,
+  resolveUntrustedInput,
   rootSpaceId,
   SEARCH_ENGINES,
   visibleTabIds,
@@ -623,15 +625,15 @@ export class TabManager {
 
   // ---------------------------------------------------------------- commands
 
-  resolve(input: string): { url: string; isSearch: boolean } {
+  resolve(input: string, from?: OpenUrlRequest['from']): { url: string; isSearch: boolean } {
     const engine =
       SEARCH_ENGINES.find((e) => e.id === this.deps.prefs.value.searchEngineId) ?? SEARCH_ENGINES[0];
-    if (!engine) return { url: input, isSearch: false };
-    return resolveInput(input, engine);
+    if (!engine) return { url: !from || isWebUrl(input) ? input : 'about:blank', isSearch: false };
+    return from ? resolveUntrustedInput(input, engine, from) : resolveInput(input, engine);
   }
 
   openUrl(req: OpenUrlRequest): Id {
-    const { url } = this.resolve(req.input);
+    const { url } = this.resolve(req.input, req.from);
     const state = this.state;
     const kind: TabKind = req.kind ?? 'today';
     let spaceId = req.spaceId && state.spaces[req.spaceId] ? req.spaceId : state.activeSpaceId;

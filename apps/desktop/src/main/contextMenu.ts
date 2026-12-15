@@ -1,4 +1,4 @@
-import { displayTitle, rootSpaceId, type Id } from '@velair/core';
+import { displayTitle, isWebUrl, rootSpaceId, type Id } from '@velair/core';
 import type { ContextMenuKind } from '@velair/shared';
 import { clipboard, Menu, shell, type MenuItemConstructorOptions, type WebContents } from 'electron';
 import { savePageAs } from './commands';
@@ -245,12 +245,16 @@ export function installPageContextMenu(ctx: AppContext): void {
       const items: MenuItemConstructorOptions[] = [];
       const tab = ctx.store.state.tabs[tabId];
       if (params.linkURL) {
+        // The address is the page's: only the web opens from here, never velair:// or file://.
+        const web = isWebUrl(params.linkURL);
         items.push(
           {
             label: t('menu.context.openLinkNewTab'),
+            enabled: web,
             click: () =>
               ctx.tabs.openUrl({
                 input: params.linkURL,
+                from: 'page',
                 activate: false,
                 noAtc: true,
                 ...(tab?.spaceId ? { spaceId: tab.spaceId } : {}),
@@ -258,13 +262,27 @@ export function installPageContextMenu(ctx: AppContext): void {
           },
           {
             label: t('menu.context.openLinkSplit'),
+            enabled: web,
             click: () => {
-              const id = ctx.tabs.openUrl({ input: params.linkURL, activate: true, noAtc: true });
+              const id = ctx.tabs.openUrl({
+                input: params.linkURL,
+                from: 'page',
+                activate: true,
+                noAtc: true,
+              });
               ctx.store.dispatch({ type: 'split/add', spaceId: ctx.store.state.activeSpaceId, tabId: id });
             },
           },
-          { label: t('menu.context.openLinkLittle'), click: () => ctx.openLittle(params.linkURL) },
-          { label: t('menu.context.peekLink'), click: () => ctx.peek.open(params.linkURL, tabId) },
+          {
+            label: t('menu.context.openLinkLittle'),
+            enabled: web,
+            click: () => ctx.openLittle(params.linkURL),
+          },
+          {
+            label: t('menu.context.peekLink'),
+            enabled: web,
+            click: () => ctx.peek.open(params.linkURL, tabId),
+          },
           {
             label: t('menu.context.copyLink'),
             click: () => {
@@ -317,9 +335,15 @@ export function installPageContextMenu(ctx: AppContext): void {
         items.push(
           {
             label: t('menu.context.openImageNewTab'),
-            click: () => ctx.tabs.openUrl({ input: params.srcURL, activate: true, noAtc: true }),
+            enabled: isWebUrl(params.srcURL),
+            click: () =>
+              ctx.tabs.openUrl({ input: params.srcURL, from: 'page', activate: true, noAtc: true }),
           },
-          { label: t('menu.context.openImagePeek'), click: () => ctx.peek.open(params.srcURL, tabId) },
+          {
+            label: t('menu.context.openImagePeek'),
+            enabled: isWebUrl(params.srcURL),
+            click: () => ctx.peek.open(params.srcURL, tabId),
+          },
           { label: t('menu.context.copyImage'), click: () => wc.copyImageAt(params.x, params.y) },
           {
             label: t('menu.context.copyImageAddress'),
@@ -338,7 +362,7 @@ export function installPageContextMenu(ctx: AppContext): void {
           { label: t('common.copy'), role: 'copy' },
           {
             label: t('menu.context.searchFor', { query: short }),
-            click: () => ctx.tabs.openUrl({ input: text, activate: true }),
+            click: () => ctx.tabs.openUrl({ input: text, from: 'page', activate: true }),
           },
           {
             label: t('menu.context.translateSelection'),
