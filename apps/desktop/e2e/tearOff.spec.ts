@@ -24,7 +24,9 @@ async function pointOutside(vela: VelaApp): Promise<{ x: number; y: number }> {
     const height = Math.min(700, area.height - 40);
     if (win?.isMaximized()) win.unmaximize();
     win?.setBounds({ x: area.x + 20, y: area.y + 20, width, height });
-    return { x: area.x + 20 + width + 60, y: area.y + 80 };
+    // The window's minimum width can exceed half of a small runner display: measure, don't assume.
+    const right = win ? win.getBounds().x + win.getBounds().width : area.x + 20 + width;
+    return { x: right + 60, y: area.y + 80 };
   });
 }
 

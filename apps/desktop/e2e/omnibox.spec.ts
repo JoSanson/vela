@@ -30,7 +30,11 @@ test.describe('command bar intelligence', () => {
     await vela.command('newTab');
     const overlay = await vela.overlay();
     await overlay.getByTestId('command-input').fill('kanagroo');
-    await expect(overlay.getByTestId('command-result').first()).toContainText('Kangaroo');
+    // A typo match is offered, but never takes Enter away from "search what I typed".
+    await expect(overlay.locator('[data-testid="command-result"][data-kind="tab"]')).toContainText(
+      'Kangaroo',
+    );
+    await expect(overlay.getByTestId('command-result').first()).toHaveAttribute('data-kind', 'search');
   });
 
   test('learns: the page picked for an input leads the next time', async ({ vela, fixtures }) => {
