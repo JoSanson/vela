@@ -73,7 +73,7 @@ jobs:
       matrix:
         # The shell code paths differ per platform (title bar overlay, vibrancy, paths): run the
         # whole suite on both supported platforms.
-        os: [macos-14, windows-2022]
+        os: [macos-15, windows-2022]
     steps:
       - uses: actions/checkout@v5
 
@@ -119,7 +119,7 @@ jobs:
           # Each entry builds on its native arch so that better-sqlite3 (rebuilt for Electron in
           # `postinstall`) matches the packaged Electron binary.
           - name: mac-arm64
-            os: macos-14
+            os: macos-15
             args: --mac --arm64
           - name: mac-x64
             os: macos-15-intel

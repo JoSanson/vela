@@ -49,7 +49,7 @@ Helper scripts (plain Node, no dependencies):
 
    | Runner           | Target          | Output                                                   |
    | ---------------- | --------------- | -------------------------------------------------------- |
-   | `macos-14`       | `--mac --arm64` | `Vela-X.Y.Z-arm64.dmg`, `Vela-X.Y.Z-arm64-mac.zip`, `latest-mac.yml` |
+   | `macos-15`       | `--mac --arm64` | `Vela-X.Y.Z-arm64.dmg`, `Vela-X.Y.Z-arm64-mac.zip`, `latest-mac.yml` |
    | `macos-15-intel` | `--mac --x64`   | `Vela-X.Y.Z.dmg`, `Vela-X.Y.Z-mac.zip`, `latest-mac.yml`  |
    | `windows-2022`   | `--win --x64`   | `Vela Setup X.Y.Z.exe`, `latest.yml`                      |
 
