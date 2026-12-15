@@ -7,3 +7,14 @@ onlyBuiltDependencies:
   - better-sqlite3
   - esbuild
   - '@swc/core'
+
+# Security floors for transitive dependencies whose parents have not moved yet (pnpm audit).
+# Remove an entry once the parent depends on a fixed version by itself.
+overrides:
+  # electron-chrome-web-store 0.13 still asks for ^0.5.16; unzips extensions at run time.
+  adm-zip: ^0.6.1
+  # @electron/rebuild 4 asks for ^12; 13 is the first with a patched tar (>= 8.0.2).
+  node-gyp: ^13.2.0
+  # app-builder-lib 26 asks for ^7 (it only calls tar.extract on archives it downloads itself);
+  # every node-tar fix since 2026 is 8.x only.
+  tar: ^8.0.2
