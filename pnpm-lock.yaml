@@ -50,8 +50,8 @@ importers:
   apps/desktop:
     dependencies:
       '@ghostery/adblocker-electron-preload':
-        specifier: 2.20.1
-        version: 2.20.1(electron@44.12.2)
+        specifier: 2.20.3
+        version: 2.20.3(electron@44.12.2)
       '@vela/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -638,8 +638,8 @@ packages:
   '@ghostery/adblocker-content@2.20.3':
     resolution: {integrity: sha512-tuV4T5wPbfVdcY6dnM1dfaXSazpStx7ZI54bd2l9r93yPZfZoVsHR1Uxf/A8ETBMXJPQ92JMDQzmV8hOgpyq+w==}
 
-  '@ghostery/adblocker-electron-preload@2.20.1':
-    resolution: {integrity: sha512-izaawVEEifm1+dL1yUcOoOhehg6FBkCWJkoTsoftIq++Zi61wMQIYcgKalnB7SQrnVfSBfloe9U9iyZUetFhUg==}
+  '@ghostery/adblocker-electron-preload@2.20.3':
+    resolution: {integrity: sha512-374UtV7B9XuN6x8zhJf0OqFQ/JYJAZeLFusQ8danvkgf7fz6YkBWMhr3gfxODFCRXGc99eYhboh5QIyvPIgnfA==}
     peerDependencies:
       electron: '>11'
 
@@ -2943,7 +2943,7 @@ snapshots:
     dependencies:
       '@ghostery/adblocker-extended-selectors': 2.20.3
 
-  '@ghostery/adblocker-electron-preload@2.20.1(electron@44.12.2)':
+  '@ghostery/adblocker-electron-preload@2.20.3(electron@44.12.2)':
     dependencies:
       '@ghostery/adblocker-content': 2.20.3
       electron: 44.12.2
@@ -2951,7 +2951,7 @@ snapshots:
   '@ghostery/adblocker-electron@2.20.1(electron@44.12.2)':
     dependencies:
       '@ghostery/adblocker': 2.20.3
-      '@ghostery/adblocker-electron-preload': 2.20.1(electron@44.12.2)
+      '@ghostery/adblocker-electron-preload': 2.20.3(electron@44.12.2)
       electron: 44.12.2
       tldts-experimental: 7.6.8
 
