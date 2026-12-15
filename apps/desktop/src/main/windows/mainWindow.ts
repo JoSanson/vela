@@ -1,5 +1,5 @@
-import type { Id } from '@vela/core';
-import { contentBounds, contentRadius, topBarHeight, type Layout } from '@vela/shared';
+import type { Id } from '@velair/core';
+import { contentBounds, contentRadius, topBarHeight, type Layout } from '@velair/shared';
 import { BrowserWindow, type Rectangle } from 'electron';
 import { preloadPath, rendererUrl } from '../context';
 import { emit, trustShell } from '../ipc/typed';

@@ -1,3 +1,4 @@
+import { existingProfile } from './legacy';
 import {
   activeSpace,
   type CoreState,
@@ -10,8 +11,8 @@ import {
   isEphemeralSpace,
   createSpace,
   type Id,
-} from '@vela/core';
-import { resolveShortcuts, unreservedOf, type BrowserImportSourceId } from '@vela/shared';
+} from '@velair/core';
+import { resolveShortcuts, unreservedOf, type BrowserImportSourceId } from '@velair/shared';
 import { app, crashReporter, dialog, session } from 'electron';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -69,8 +70,17 @@ const perf: Record<string, number> = {
   mainStart: startedAt,
 };
 
-if (process.env.VELA_USER_DATA) app.setPath('userData', process.env.VELA_USER_DATA);
-app.setName('Vela');
+const override = process.env.VELAIR_USER_DATA ?? process.env.VELA_USER_DATA;
+const previous =
+  !override && app.isPackaged ? existingProfile(app.getPath('appData'), app.getPath('userData')) : undefined;
+const profilePath = override || previous;
+if (profilePath) {
+  app.setPath('userData', profilePath);
+  app.setPath('sessionData', profilePath);
+}
+// Electron takes its macOS keychain service name during initialization, before ready.
+app.setName(previous && process.platform === 'darwin' ? 'Vela' : 'Velair');
+app.once('ready', () => app.setName('Velair'));
 // Lets the main process release full-resolution capture bitmaps right after thumbnails are made
 // (see TabManager.scheduleGc); only affects main-process JS, renderers are untouched.
 v8.setFlagsFromString('--expose-gc');
@@ -82,11 +92,11 @@ const gotLock = app.requestSingleInstanceLock();
 // Minidumps stay on disk (no upload) so a crash can be diagnosed from a bug report.
 crashReporter.start({ uploadToServer: false, compress: true });
 process.on('uncaughtException', (err) => {
-  console.error('[vela] uncaught', err);
+  console.error('[velair] uncaught', err);
   flushState?.();
 });
 process.on('unhandledRejection', (reason) => {
-  console.error('[vela] unhandled rejection', reason);
+  console.error('[velair] unhandled rejection', reason);
 });
 if (!gotLock) app.quit();
 
@@ -400,13 +410,13 @@ async function boot(): Promise<void> {
     userData,
   };
   ctx = c;
-  if (process.env.VELA_E2E) {
+  if (process.env.VELAIR_E2E) {
     const { detectSources, runImport } = await import('./importer');
     const exporter = await import('./exporter');
     const reader = await import('./reader');
     const theme = await import('./themeFromImage');
-    const core = await import('@vela/core');
-    (globalThis as Record<string, unknown>).__vela = {
+    const core = await import('@velair/core');
+    (globalThis as Record<string, unknown>).__velair = {
       core,
       importer: {
         detectSources,
@@ -435,7 +445,7 @@ async function boot(): Promise<void> {
     downloads.attach(ses);
     blocker.attach(ses);
   });
-  if (process.env.VELA_BLOCKER_FILTERS) void blocker.ensureLoaded();
+  if (process.env.VELAIR_BLOCKER_FILTERS) void blocker.ensureLoaded();
   void extensions.init();
   installInternalProtocol(session.defaultSession, rendererDir, devUrl, serveFavicon);
   hardenSession(session.defaultSession);
@@ -468,7 +478,7 @@ async function boot(): Promise<void> {
     for (const w of windows.all()) emit(w.win.webContents, 'downloads/changed', list);
     for (const id of tabs.liveTabIds()) {
       const wc = tabs.webContents(id);
-      if (wc?.getURL().startsWith('vela://downloads')) emit(wc, 'downloads/changed', list);
+      if (wc?.getURL().startsWith('velair://downloads')) emit(wc, 'downloads/changed', list);
     }
   });
   const mw = await windows.createMain(theme?.from ?? '#1b1b22', { spaceId: store.state.activeSpaceId });
@@ -493,9 +503,9 @@ async function boot(): Promise<void> {
     const list = tabs
       .liveTabIds()
       .map((id) => tabs.webContents(id))
-      .filter((wc): wc is Electron.WebContents => !!wc && wc.getURL().startsWith('vela://'));
+      .filter((wc): wc is Electron.WebContents => !!wc && wc.getURL().startsWith('velair://'));
     const peek = c.peek.view?.webContents;
-    if (peek && !peek.isDestroyed() && peek.getURL().startsWith('vela://')) list.push(peek);
+    if (peek && !peek.isDestroyed() && peek.getURL().startsWith('velair://')) list.push(peek);
     return list;
   };
   // The archive is served on demand (`archive/search`); keeping it out of the broadcast keeps every
@@ -600,7 +610,7 @@ async function boot(): Promise<void> {
     }
     if (p.onboardingDone) {
       for (const t of Object.values(store.state.tabs))
-        if (t.url.startsWith('vela://onboarding')) {
+        if (t.url.startsWith('velair://onboarding')) {
           // The welcome page closes itself a beat after "Start browsing" (the page shows its success state first).
           setTimeout(() => store.dispatch({ type: 'tab/close', id: t.id, now: Date.now() }), 1500);
         }
@@ -613,7 +623,7 @@ async function boot(): Promise<void> {
   mw.win.once('ready-to-show', () => {
     perf.windowShown = Date.now();
     mw.win.show();
-    console.info(`[vela] window shown in ${Date.now() - startedAt} ms`);
+    console.info(`[velair] window shown in ${Date.now() - startedAt} ms`);
   });
 
   const withoutPrivate = dropEphemeralTabs(store.state);
@@ -623,8 +633,8 @@ async function boot(): Promise<void> {
   sweepers = installMaintenance(c);
   installAutoPip(c);
   c.updater.start();
-  if (!prefs.value.onboardingDone && Object.keys(store.state.tabs).length === 0 && !process.env.VELA_E2E) {
-    tabs.openUrl({ input: 'vela://onboarding', noAtc: true });
+  if (!prefs.value.onboardingDone && Object.keys(store.state.tabs).length === 0 && !process.env.VELAIR_E2E) {
+    tabs.openUrl({ input: 'velair://onboarding', noAtc: true });
   }
   for (const u of pendingUrls.splice(0)) handleExternalUrl(u);
 
@@ -640,7 +650,7 @@ async function boot(): Promise<void> {
   }
   // A marker that only a clean quit removes: its presence at boot means the last session crashed.
   const marker = join(userData, 'running');
-  if (existsSync(marker) && Object.keys(store.state.tabs).length > 0 && !process.env.VELA_E2E) {
+  if (existsSync(marker) && Object.keys(store.state.tabs).length > 0 && !process.env.VELAIR_E2E) {
     mw.win.webContents.once('did-finish-load', () =>
       emit(mw.win.webContents, 'ui/command', {
         id: 'toast',
@@ -678,10 +688,10 @@ async function boot(): Promise<void> {
   const reviveShell = (wc: Electron.WebContents, what: string): void => {
     wc.on('render-process-gone', (_e, d) => {
       if (d.reason === 'clean-exit') return;
-      console.error(`[vela] ${what} renderer gone (${d.reason}), reloading`);
+      console.error(`[velair] ${what} renderer gone (${d.reason}), reloading`);
       wc.reload();
     });
-    wc.on('unresponsive', () => console.warn(`[vela] ${what} unresponsive`));
+    wc.on('unresponsive', () => console.warn(`[velair] ${what} unresponsive`));
   };
   reviveShell(mw.win.webContents, 'shell');
   if (overlay.view) reviveShell(overlay.view.webContents, 'overlay');
@@ -692,15 +702,15 @@ app
   .then(boot)
   .catch((err: unknown) => {
     if (quitting) return;
-    console.error('[vela] boot failed', err);
+    console.error('[velair] boot failed', err);
     flushState?.();
     const detail =
       err instanceof NewerSchemaError
-        ? 'Your data was saved by a newer version of Vela. Update Vela, or restore a backup from the profile folder.'
+        ? 'Your data was saved by a newer version of Velair. Update Velair, or restore a backup from the profile folder.'
         : err instanceof Error
           ? err.message
           : String(err);
-    dialog.showErrorBox('Vela could not start', detail);
+    dialog.showErrorBox('Velair could not start', detail);
     app.exit(1);
   });
 

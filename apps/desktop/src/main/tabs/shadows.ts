@@ -1,4 +1,4 @@
-import { createTab, visibleTabIds, type Id } from '@vela/core';
+import { createTab, visibleTabIds, type Id } from '@velair/core';
 import type { AppContext } from '../context';
 
 type Ctx = Pick<AppContext, 'store' | 'windows'>;

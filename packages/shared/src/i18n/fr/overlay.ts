@@ -44,7 +44,7 @@ export const overlay = {
   'overlay.command.shortcuts': 'Raccourcis clavier',
   'overlay.command.readerMode': 'Mode lecture',
   'overlay.command.devtools': 'Outils de développement',
-  'overlay.command.littleWindow': 'Nouvelle petite fenêtre Vela',
+  'overlay.command.littleWindow': 'Nouvelle petite fenêtre Velair',
   'overlay.switcher.ariaLabel': 'Sélecteur d’onglets',
   'overlay.spaces.title': 'Espaces',
   'overlay.spaces.search': 'Rechercher un espace ou un profil…',
@@ -115,7 +115,7 @@ export const overlay = {
   'overlay.savePassword.notNow': 'Pas maintenant',
   'overlay.savePassword.update': 'Mettre à jour',
   'overlay.updateNotes.ariaLabel': 'Mise à jour prête',
-  'overlay.updateNotes.ready': 'Vela {version} est prêt',
+  'overlay.updateNotes.ready': 'Velair {version} est prêt',
   'overlay.updateNotes.sub':
     'Elle sera installée à la fermeture. Redémarrez maintenant pour mettre à jour immédiatement.',
   'overlay.updateNotes.later': 'Plus tard',

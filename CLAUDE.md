@@ -1,6 +1,6 @@
-# Vela — project rules (read this first, then PROGRESS.md)
+# Velair — project rules (read this first, then PROGRESS.md)
 
-Vela is an Arc-inspired desktop browser: Chromium via Electron, one `WebContentsView` per tab,
+Velair is an Arc-inspired desktop browser: Chromium via Electron, one `WebContentsView` per tab,
 React 19 shell. GPL-3.0-or-later (D035). No Arc / The Browser Company logo or assets anywhere, and no Arc name in the
 product's branding or UI (the importer may say "Arc"). Docs and the README may name Arc to describe
 compatibility and compare (D034), always with the non-affiliation notice.
@@ -29,7 +29,7 @@ compatibility and compare (D034), always with the non-affiliation notice.
 packages/core            pure domain: spaces, tabs, folders, archive, ATC rules, command ranking
 packages/shared          IPC contract types shared by main/preload/renderer (type-only)
 apps/desktop/src/main    Electron main: windows, TabManager, sessions, persistence, IPC handlers
-apps/desktop/src/preload contextBridge API (`window.vela`)
+apps/desktop/src/preload contextBridge API (`window.velair`)
 apps/desktop/src/renderer React shell (sidebar, command bar, overlays, internal pages)
 apps/desktop/e2e         Playwright _electron tests
 apps/desktop/perf        perf harness (`pnpm perf`) → PERF.md
@@ -51,8 +51,8 @@ pnpm ci:local          # lint + typecheck + format:check + coverage + build + e2
 ## Conventions
 - IPC channel names live in `packages/shared/src/ipc.ts`; renderer never calls `ipcRenderer` directly.
 - State: main process is the source of truth for tabs/spaces; renderer gets snapshots + patches
-  through `vela.state.subscribe`. Renderer-only UI state lives in Zustand.
-- Internal pages use the `vela://` scheme (privileged, standard, secure, CORS-enabled).
+  through `velair.state.subscribe`. Renderer-only UI state lives in Zustand.
+- Internal pages use the `velair://` scheme (privileged, standard, secure, CORS-enabled).
 - Persistence: SQLite via `better-sqlite3` (`state.db`, migrations in `main/db/migrations`), JSON for prefs.
 - Tests: `*.test.ts` next to the code for core; e2e in `apps/desktop/e2e/*.spec.ts`.
 - Comments only for non-obvious WHY.

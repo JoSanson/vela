@@ -42,7 +42,7 @@ describe('resolveInput', () => {
     });
   });
 
-  it('passes through explicit schemes and vela://', () => {
+  it('passes through explicit schemes and velair://', () => {
     expect(resolveInput('https://example.com/a b', google)).toEqual({
       url: 'https://example.com/a b',
       isSearch: false,
@@ -56,7 +56,7 @@ describe('resolveInput', () => {
       isSearch: false,
     });
     expect(resolveInput('about:blank', google)).toEqual({ url: 'about:blank', isSearch: false });
-    expect(resolveInput('vela://history', google)).toEqual({ url: 'vela://history', isSearch: false });
+    expect(resolveInput('velair://history', google)).toEqual({ url: 'velair://history', isSearch: false });
   });
 
   it('turns dangerous schemes into searches', () => {
@@ -97,8 +97,8 @@ describe('hostOf / originOf / isInternalUrl', () => {
     expect(hostOf('nope')).toBe('');
     expect(originOf('https://www.example.com:8443/path?q')).toBe('https://www.example.com:8443');
     expect(originOf('nope')).toBe('');
-    expect(isInternalUrl('vela://settings')).toBe(true);
-    expect(isInternalUrl('https://vela.dev')).toBe(false);
+    expect(isInternalUrl('velair://settings')).toBe(true);
+    expect(isInternalUrl('https://velair.dev')).toBe(false);
   });
 });
 
@@ -115,8 +115,8 @@ describe('prettyUrl', () => {
     expect(prettyUrl('ftp://files.example.com/')).toBe('ftp://files.example.com');
   });
 
-  it('passes through vela://, invalid and empty input', () => {
-    expect(prettyUrl('vela://history')).toBe('vela://history');
+  it('passes through velair://, invalid and empty input', () => {
+    expect(prettyUrl('velair://history')).toBe('velair://history');
     expect(prettyUrl('not a url')).toBe('not a url');
     expect(prettyUrl('')).toBe('');
   });

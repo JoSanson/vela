@@ -1,4 +1,4 @@
-import type { Id } from '@vela/core';
+import type { Id } from '@velair/core';
 import { session, type BrowserWindow, type Extension, type Session, type WebContents } from 'electron';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
 import { preloadPath } from './context';
@@ -16,7 +16,7 @@ export interface ExtensionApiDeps {
 /**
  * The chrome.* APIs Electron does not implement (tabs, windows, action, contextMenus, cookies,
  * permissions, webNavigation, commands, notifications), provided by electron-chrome-extensions
- * (GPL-3.0, D035) and mapped onto Vela's own tabs: an extension that opens, activates or closes a
+ * (GPL-3.0, D035) and mapped onto Velair's own tabs: an extension that opens, activates or closes a
  * tab drives the sidebar, not a hidden Chromium tab strip.
  */
 export class ExtensionApis {
@@ -66,7 +66,7 @@ export class ExtensionApis {
           const id = tabs.tabIdOf(wc);
           if (id) tabs.close(id);
         },
-        // Vela has no popup windows: an extension asking for one gets the main window, and the
+        // Velair has no popup windows: an extension asking for one gets the main window, and the
         // URL (if any) opens as a tab there.
         createWindow: (details) => {
           const urls = typeof details.url === 'string' ? [details.url] : (details.url ?? []);
@@ -85,7 +85,7 @@ export class ExtensionApis {
     // Registered after the library's preloads, so it sees their finished `chrome` object.
     for (const type of ['service-worker', 'frame'] as const)
       ses.registerPreloadScript({
-        id: `vela-extension-compat-${type}`,
+        id: `velair-extension-compat-${type}`,
         type,
         filePath: preloadPath('extensionCompat'),
       });

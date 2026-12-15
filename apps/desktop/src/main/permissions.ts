@@ -1,4 +1,4 @@
-import type { PermissionKind, PermissionPrompt, SitePermission } from '@vela/shared';
+import type { PermissionKind, PermissionPrompt, SitePermission } from '@velair/shared';
 import { webContents, type WebContents } from 'electron';
 import type { PermissionsRepo } from './db/repos';
 import { emit } from './ipc/typed';

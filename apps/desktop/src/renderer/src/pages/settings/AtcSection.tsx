@@ -1,4 +1,4 @@
-import { compileAtcPattern, createId, matchAtc, type AtcRule } from '@vela/core';
+import { compileAtcPattern, createId, matchAtc, type AtcRule } from '@velair/core';
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';

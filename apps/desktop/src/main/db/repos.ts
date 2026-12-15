@@ -1,4 +1,4 @@
-import type { Boost, DownloadItemState, PermissionKind, SitePermission } from '@vela/shared';
+import type { Boost, DownloadItemState, PermissionKind, SitePermission } from '@velair/shared';
 import type { Db } from './database';
 
 export class DownloadsRepo {

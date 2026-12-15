@@ -1,4 +1,4 @@
-import type { SuggestionResult } from '@vela/shared';
+import type { SuggestionResult } from '@velair/shared';
 import { net } from 'electron';
 
 const cache = new Map<string, string[]>();

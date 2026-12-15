@@ -1,5 +1,5 @@
-import { displayTitle, hostOf } from '@vela/core';
-import type { HistoryEntry } from '@vela/shared';
+import { displayTitle, hostOf } from '@velair/core';
+import type { HistoryEntry } from '@velair/shared';
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Favicon } from '../components/Favicon';
 import { isMac, modKey } from '../lib/api';

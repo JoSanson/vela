@@ -7,7 +7,7 @@ import {
   activateTab,
   byType,
   coreState,
-  launchVela,
+  launchVelair,
   memoryKey,
   memorySample,
   openTab,
@@ -17,7 +17,7 @@ import {
   runCommand,
   sumMB,
   waitTabLoaded,
-} from './vela.mjs';
+} from './velair.mjs';
 
 export const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -56,7 +56,7 @@ export async function measureColdStart(runs = 3) {
   let live = null;
   for (let i = 0; i < runs; i++) {
     if (live) await live.close();
-    live = await launchVela();
+    live = await launchVelair();
     const m = await perfMarks(live.app);
     samples.push({
       sidebarInteractive: m.sidebarInteractive - m.processStart,
@@ -68,7 +68,7 @@ export async function measureColdStart(runs = 3) {
   const si = samples.map((s) => s.sidebarInteractive);
   const ws = samples.map((s) => s.windowShown);
   return {
-    vela: live,
+    velair: live,
     samples,
     best: Math.min(...si),
     median: median(si),
@@ -118,13 +118,13 @@ export async function measureSleepingTab(app, fixtures) {
   await sleep(1000);
   const withTab = await memorySample(app);
 
-  await app.evaluate((_e, id) => globalThis.__vela.ctx.tabs.sleep(id), sleeper);
+  await app.evaluate((_e, id) => globalThis.__velair.ctx.tabs.sleep(id), sleeper);
   await sleep(800);
   await nudgeGc(app);
   await sleep(700);
   const after = await memorySample(app);
   const gone = await app.evaluate(
-    (_e, id) => globalThis.__vela.ctx.tabs.webContents(id) === undefined,
+    (_e, id) => globalThis.__velair.ctx.tabs.webContents(id) === undefined,
     sleeper,
   );
   const st = await coreState(app);
@@ -173,7 +173,7 @@ export async function measureTabSwitch(app, fixtures, { tabs = 5, switches = 10 
     const id = ids[(i + 1) % ids.length];
     const r = await app.evaluate(
       async (_e, a) => {
-        const g = globalThis.__vela;
+        const g = globalThis.__velair;
         const t0 = Date.now();
         g.ctx.store.dispatch({ type: 'tab/activate', id: a.id, now: t0 });
         const sync = Date.now() - t0;
@@ -205,13 +205,13 @@ export async function measureCommandBar(app, { opens = 10 } = {}) {
     await page.evaluate(ARM_COMMAND_INPUT);
     const { t0, sync } = await app.evaluate(() => {
       const t0 = Date.now();
-      globalThis.__vela.ctx.overlay.show('commandBar', { mode: 'new' });
+      globalThis.__velair.ctx.overlay.show('commandBar', { mode: 'new' });
       return { t0, sync: Date.now() - t0 };
     });
     const rendered = await page.evaluate('window.__perfCmd');
     if (rendered === -1) throw new Error('command bar was already mounted before show()');
     samples.push({ sync, total: rendered - t0 });
-    await app.evaluate(() => globalThis.__vela.ctx.overlay.hide());
+    await app.evaluate(() => globalThis.__velair.ctx.overlay.hide());
     await poll(() => page.evaluate(COMMAND_INPUT_GONE), { label: 'command bar hidden' });
     await sleep(100);
   }

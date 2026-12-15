@@ -1,4 +1,4 @@
-// The Vela film: every frame is a pure function of time, so it can be rendered frame by frame.
+// The Velair film: every frame is a pure function of time, so it can be rendered frame by frame.
 // render(t) draws second t of a 26 s loop. Open film.html for a live preview (it loops in real time).
 (() => {
   'use strict';
@@ -42,15 +42,15 @@
       to: [74, 0.14, 302],
       hue: 285,
       pinned: [
-        { icon: ICON('linear.app'), title: 'Vela · Roadmap' },
+        { icon: ICON('linear.app'), title: 'Velair · Roadmap' },
         { folder: 'Research' },
         { icon: ICON('figma.com'), title: 'Shell · Figma', indent: true },
         { icon: ICON('notion.so'), title: 'Release notes', indent: true },
       ],
       today: [
-        { id: 'bench', icon: ICON('github.com'), title: 'Arc vs Vela benchmark', grow: true },
-        { id: 'github', icon: ICON('github.com'), title: 'JoSanson/vela' },
-        { id: 'wiki', icon: ICON('wikipedia.org'), title: 'Vela (constellation)' },
+        { id: 'bench', icon: ICON('github.com'), title: 'Arc vs Velair benchmark', grow: true },
+        { id: 'github', icon: ICON('github.com'), title: 'JoSanson/velair' },
+        { id: 'wiki', icon: ICON('wikipedia.org'), title: 'Bauhaus' },
         { id: 'tw', icon: ICON('tailwindcss.com'), title: 'Installation · Tailwind CSS' },
       ],
     },
@@ -62,7 +62,7 @@
       hue: 16,
       pinned: [{ icon: ICON('figma.com'), title: 'Website · Figma' }],
       today: [
-        { id: 'site', icon: LOGO, title: 'Vela · Website' },
+        { id: 'site', icon: LOGO, title: 'Velair · Website' },
         { id: 'bauhaus', icon: ICON('wikipedia.org'), title: 'Bauhaus' },
       ],
     },
@@ -90,9 +90,9 @@
     'spotify.com',
   ];
   const URLS = {
-    github: 'github.com/JoSanson/vela',
-    bench: 'github.com/JoSanson/vela/blob/main/docs/BENCHMARK.md',
-    site: 'vela · site preview',
+    github: 'github.com/JoSanson/velair',
+    bench: 'github.com/JoSanson/velair/blob/main/docs/BENCHMARK.md',
+    site: 'velair · site preview',
     lisbon: 'en.wikipedia.org/wiki/Lisbon',
   };
 
@@ -158,14 +158,14 @@
             <div class="shot" data-page="bench" style="background-image:url(${SHOT('bench')})"></div>
             <div class="shot" data-page="site" style="background-image:url(${SHOT('site')})"></div>
             <div class="shot" data-page="lisbon" style="background-image:url(${SHOT('wiki-lisbon')})"></div>
-            <div class="pane-b"><div class="shot" style="background-image:url(${SHOT('wiki-vela')});background-size:auto 112%;background-position:22% 0"></div></div>
+            <div class="pane-b"><div class="shot" style="background-image:url(${SHOT('wiki-bauhaus')});background-size:auto 112%;background-position:22% 0"></div></div>
             <div class="scrim"></div>
             <div class="peek"><div class="peek-bar"><i></i><i></i><span>tailwindcss.com/docs/installation</span></div><div class="shot" style="background-image:url(${SHOT('tailwind')})"></div></div>
             <div class="cmd">
               <div class="field">${svg.search}<span class="q"></span><span class="comp"></span><span class="caret"></span></div>
-              <div class="crow sel"><img src="${ICON('github.com')}" alt=""><span>Arc vs Vela benchmark</span><small>github.com/JoSanson/vela</small><kbd>↵</kbd></div>
-              <div class="crow">${svg.tab}<span>Switch to tab</span><small>JoSanson/vela</small></div>
-              <div class="crow">${svg.search}<span>Search the web for “vela bench”</span></div>
+              <div class="crow sel"><img src="${ICON('github.com')}" alt=""><span>Arc vs Velair benchmark</span><small>github.com/JoSanson/velair</small><kbd>↵</kbd></div>
+              <div class="crow">${svg.tab}<span>Switch to tab</span><small>JoSanson/velair</small></div>
+              <div class="crow">${svg.search}<span>Search the web for “velair bench”</span></div>
             </div>
           </main>
         </div>
@@ -253,7 +253,7 @@
     tidy: [22.35, 22.95],
     out: [23.8, 24.9],
   };
-  const QUERY = 'vela bench';
+  const QUERY = 'velair bench';
 
   function camera(t) {
     // [scale, x, y, rotX, rotY]

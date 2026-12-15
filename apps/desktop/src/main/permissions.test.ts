@@ -1,4 +1,4 @@
-import type { PermissionPrompt, SitePermission } from '@vela/shared';
+import type { PermissionPrompt, SitePermission } from '@velair/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({

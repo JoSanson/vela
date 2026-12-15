@@ -1,5 +1,5 @@
 // Installs the 20 most used Chrome extensions from the real Chrome Web Store page (clicking
-// "Add to Vela", prompt auto-accepted) and records whether their worker starts cleanly and their
+// "Add to Velair", prompt auto-accepted) and records whether their worker starts cleanly and their
 // popup renders. `node perf/extensions/compat.mjs [name…]` (pnpm build first) → results.json,
 // summarised in docs/EXTENSIONS.md. Needs network; run it after every Electron bump.
 import console from 'node:console';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { _electron as electron } from '@playwright/test';
-import { MAIN_ENTRY } from '../vela.mjs';
+import { MAIN_ENTRY } from '../velair.mjs';
 const EXT = {
   'Dark Reader': 'eimadpbcbfnmbkopoojfekhnkhdbieeh',
   'uBlock Origin Lite': 'ddkjiahejlhfcafbddmgiahcphecmpfh',
@@ -33,14 +33,14 @@ const EXT = {
   'Adblock Plus': 'cfhdojbkjhnklbpkdaibdccddilifddb',
 };
 const only = process.argv.slice(2);
-const userData = mkdtempSync(join(tmpdir(), 'vela-compat-'));
+const userData = mkdtempSync(join(tmpdir(), 'velair-compat-'));
 writeFileSync(
   join(userData, 'prefs.json'),
   JSON.stringify({ onboardingDone: true, language: 'en', blockerEnabled: false }),
 );
 const app = await electron.launch({
   args: [MAIN_ENTRY, '--lang=en-US'],
-  env: { ...process.env, VELA_USER_DATA: userData, VELA_E2E: '1' },
+  env: { ...process.env, VELAIR_USER_DATA: userData, VELAIR_E2E: '1' },
 });
 const shell = await app.firstWindow();
 await shell.waitForSelector('[data-ready="true"]');
@@ -52,10 +52,10 @@ await app.evaluate(({ dialog }) => {
 const ev = (fn, a) => app.evaluate(fn, a);
 const hookErrors = () =>
   ev(() => {
-    for (const p of globalThis.__vela.ctx.sessions.allPartitions()) {
+    for (const p of globalThis.__velair.ctx.sessions.allPartitions()) {
       if (globalThis.__hooked.has(p)) continue;
       globalThis.__hooked.add(p);
-      globalThis.__vela.ctx.sessions.get(p).serviceWorkers.on('console-message', (_e, d) => {
+      globalThis.__velair.ctx.sessions.get(p).serviceWorkers.on('console-message', (_e, d) => {
         if (d.level !== 'error' && d.level !== 3) return;
         const id = /chrome-extension:\/\/([a-p]{32})/.exec(d.sourceUrl ?? d.url ?? '')?.[1] ?? '?';
         (globalThis.__errs[id] ??= []).push(
@@ -64,13 +64,13 @@ const hookErrors = () =>
       });
     }
   });
-const open = (url) => ev((_e, u) => globalThis.__vela.ctx.tabs.openUrl({ input: u, noAtc: true }), url);
+const open = (url) => ev((_e, u) => globalThis.__velair.ctx.tabs.openUrl({ input: u, noAtc: true }), url);
 const js = (tab, code) =>
-  ev((_e, a) => globalThis.__vela.ctx.tabs.webContents(a.tab)?.executeJavaScript(a.code, true), {
+  ev((_e, a) => globalThis.__velair.ctx.tabs.webContents(a.tab)?.executeJavaScript(a.code, true), {
     tab,
     code,
   });
-const close = (tab) => ev((_e, t) => globalThis.__vela.ctx.tabs.close(t), tab);
+const close = (tab) => ev((_e, t) => globalThis.__velair.ctx.tabs.close(t), tab);
 const results = [];
 for (const [name, id] of Object.entries(EXT)) {
   if (only.length && !only.includes(name)) continue;
@@ -89,19 +89,19 @@ for (const [name, id] of Object.entries(EXT)) {
   let ext = null;
   for (let i = 0; i < 60 && clicked && !ext; i++) {
     await sleep(500);
-    ext = (await ev(() => globalThis.__vela.ctx.extensions.list())).find((e) => e.id === id) ?? null;
+    ext = (await ev(() => globalThis.__velair.ctx.extensions.list())).find((e) => e.id === id) ?? null;
   }
   await close(tab);
   r.installed = !!ext;
   r.version = ext?.version;
   if (ext) {
     await sleep(4000);
-    const popup = await ev((_e, x) => globalThis.__vela.ctx.extensions.popupUrl(x), id);
+    const popup = await ev((_e, x) => globalThis.__velair.ctx.extensions.popupUrl(x), id);
     r.popup = popup ? 'none-rendered' : 'no popup';
     if (popup) {
       const p = await open(popup);
       await ev((_e, t) => {
-        const wc = globalThis.__vela.ctx.tabs.webContents(t);
+        const wc = globalThis.__velair.ctx.tabs.webContents(t);
         globalThis.__perr = [];
         wc?.on('console-message', (ev2) => {
           if (ev2.level === 'error') globalThis.__perr.push(String(ev2.message).slice(0, 140));

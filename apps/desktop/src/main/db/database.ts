@@ -9,7 +9,7 @@ const BACKUPS_TO_KEEP = 3;
 
 export class NewerSchemaError extends Error {
   constructor(public readonly found: number) {
-    super(`state.db was written by a newer Vela (schema ${found} > ${LATEST_SCHEMA})`);
+    super(`state.db was written by a newer Velair (schema ${found} > ${LATEST_SCHEMA})`);
   }
 }
 
@@ -69,9 +69,9 @@ function quarantine(file: string): void {
 }
 
 /**
- * Opens the state database and refuses to be the reason Vela cannot start: a corrupt file is
+ * Opens the state database and refuses to be the reason Velair cannot start: a corrupt file is
  * quarantined and the newest backup (or a fresh database) takes its place. A database written by
- * a newer Vela is left untouched (NewerSchemaError) so a downgrade never destroys data.
+ * a newer Velair is left untouched (NewerSchemaError) so a downgrade never destroys data.
  */
 export function openDatabase(file: string): { db: Db; recovered: 'backup' | 'fresh' | null } {
   mkdirSync(dirname(file), { recursive: true });

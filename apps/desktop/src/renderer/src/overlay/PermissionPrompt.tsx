@@ -1,7 +1,7 @@
-import type { MessageKey, PermissionKind, PermissionPrompt as Prompt } from '@vela/shared';
+import type { MessageKey, PermissionKind, PermissionPrompt as Prompt } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { emphasize } from './emphasize';
 import styles from './PermissionPrompt.module.css';
@@ -25,7 +25,7 @@ export function PermissionPromptView({ initial }: { initial: Prompt | null }) {
   const [prompt, setPrompt] = useState<Prompt | null>(initial);
   const [remember, setRemember] = useState(true);
   const t = useT();
-  useEffect(() => vela.on('permissions/prompt', setPrompt), []);
+  useEffect(() => velair.on('permissions/prompt', setPrompt), []);
   if (!prompt) return null;
   const meta = LABELS[prompt.permission];
   const respond = (decision: 'allow' | 'deny'): void => {

@@ -11,7 +11,7 @@ Checkboxes here mirror PROGRESS.md (PROGRESS.md is the source of truth with comm
 - [x] 1.2 `packages/shared`: IPC contract types + channel names
 - [x] 1.3 `apps/desktop`: electron-vite (main/preload/renderer), BrowserWindow shell with strict CSP
 - [x] 1.4 TabManager v0: create/activate/close `WebContentsView`, bounds follow sidebar width
-- [x] 1.5 Renderer: sidebar (Today list), URL bar, back/forward/reload; `window.vela` preload API
+- [x] 1.5 Renderer: sidebar (Today list), URL bar, back/forward/reload; `window.velair` preload API
 - [x] 1.6 Security baseline: sandbox, contextIsolation, setWindowOpenHandler, permission handler, will-navigate guard, certificate interstitial
 - [x] 1.7 Playwright _electron smoke test + screenshot; vitest wired
 
@@ -33,21 +33,21 @@ Checkboxes here mirror PROGRESS.md (PROGRESS.md is the source of truth with comm
 - [x] 3.5 Shortcuts: Cmd/Ctrl+W, Shift+T, R, zoom, fullscreen, back/forward buttons + gesture, find in page
 - [x] 3.6 Split view 2–4 panes, resizable, DnD into pane, persisted per space
 - [x] 3.7 Peek modal for favorites/pinned links + "open as tab"
-- [x] 3.8 Little Vela: open-url / second-instance → floating window + "send to main → space"
+- [x] 3.8 Little Velair: open-url / second-instance → floating window + "send to main → space"
 - [x] 3.9 Drag & drop everywhere (reorder, folder, favorites, between spaces, into split)
 
 ## Phase 4 — Pages, media, lightness, comfort
 - [x] 4.1 DevTools, favicons, titles, audio badge + mute, notifications
-- [x] 4.2 Downloads panel with progress; vela://downloads
-- [x] 4.3 History (SQLite) + vela://history
-- [x] 4.4 Permissions manager per site + vela://settings/permissions
+- [x] 4.2 Downloads panel with progress; velair://downloads
+- [x] 4.3 History (SQLite) + velair://history
+- [x] 4.4 Permissions manager per site + velair://settings/permissions
 - [x] 4.5 Auto PiP on tab switch (and return)
 - [x] 4.6 Memory saver (sleep after N min, exceptions, indicator) + lazy session restore
 - [x] 4.7 Boosts: per-domain CSS/JS, Zap element picker, presets, export/import
 - [x] 4.8 Air Traffic Control rules editor
 - [x] 4.9 Profiles (session partitions) attached to spaces
 - [x] 4.10 Import Chrome/Brave/Edge (bookmarks + history) at first run; JSON export/import of all state
-- [x] 4.11 Onboarding 3 screens, empty states, vela://shortcuts
+- [x] 4.11 Onboarding 3 screens, empty states, velair://shortcuts
 
 ## Phase 5 — Polish
 - [x] 5.1 Animations (transform/opacity, motion), theming across shell, grain

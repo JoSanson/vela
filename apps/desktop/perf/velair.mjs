@@ -20,21 +20,21 @@ export async function poll(fn, { timeout = 15_000, interval = 25, label = 'condi
   }
 }
 
-export const perfMarks = (app) => app.evaluate(() => ({ ...globalThis.__vela.ctx.perf }));
+export const perfMarks = (app) => app.evaluate(() => ({ ...globalThis.__velair.ctx.perf }));
 export const appMetrics = (app) => app.evaluate(({ app: a }) => a.getAppMetrics());
 export const coreState = (app) =>
-  app.evaluate(() => JSON.parse(JSON.stringify(globalThis.__vela.ctx.store.state)));
+  app.evaluate(() => JSON.parse(JSON.stringify(globalThis.__velair.ctx.store.state)));
 export const runCommand = (app, id, payload) =>
-  app.evaluate((_e, a) => globalThis.__vela.runCommand(a.id, a.payload), { id, payload });
+  app.evaluate((_e, a) => globalThis.__velair.runCommand(a.id, a.payload), { id, payload });
 
 export const overlayPage = (app) => app.windows().find((w) => w.url().includes('overlay.html'));
 
 /** Cold launch with a fresh profile; resolves once the React shell reported `sidebarInteractive`. */
-export async function launchVela({ args = [] } = {}) {
-  const userData = mkdtempSync(join(tmpdir(), 'vela-perf-'));
+export async function launchVelair({ args = [] } = {}) {
+  const userData = mkdtempSync(join(tmpdir(), 'velair-perf-'));
   const app = await electron.launch({
     args: [MAIN_ENTRY, ...args],
-    env: { ...process.env, VELA_USER_DATA: userData, VELA_E2E: '1', ELECTRON_ENABLE_LOGGING: '0' },
+    env: { ...process.env, VELAIR_USER_DATA: userData, VELAIR_E2E: '1', ELECTRON_ENABLE_LOGGING: '0' },
     timeout: 30_000,
   });
   const shell = await app.firstWindow();
@@ -51,18 +51,18 @@ export async function launchVela({ args = [] } = {}) {
 }
 
 export const openTab = (app, url) =>
-  app.evaluate((_e, input) => globalThis.__vela.ctx.tabs.openUrl({ input, noAtc: true }), url);
+  app.evaluate((_e, input) => globalThis.__velair.ctx.tabs.openUrl({ input, noAtc: true }), url);
 
 export const activateTab = (app, id) =>
   app.evaluate((_e, a) => {
-    globalThis.__vela.ctx.store.dispatch({ type: 'tab/activate', id: a, now: Date.now() });
+    globalThis.__velair.ctx.store.dispatch({ type: 'tab/activate', id: a, now: Date.now() });
   }, id);
 
 export async function waitTabLoaded(app, id) {
   await poll(
     () =>
       app.evaluate((_e, a) => {
-        const wc = globalThis.__vela.ctx.tabs.webContents(a);
+        const wc = globalThis.__velair.ctx.tabs.webContents(a);
         return !!wc && !wc.isLoading() && wc.getURL().includes('/page/');
       }, id),
     { label: `tab ${id} loaded` },

@@ -1,7 +1,7 @@
-import type { MediaItem } from '@vela/shared';
+import type { MediaItem } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { useNearViewport, useThumbnail } from './thumbs';
 import styles from './Library.module.css';
@@ -20,7 +20,7 @@ function MediaTile({ item }: { item: MediaItem }) {
       draggable
       onDragStart={(e) => {
         e.preventDefault();
-        vela.send('library/drag', { path: item.path });
+        velair.send('library/drag', { path: item.path });
       }}
       data-testid="media-tile"
     >

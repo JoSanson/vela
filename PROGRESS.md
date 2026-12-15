@@ -32,7 +32,7 @@ A box is checked only with: test green + app launched & screenshot inspected + c
 - [x] 3.5 Shortcuts + find in page — d7bd570
 - [x] 3.6 Split view — d7bd570
 - [x] 3.7 Peek — d7bd570
-- [x] 3.8 Little Vela — d7bd570
+- [x] 3.8 Little Velair — d7bd570
 - [x] 3.9 Drag & drop — d7bd570
 
 ## Phase 4
@@ -58,7 +58,7 @@ A box is checked only with: test green + app launched & screenshot inspected + c
 - [x] 6.2 budgets met, PERF.md — 073e86b
 
 ## Phase 7
-- [x] 7.1 GitHub + ci.yml — repo JoSanson/vela created (private); push blocked by missing `workflow` scope (D013); ci.yml in 289e50c
+- [x] 7.1 GitHub + ci.yml — repo JoSanson/velair created (private); push blocked by missing `workflow` scope (D013); ci.yml in 289e50c
 - [x] 7.2 release/codeql/audit — 289e50c (runs once pushed)
 - [x] 7.3 engine-watch — 289e50c (+ engine-release.yml; `force_version` input for the simulated bump)
 - [x] 7.4 renovate — 289e50c
@@ -109,7 +109,7 @@ A box is checked only with: test green + app launched & screenshot inspected + c
 - [x] 13.4 Quick search keyword + Tab (site pill, per-site suggestions, recent searches, Settings editor) — unit `siteSearch.test.ts`, e2e `siteSearch.spec.ts`, screenshots 36/37, commit dad71fe
 - [x] 13.5 Arc favorites import limited to the shown profile, +N fold, background favicons — e2e `favoritesGrid.spec.ts` + screenshot 38, commit 528c4a4
 - [x] 13.6 Arc migration: profiles, passwords, cookies per profile, keychain consent, merge on re-import — unit `chromiumSecrets.test.ts`, e2e `importSecrets.spec.ts`, commit 528c4a4
-- [x] 13.7 Auto-PiP YouTube-only, "back to tab" via the WebContents `activate` event — commit 528c4a4 (e2e PiP test fixed in 13.9, `VELA_AUTOPIP_HOST`)
+- [x] 13.7 Auto-PiP YouTube-only, "back to tab" via the WebContents `activate` event — commit 528c4a4 (e2e PiP test fixed in 13.9, `VELAIR_AUTOPIP_HOST`)
 - [x] 13.8 Import panel strings shortened, hints translated — commit 528c4a4
 - [ ] 13.9 Password popover: no reopen after fill, lands on the password, typing filters, keys from the page — e2e "passwords: save after sign-in, then fill" extended (green once, 78/79 with the PiP fix pending), screenshots 81/81b. Owner suspended test runs for the rest of the session: box stays open until the suite is re-run.
 - [ ] 13.10 Favorites per profile (D029), Arc import per profile, folders reused on re-import — unit tests written in `reducer.test.ts`, `selectors.test.ts`, `importer.test.ts` but NOT run (test runs suspended by the owner); typecheck + lint green; app rebuilt for hands-on. Re-run `pnpm test && pnpm e2e` before ticking.
@@ -121,13 +121,13 @@ A box is checked only with: test green + app launched & screenshot inspected + c
 - [ ] 13.12 Sealed Spaces (D030): command bar scoped to the Space, history per Space (`history_spaces`, migration 4), Arc history per profile→Spaces — verification pending (test runs suspended).
 
 ## 14 Launch as the open-source Arc alternative (0.4.0)
-- [x] 14.1 Arc vs Vela benchmark harness + results (perf/compare, docs/BENCHMARK.md) — c301e45
+- [x] 14.1 Arc vs Velair benchmark harness + results (perf/compare, docs/BENCHMARK.md) — c301e45
 - [x] 14.2 Launch docs: README, migration guide, contributing, code of conduct, issue templates, screenshots, demo, social preview — a056349
 - [x] 14.3 GPL-3.0-or-later + TRADEMARKS.md (D035) — 708bd72
 - [x] 14.4 Arc import keeps per-profile favorites; spring catch-up; typecheck green — 1a0d857
 - [x] 14.5 Renderers replay actions in reduction order (split row and handles were lost) — 1ed1625
 - [x] 14.6 Chrome Web Store + chrome.* APIs + sidebar extension buttons, e2e webstore.spec.ts, 16/20 top extensions (D036) — 32e5b91
-- [x] 14.8 Benchmark rerun with both browsers on raw CDP (Playwright kept Vela's tabs visible; the two "bugs" it showed were artifacts) — see git log
+- [x] 14.8 Benchmark rerun with both browsers on raw CDP (Playwright kept Velair's tabs visible; the two "bugs" it showed were artifacts) — see git log
 - [ ] 14.7 Push, public repo, v0.4.0 release — needs `gh auth refresh -s workflow` (D013)
 
 ## 15 Command bar intelligence (D040)

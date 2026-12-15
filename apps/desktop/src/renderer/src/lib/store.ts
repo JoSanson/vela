@@ -1,4 +1,4 @@
-import { applyDelta, createDefaultState, type CoreState, type Id, type StateDelta } from '@vela/core';
+import { applyDelta, createDefaultState, type CoreState, type Id, type StateDelta } from '@velair/core';
 import {
   DEFAULT_PREFS,
   type LibraryPanel,
@@ -6,10 +6,10 @@ import {
   type Platform,
   type Prefs,
   type ShellSnapshot,
-} from '@vela/shared';
+} from '@velair/shared';
 import { create } from 'zustand';
 import { setFaviconToken } from '../components/Favicon';
-import { vela } from './api';
+import { velair } from './api';
 import { setUiLocale } from './i18n';
 
 export interface ShellStore {
@@ -71,7 +71,7 @@ export const useShell = create<ShellStore>((set) => ({
   rev: 0,
   windowSpaceId: null,
   prefs: DEFAULT_PREFS,
-  platform: vela.platform,
+  platform: velair.platform,
   version: '',
   little: null,
   overlay: { kind: 'none', payload: null },
@@ -132,7 +132,7 @@ export const useShell = create<ShellStore>((set) => ({
 export function connectStore(): () => void {
   const s = useShell.getState();
   const resync = (): Promise<void> =>
-    vela.invoke('snapshot/get', undefined).then((snap) => useShell.getState().hydrate(snap));
+    velair.invoke('snapshot/get', undefined).then((snap) => useShell.getState().hydrate(snap));
   void resync();
   let resyncing = false;
   const onDelta = (delta: StateDelta): void => {
@@ -150,11 +150,11 @@ export function connectStore(): () => void {
     useShell.setState({ raw: res.state, core: viewFor(res.state, st.windowSpaceId), rev: res.rev });
   };
   const offs = [
-    vela.on('state/changed', onDelta),
-    vela.on('window/space', (spaceId) => useShell.getState().setWindowSpace(spaceId)),
-    vela.on('prefs/changed', (prefs) => s.setPrefs(prefs)),
-    vela.on('overlay/changed', (o) => s.setOverlay(o)),
-    vela.on('window/fullscreen', (v) => s.setFullscreen(v)),
+    velair.on('state/changed', onDelta),
+    velair.on('window/space', (spaceId) => useShell.getState().setWindowSpace(spaceId)),
+    velair.on('prefs/changed', (prefs) => s.setPrefs(prefs)),
+    velair.on('overlay/changed', (o) => s.setOverlay(o)),
+    velair.on('window/fullscreen', (v) => s.setFullscreen(v)),
   ];
   return () => offs.forEach((off) => off());
 }

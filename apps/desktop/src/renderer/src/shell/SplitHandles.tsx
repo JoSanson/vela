@@ -1,6 +1,6 @@
-import { contentBounds, paneRects, SPLIT_GUTTER } from '@vela/shared';
+import { contentBounds, paneRects, SPLIT_GUTTER } from '@velair/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { dispatch, vela } from '../lib/api';
+import { dispatch, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { useShell } from '../lib/store';
 import styles from './SplitHandles.module.css';
@@ -38,7 +38,7 @@ export function SplitHandles() {
         sidebarVisible,
         fullscreen,
         topStrip,
-        platform: vela.platform,
+        platform: velair.platform,
       });
       dragging.current = {
         index,
@@ -88,7 +88,7 @@ export function SplitHandles() {
     sidebarVisible,
     fullscreen,
     topStrip,
-    platform: vela.platform,
+    platform: velair.platform,
   });
   const rects = paneRects(bounds, split.sizes);
   return (

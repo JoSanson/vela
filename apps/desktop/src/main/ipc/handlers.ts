@@ -1,5 +1,5 @@
-import { isEphemeralSpace, normalizeText, rootSpaceId, SEARCH_ENGINES, tokenize } from '@vela/core';
-import type { ShellSnapshot } from '@vela/shared';
+import { isEphemeralSpace, normalizeText, rootSpaceId, SEARCH_ENGINES, tokenize } from '@velair/core';
+import type { ShellSnapshot } from '@velair/shared';
 import { app, dialog, session, shell } from 'electron';
 import { pathToFileURL } from 'node:url';
 import { openLocalFile, runCommand, savePageAs } from '../commands';
@@ -14,7 +14,7 @@ import { arcExtensions, detectSources, runImport } from '../importer';
 import { exportState, importFromFile, importState, saveExportToFile } from '../exporter';
 import { emit, handle, isTrustedShell, pageOrigin } from './typed';
 import { ipcMain } from 'electron';
-import { channel, UNRESERVED_SHORTCUTS, resolveShortcuts, unreservedOf } from '@vela/shared';
+import { channel, UNRESERVED_SHORTCUTS, resolveShortcuts, unreservedOf } from '@velair/shared';
 import { WEB_STORE_URL } from '../extensions';
 import { existsSync } from 'node:fs';
 import { TearOff } from '../windows/tearOff';
@@ -48,7 +48,7 @@ export function registerCoreHandlers(ctx: AppContext): void {
 
   // Internal pages are our own code, but the model is still guarded at the boundary: no full
   // replacement from a page, and tab URLs limited to schemes a page may legitimately set.
-  const PAGE_URL = /^(https?|vela|about|view-source):/i;
+  const PAGE_URL = /^(https?|velair|about|view-source):/i;
   // The Space a renderer belongs to: a shell's own, the overlay's host, or an internal page's tab.
   const spaceForSender = (wc: Electron.WebContents): string | null => {
     const mw = windows.byShell(wc);

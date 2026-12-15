@@ -2,17 +2,17 @@
   "lang": "en",
   "locale": "en_US",
   "meta": {
-    "title": "Vela · The open-source Arc browser alternative",
+    "title": "Velair · The open-source Arc browser alternative",
     "description": "Spaces, vertical tabs and the command bar you loved in Arc. Open source, lighter, and still shipping. Free for macOS and Windows.",
-    "ogAlt": "Vela, the open-source Arc alternative: a browser window with a vertical sidebar of Spaces and tabs."
+    "ogAlt": "Velair, the open-source Arc alternative: a browser window with a vertical sidebar of Spaces and tabs."
   },
   "a11y": {
     "skip": "Skip to content",
     "menu": "Menu",
     "close": "Close menu",
     "language": "Language",
-    "home": "Vela home",
-    "demo": "Product film: real pages in Vela while it switches Spaces, opens the command bar, splits the view, peeks at a link, tears a tab into a new window and tidies Today.",
+    "home": "Velair home",
+    "demo": "Product film: real pages in Velair while it switches Spaces, opens the command bar, splits the view, peeks at a link, tears a tab into a new window and tidies Today.",
     "pause": "Pause the tour",
     "play": "Play the tour"
   },
@@ -28,7 +28,7 @@
     "eyebrow": "Free and open source",
     "eyebrowLink": "v0.5 is out",
     "title": "Your internet,<br>calm again.",
-    "lead": "Vela is the open-source home for everything you loved in Arc: Spaces, vertical tabs, the command bar. Lighter, faster, and it keeps shipping.",
+    "lead": "Velair is the open-source home for everything you loved in Arc: Spaces, vertical tabs, the command bar. Lighter, faster, and it keeps shipping.",
     "note": "macOS, Apple silicon and Intel · Windows · Imports your Arc sidebar in one click"
   },
   "cta": {
@@ -57,7 +57,7 @@
       "cpu": "Idle CPU, app in front",
       "switch": "Switching tabs"
     },
-    "foot": "Vela runs with its built-in content blocker on, as it ships. Method, raw numbers and the script to run it yourself:",
+    "foot": "Velair runs with its built-in content blocker on, as it ships. Method, raw numbers and the script to run it yourself:",
     "link": "the full benchmark",
     "gains": {
       "launch": "7.6× faster",
@@ -67,13 +67,13 @@
     },
     "values": {
       "arcLaunch": "2058 ms",
-      "velaLaunch": "271 ms",
+      "velairLaunch": "271 ms",
       "arcMem": "3149 MB",
-      "velaMem": "1576 MB",
+      "velairMem": "1576 MB",
       "arcCpu": "111%",
-      "velaCpu": "5.9%",
+      "velairCpu": "5.9%",
       "arcSwitch": "12 ms",
-      "velaSwitch": "3 ms"
+      "velairSwitch": "3 ms"
     }
   },
   "features": {
@@ -106,18 +106,18 @@
   "real": {
     "kicker": "Not a mockup",
     "title": "This is the real thing.",
-    "lead": "Screenshots of Vela as it ships today.",
+    "lead": "Screenshots of Velair as it ships today.",
     "alts": {
-      "hero": "Vela with a Work Space: favorites grid, a pinned folder and Today tabs beside a web page.",
-      "command": "Vela's command bar listing open tabs, history and search suggestions.",
-      "split": "Two pages side by side in Vela's split view.",
-      "spaces": "A second Space in Vela with its own warm colour theme."
+      "hero": "Velair with a Work Space: favorites grid, a pinned folder and Today tabs beside a web page.",
+      "command": "Velair's command bar listing open tabs, history and search suggestions.",
+      "split": "Two pages side by side in Velair's split view.",
+      "spaces": "A second Space in Velair with its own warm colour theme."
     }
   },
   "import": {
     "kicker": "Moving day, in one click",
     "title": "Bring your whole Arc with you.",
-    "lead": "On first launch Vela offers to import everything. Run it again later and it merges instead of duplicating.",
+    "lead": "On first launch Velair offers to import everything. Run it again later and it merges instead of duplicating.",
     "button": "Import from Arc",
     "done": "Imported",
     "items": [
@@ -140,7 +140,7 @@
   "open": {
     "kicker": "Open, for good",
     "title": "Nobody can freeze it.",
-    "lead": "Vela is GPL-3.0 and built in the open. Every version, and every fork, stays open source.",
+    "lead": "Velair is GPL-3.0 and built in the open. Every version, and every fork, stays open source.",
     "points": {
       "privacy": {
         "title": "No account. No telemetry.",
@@ -165,16 +165,16 @@
         "a": "The Browser Company announced that Arc for macOS and Windows will stop working on December 22, 2026. Export your data before then."
       },
       {
-        "q": "Is Vela a fork of Arc?",
-        "a": "No. Arc is closed source, so there is nothing to fork. Vela is written from scratch and borrows ideas, not code, names or assets."
+        "q": "Is Velair a fork of Arc?",
+        "a": "No. Arc is closed source, so there is nothing to fork. Velair is written from scratch and borrows ideas, not code, names or assets."
       },
       {
         "q": "Is it really free?",
-        "a": "Yes, and it will stay that way. Vela is GPL-3.0: no subscription, no account, no paid tier."
+        "a": "Yes, and it will stay that way. Velair is GPL-3.0: no subscription, no account, no paid tier."
       },
       {
         "q": "Do my Chrome extensions work?",
-        "a": "Install them from the Chrome Web Store. Of the 20 most used, 16 work fully or with minor glitches, each tested by hand. Ad blockers rely on an API Electron lacks, so Vela's built-in blocker does that job."
+        "a": "Install them from the Chrome Web Store. Of the 20 most used, 16 work fully or with minor glitches, each tested by hand. Ad blockers rely on an API Electron lacks, so Velair's built-in blocker does that job."
       },
       {
         "q": "Does it phone home?",
@@ -182,13 +182,13 @@
       },
       {
         "q": "Will it keep being updated?",
-        "a": "Engine updates are automated: a check every 6 hours, the full test suite, then a release. Features ship in regular releases. And because it is GPL-3.0, Vela does not depend on any one person or company."
+        "a": "Engine updates are automated: a check every 6 hours, the full test suite, then a release. Features ship in regular releases. And because it is GPL-3.0, Velair does not depend on any one person or company."
       }
     ]
   },
   "final": {
     "title": "Set sail.",
-    "lead": "Free, open source, and yours. Download Vela and bring your Spaces with you."
+    "lead": "Free, open source, and yours. Download Velair and bring your Spaces with you."
   },
   "footer": {
     "tagline": "The open-source Arc browser alternative.",
@@ -202,6 +202,6 @@
     "license": "License, GPL-3.0",
     "security": "Security",
     "contribute": "Contribute",
-    "notice": "Vela is an independent open-source project. It is not affiliated with, endorsed by or connected to The Browser Company or Atlassian. Arc is a trademark of its owner, named here only to describe compatibility."
+    "notice": "Velair is an independent open-source project. It is not affiliated with, endorsed by or connected to The Browser Company or Atlassian. Arc is a trademark of its owner, named here only to describe compatibility."
   }
 }

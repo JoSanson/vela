@@ -1,4 +1,4 @@
-import { createDefaultState, createTab, reduce, type CoreAction } from '@vela/core';
+import { createDefaultState, createTab, reduce, type CoreAction } from '@velair/core';
 import { describe, expect, it } from 'vitest';
 import { Store } from './store';
 

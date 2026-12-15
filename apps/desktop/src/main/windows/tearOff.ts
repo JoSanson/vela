@@ -1,4 +1,4 @@
-import { activeItemId, pickNextActive, rootSpaceId, type Id } from '@vela/core';
+import { activeItemId, pickNextActive, rootSpaceId, type Id } from '@velair/core';
 import { BrowserWindow, screen, type Rectangle } from 'electron';
 import type { AppContext } from '../context';
 import { activateInWindow } from '../tabs/shadows';
@@ -9,7 +9,7 @@ const GRAB_Y = 18;
 
 /**
  * Dragging a tab out of the sidebar, like Arc's placeholder window: a scaled-down snapshot of the
- * window follows the cursor outside every Vela window; dropping it over another Vela window moves
+ * window follows the cursor outside every Velair window; dropping it over another Velair window moves
  * the tab there, dropping it anywhere else opens a new window on the same Space where it landed.
  */
 export class TearOff {

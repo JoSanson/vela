@@ -1,7 +1,7 @@
-import type { DownloadItemState, Translator } from '@vela/shared';
+import type { DownloadItemState, Translator } from '@velair/shared';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke, isMac, vela } from '../lib/api';
+import { invoke, isMac, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import styles from './DownloadsView.module.css';
 
@@ -111,7 +111,7 @@ function DownloadRow({
         draggable={done && !missing}
         onDragStart={(e) => {
           e.preventDefault();
-          vela.send('downloads/drag', { id: item.id });
+          velair.send('downloads/drag', { id: item.id });
         }}
         data-row
       >
@@ -223,7 +223,7 @@ export function DownloadsView({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     void invoke('downloads/list', undefined).then(setItems, () => undefined);
-    return vela.on('downloads/changed', setItems);
+    return velair.on('downloads/changed', setItems);
   }, []);
   useEffect(() => {
     searchRef.current?.focus({ preventScroll: true });

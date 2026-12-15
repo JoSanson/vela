@@ -17,8 +17,8 @@ export const settings = {
   'settings.general.saveError': 'Impossible d’enregistrer ce réglage',
   'settings.general.browsing': 'Navigation',
   'settings.general.defaultBrowser.label': 'Navigateur par défaut',
-  'settings.general.defaultBrowser.hint': 'Les liens des autres apps s’ouvrent dans Vela.',
-  'settings.general.defaultBrowser.isDefault': 'Vela est votre navigateur par défaut',
+  'settings.general.defaultBrowser.hint': 'Les liens des autres apps s’ouvrent dans Velair.',
+  'settings.general.defaultBrowser.isDefault': 'Velair est votre navigateur par défaut',
   'settings.general.defaultBrowser.make': 'Définir par défaut',
   'settings.general.searchEngine.label': 'Moteur de recherche',
   'settings.general.searchEngine.hint':
@@ -163,7 +163,7 @@ export const settings = {
   'settings.permissions.kind.idleDetection': 'Détection d’inactivité',
   'settings.permissions.kind.other': 'Autre',
   'settings.permissions.desc':
-    'Les décisions que vous avez demandé à Vela de mémoriser. Retirez-en une et le site redemandera la prochaine fois.',
+    'Les décisions que vous avez demandé à Velair de mémoriser. Retirez-en une et le site redemandera la prochaine fois.',
   'settings.permissions.unavailable':
     'La gestion des autorisations n’est pas encore disponible dans cette version.',
   'settings.permissions.updateError': 'Impossible de mettre à jour cette autorisation',
@@ -188,7 +188,7 @@ export const settings = {
   'settings.passwords.empty.noMatch': 'Aucun identifiant correspondant',
   'settings.passwords.empty.title': 'Aucun mot de passe enregistré pour l’instant',
   'settings.passwords.empty.hint':
-    'Vela propose d’enregistrer un mot de passe après votre connexion à un site.',
+    'Velair propose d’enregistrer un mot de passe après votre connexion à un site.',
   'settings.passwords.col.site': 'Site',
   'settings.passwords.col.username': 'Identifiant',
   'settings.passwords.col.password': 'Mot de passe',
@@ -240,7 +240,7 @@ export const settings = {
   'settings.boosts.deleteQuestion': 'Supprimer le boost pour {host} ?',
 
   'settings.extensions.desc.before':
-    'Installez des extensions Chrome depuis le Chrome Web Store (ouvrez-le et cliquez sur « Ajouter à Vela »), ou chargez-en une décompressée. Scripts de contenu, service workers, stockage, popups et la plupart des API runtime fonctionnent ; le détail est documenté dans',
+    'Installez des extensions Chrome depuis le Chrome Web Store (ouvrez-le et cliquez sur « Ajouter à Velair »), ou chargez-en une décompressée. Scripts de contenu, service workers, stockage, popups et la plupart des API runtime fonctionnent ; le détail est documenté dans',
   'settings.extensions.desc.after': '. Les extensions s’appliquent à tous les espaces et profils.',
   'settings.extensions.loaded': '{name} {version} chargée',
   'settings.extensions.loadError': 'Aucune extension chargée : choisissez un dossier contenant manifest.json',
@@ -248,7 +248,7 @@ export const settings = {
   'settings.extensions.load': 'Charger non empaquetée…',
   'settings.extensions.empty.title': 'Aucune extension',
   'settings.extensions.empty.hint':
-    'Ouvrez le Chrome Web Store et cliquez sur « Ajouter à Vela », ou chargez un dossier qui contient un manifest.json.',
+    'Ouvrez le Chrome Web Store et cliquez sur « Ajouter à Velair », ou chargez un dossier qui contient un manifest.json.',
   'settings.extensions.col.extension': 'Extension',
   'settings.extensions.col.version': 'Version',
   'settings.extensions.col.source': 'Source',
@@ -262,13 +262,13 @@ export const settings = {
   'settings.import.importError': 'Impossible d’importer ce fichier',
   'settings.import.imported': 'Données importées',
   'settings.import.fromBrowser': 'Depuis un autre navigateur',
-  'settings.import.velaData': 'Données Vela',
+  'settings.import.velairData': 'Données Velair',
   'settings.import.export.label': 'Exporter toutes les données',
   'settings.import.export.hint':
     'Espaces, onglets, dossiers, règles, archive et préférences dans un seul fichier JSON.',
   'settings.import.export.button': 'Exporter…',
   'settings.import.import.label': 'Importer depuis un fichier',
-  'settings.import.import.hint': 'Restaure un export Vela. Les espaces et onglets actuels sont remplacés.',
+  'settings.import.import.hint': 'Restaure un export Velair. Les espaces et onglets actuels sont remplacés.',
   'settings.import.import.button': 'Importer…',
 
   'settings.about.unknown': 'inconnue',
@@ -287,13 +287,13 @@ export const settings = {
   'settings.about.status.downloading.titleNoVersion': 'Téléchargement de la mise à jour…',
   'settings.about.status.downloading.sub': '{percent} % effectués',
   'settings.about.status.downloaded.title': 'La version {version} est prête',
-  'settings.about.status.downloaded.sub': 'Redémarrez Vela pour terminer l’installation.',
+  'settings.about.status.downloaded.sub': 'Redémarrez Velair pour terminer l’installation.',
   'settings.about.status.error.title': 'Échec de la mise à jour',
   'settings.about.status.error.sub': 'Erreur inconnue.',
-  'settings.about.status.upToDate.title': 'Vela est à jour',
+  'settings.about.status.upToDate.title': 'Velair est à jour',
   'settings.about.status.upToDate.sub': 'Vous avez la dernière version.',
   'settings.about.status.idle.title': 'Mises à jour',
-  'settings.about.status.idle.sub': 'Rechercher une version plus récente de Vela.',
+  'settings.about.status.idle.sub': 'Rechercher une version plus récente de Velair.',
   'settings.about.badge.latest': 'Dernière',
   'settings.about.badge.checking': 'recherche',
   'settings.about.badge.available': 'disponible',

@@ -1,4 +1,4 @@
-import type { Translator, UpdateStatus } from '@vela/shared';
+import type { Translator, UpdateStatus } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';
@@ -128,7 +128,7 @@ export function AboutSection() {
 
   const info = describe(t, unavailable ? null : status, snap?.prefs.autoUpdate ?? true);
   const unknown = t('settings.about.unknown');
-  const version = snap?.version ?? versionOf('Vela') ?? unknown;
+  const version = snap?.version ?? versionOf('Velair') ?? unknown;
   const electronVersion = versionOf('Electron');
   const platformLabel =
     snap?.platform === 'darwin' ? 'macOS' : snap?.platform === 'win32' ? 'Windows' : 'Linux';
@@ -142,13 +142,13 @@ export function AboutSection() {
           </span>
           <div>
             <div className={styles.brandName}>
-              Vela <Badge>v{version}</Badge>
+              Velair <Badge>v{version}</Badge>
             </div>
             <div className={styles.brandSub}>{t('settings.about.tagline')}</div>
           </div>
         </div>
         <dl className={styles.aboutGrid} style={{ borderTop: '1px solid var(--p-border)' }}>
-          <dt>Vela</dt>
+          <dt>Velair</dt>
           <dd data-testid="about-version">{version}</dd>
           <dt>Chromium</dt>
           <dd>{versionOf('Chrome') ?? unknown}</dd>

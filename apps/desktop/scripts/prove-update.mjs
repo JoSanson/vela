@@ -1,7 +1,7 @@
 // Proves the in-app update path between two real builds without GitHub:
 //   1. package the current tree as v0.1.0 (A) and as v0.1.1 (B) for the current platform,
 //   2. serve B's directory (installer + latest*.yml) over HTTP as a generic electron-updater feed,
-//   3. launch A with VELA_UPDATE_URL pointing at that feed and watch the updater state machine.
+//   3. launch A with VELAIR_UPDATE_URL pointing at that feed and watch the updater state machine.
 // Usage: node scripts/prove-update.mjs [--skip-build] [--install]
 import { _electron as electron } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
@@ -53,7 +53,7 @@ function executableOf(dir) {
     const app = readdirSync(join(dir, `mac-${process.arch}`)).find((f) => f.endsWith('.app'));
     return join(dir, `mac-${process.arch}`, app, 'Contents', 'MacOS', app.replace('.app', ''));
   }
-  return join(dir, 'win-unpacked', 'Vela.exe');
+  return join(dir, 'win-unpacked', 'Velair.exe');
 }
 
 function serve(dir) {
@@ -106,13 +106,13 @@ if (!skipBuild) {
 const feedFiles = readdirSync(b).filter((f) => /^latest.*\.yml$/.test(f));
 log('feed files in B:', feedFiles.join(', ') || '(none!)');
 const { server, url } = await serve(b);
-const userData = mkdtempSync(join(tmpdir(), 'vela-update-'));
+const userData = mkdtempSync(join(tmpdir(), 'velair-update-'));
 const exe = executableOf(a);
 log('launching A:', exe);
 const app = await electron.launch({
   executablePath: exe,
   args: [],
-  env: { ...process.env, VELA_USER_DATA: userData, VELA_E2E: '1', VELA_UPDATE_URL: url },
+  env: { ...process.env, VELAIR_USER_DATA: userData, VELAIR_E2E: '1', VELAIR_UPDATE_URL: url },
   timeout: 60_000,
 });
 await app.firstWindow();
@@ -120,9 +120,9 @@ const transitions = [];
 const started = Date.now();
 let last = '';
 let final = null;
-await app.evaluate(() => globalThis.__vela.ctx.updater.check());
+await app.evaluate(() => globalThis.__velair.ctx.updater.check());
 while (Date.now() - started < 120_000) {
-  const status = await app.evaluate(() => globalThis.__vela.ctx.updater.status);
+  const status = await app.evaluate(() => globalThis.__velair.ctx.updater.status);
   const key = `${status.state}:${status.version ?? ''}:${status.error ?? ''}`;
   if (key !== last) {
     transitions.push({ t: Date.now() - started, ...status });
@@ -137,7 +137,7 @@ while (Date.now() - started < 120_000) {
   }
   await new Promise((r) => setTimeout(r, 250));
 }
-final ??= await app.evaluate(() => globalThis.__vela.ctx.updater.status);
+final ??= await app.evaluate(() => globalThis.__velair.ctx.updater.status);
 const sawAvailable = transitions.some((s) => s.state === 'available' && s.version === TO);
 const downloaded = final.state === 'downloaded' && final.version === TO;
 const unsignedMac =
@@ -147,7 +147,7 @@ const unsignedMac =
 let installed = null;
 if (tryInstall && downloaded) {
   log('calling quitAndInstall()…');
-  await app.evaluate(() => globalThis.__vela.ctx.updater.install());
+  await app.evaluate(() => globalThis.__velair.ctx.updater.install());
   await new Promise((r) => setTimeout(r, 15_000));
   installed = 'requested (verify the relaunched app reports v' + TO + ')';
 }

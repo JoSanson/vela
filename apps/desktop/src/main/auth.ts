@@ -1,4 +1,4 @@
-import type { AuthPrompt } from '@vela/shared';
+import type { AuthPrompt } from '@velair/shared';
 import { app, webContents } from 'electron';
 import { emit } from './ipc/typed';
 import type { OverlayManager } from './overlay';

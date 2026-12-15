@@ -13,7 +13,7 @@ import {
   type Id,
   type OmniRow,
   type Range,
-} from '@vela/core';
+} from '@velair/core';
 import {
   matchSiteSearch,
   siteHomeUrl,
@@ -23,7 +23,7 @@ import {
   type HistoryEntry,
   type OmniboxData,
   type SiteSearch,
-} from '@vela/shared';
+} from '@velair/shared';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Favicon } from '../components/Favicon';
 import { Icon, type IconName } from '../components/Icon';

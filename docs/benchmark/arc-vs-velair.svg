@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380" role="img" aria-label="Benchmark, lower is better. Launch → window on screen: Arc 2,058 ms, Vela 271 ms. Memory, 1 tab + 10 real sites: Arc 3,149 MB, Vela 1,967 MB, Vela + blocker 1,576 MB. Idle CPU, same tabs, app in front: Arc 111.0 %, Vela 44.6 %, Vela + blocker 5.9 %. Tab switch, keystroke → frame: Arc 12.0 ms, Vela 3.0 ms.">
-  <title>Arc vs Vela benchmark</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380" role="img" aria-label="Benchmark, lower is better. Launch → window on screen: Arc 2,058 ms, Velair 271 ms. Memory, 1 tab + 10 real sites: Arc 3,149 MB, Velair 1,967 MB, Velair + blocker 1,576 MB. Idle CPU, same tabs, app in front: Arc 111.0 %, Velair 44.6 %, Velair + blocker 5.9 %. Tab switch, keystroke → frame: Arc 12.0 ms, Velair 3.0 ms.">
+  <title>Arc vs Velair benchmark</title>
   <style>
     text { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #1f2328; }
     .t { font-size: 15px; font-weight: 600; }
@@ -8,63 +8,63 @@
     .l { fill: #59636e; }
     .v { font-variant-numeric: tabular-nums; }
     .arc { fill: #eb6834; }
-    .vela { fill: #2a78d6; }
+    .velair { fill: #2a78d6; }
     .hatch { fill-opacity: 0.4; stroke: #2a78d6; stroke-width: 1.5; }
     .axis { stroke: #d1d9e0; stroke-width: 1; }
     @media (prefers-color-scheme: dark) {
       text, .c { fill: #f0f6fc; }
       .m, .f, .l { fill: #9198a1; }
       .arc { fill: #d95926; }
-      .vela { fill: #3987e5; }
+      .velair { fill: #3987e5; }
       .hatch { stroke: #3987e5; }
       .axis { stroke: #3d444d; }
     }
   </style>
   <text class="t" x="0" y="20">Launch → window on screen</text>
   <text class="m" x="0" y="38">ms · lower is better</text>
-  <text class="c" x="420" y="20" text-anchor="end">Vela: 7.6× faster</text>
+  <text class="c" x="420" y="20" text-anchor="end">Velair: 7.6× faster</text>
   <text class="l" x="102" y="71" text-anchor="end">Arc</text>
   <path class="arc" d="M112,56h208a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-208z"/>
   <text class="v" x="332" y="71">2,058 ms</text>
-  <text class="l" x="102" y="103" text-anchor="end">Vela</text>
-  <path class="vela" d="M112,88h23.91642371234208a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-23.91642371234208z"/>
+  <text class="l" x="102" y="103" text-anchor="end">Velair</text>
+  <path class="velair" d="M112,88h23.91642371234208a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-23.91642371234208z"/>
   <text class="v" x="147.91642371234207" y="103">271 ms</text>
   <line class="axis" x1="112" x2="112" y1="50" y2="114"/>
   <text class="t" x="460" y="20">Memory, 1 tab + 10 real sites</text>
   <text class="m" x="460" y="38">MB · lower is better</text>
-  <text class="c" x="880" y="20" text-anchor="end">Vela: 38 % less</text>
+  <text class="c" x="880" y="20" text-anchor="end">Velair: 38 % less</text>
   <text class="l" x="562" y="71" text-anchor="end">Arc</text>
   <path class="arc" d="M572,56h208a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-208z"/>
   <text class="v" x="792" y="71">3,149 MB</text>
-  <text class="l" x="562" y="103" text-anchor="end">Vela</text>
-  <path class="vela" d="M572,88h128.4076520393963a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-128.4076520393963z"/>
+  <text class="l" x="562" y="103" text-anchor="end">Velair</text>
+  <path class="velair" d="M572,88h128.4076520393963a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-128.4076520393963z"/>
   <text class="v" x="712.4076520393963" y="103">1,967 MB</text>
-  <text class="l" x="562" y="135" text-anchor="end">Vela + blocker</text>
-  <path class="vela hatch" d="M572,120h102.11603273778894a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-102.11603273778894z"/>
+  <text class="l" x="562" y="135" text-anchor="end">Velair + blocker</text>
+  <path class="velair hatch" d="M572,120h102.11603273778894a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-102.11603273778894z"/>
   <text class="v" x="686.1160327377889" y="135">1,576 MB</text>
   <line class="axis" x1="572" x2="572" y1="50" y2="146"/>
   <text class="t" x="0" y="188">Idle CPU, same tabs, app in front</text>
   <text class="m" x="0" y="206">% of a core · lower is better</text>
-  <text class="c" x="420" y="188" text-anchor="end">Vela: 60 % less</text>
+  <text class="c" x="420" y="188" text-anchor="end">Velair: 60 % less</text>
   <text class="l" x="102" y="239" text-anchor="end">Arc</text>
   <path class="arc" d="M112,224h208a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-208z"/>
   <text class="v" x="332" y="239">111.0 %</text>
-  <text class="l" x="102" y="271" text-anchor="end">Vela</text>
-  <path class="vela" d="M112,256h81.24189221445293a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-81.24189221445293z"/>
+  <text class="l" x="102" y="271" text-anchor="end">Velair</text>
+  <path class="velair" d="M112,256h81.24189221445293a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-81.24189221445293z"/>
   <text class="v" x="205.24189221445295" y="271">44.6 %</text>
-  <text class="l" x="102" y="303" text-anchor="end">Vela + blocker</text>
-  <path class="vela hatch" d="M112,288h7.212347042440044a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-7.212347042440044z"/>
+  <text class="l" x="102" y="303" text-anchor="end">Velair + blocker</text>
+  <path class="velair hatch" d="M112,288h7.212347042440044a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-7.212347042440044z"/>
   <text class="v" x="131.21234704244006" y="303">5.9 %</text>
   <line class="axis" x1="112" x2="112" y1="218" y2="314"/>
   <text class="t" x="460" y="188">Tab switch, keystroke → frame</text>
   <text class="m" x="460" y="206">ms, median · lower is better</text>
-  <text class="c" x="880" y="188" text-anchor="end">Vela: 4.0× faster</text>
+  <text class="c" x="880" y="188" text-anchor="end">Velair: 4.0× faster</text>
   <text class="l" x="562" y="239" text-anchor="end">Arc</text>
   <path class="arc" d="M572,224h208a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-208z"/>
   <text class="v" x="792" y="239">12.0 ms</text>
-  <text class="l" x="562" y="271" text-anchor="end">Vela</text>
-  <path class="vela" d="M572,256h49a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-49z"/>
+  <text class="l" x="562" y="271" text-anchor="end">Velair</text>
+  <path class="velair" d="M572,256h49a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4h-49z"/>
   <text class="v" x="633" y="271">3.0 ms</text>
   <line class="axis" x1="572" x2="572" y1="218" y2="282"/>
-  <text class="f" x="0" y="372">Measured on Apple M5, 32 GB · Arc 1.168.0 vs Vela 0.4.0 · same machine, same probes · method: apps/desktop/perf/compare</text>
+  <text class="f" x="0" y="372">Measured on Apple M5, 32 GB · Arc 1.168.0 vs Velair 0.4.0 · same machine, same probes · method: apps/desktop/perf/compare</text>
 </svg>

@@ -129,9 +129,9 @@ export const pages = {
   'pages.error.unsafe.phishingTitle': 'Site trompeur',
   'pages.error.unsafe.malwareTitle': 'Site dangereux',
   'pages.error.unsafe.phishing':
-    '{host} figure sur une liste de sites qui incitent à révéler des mots de passe ou des numéros de carte. Vela l’a bloqué avant tout chargement. Les listes proviennent d’URLhaus et d’OpenPhish et sont vérifiées localement.',
+    '{host} figure sur une liste de sites qui incitent à révéler des mots de passe ou des numéros de carte. Velair l’a bloqué avant tout chargement. Les listes proviennent d’URLhaus et d’OpenPhish et sont vérifiées localement.',
   'pages.error.unsafe.malware':
-    '{host} figure sur une liste de sites connus pour diffuser des logiciels malveillants. Vela l’a bloqué avant tout chargement. Les listes proviennent d’URLhaus et d’OpenPhish et sont vérifiées localement.',
+    '{host} figure sur une liste de sites connus pour diffuser des logiciels malveillants. Velair l’a bloqué avant tout chargement. Les listes proviennent d’URLhaus et d’OpenPhish et sont vérifiées localement.',
   'pages.error.unsafe.proceed': 'Visiter quand même (risqué)',
   'pages.error.cert.title': 'Connexion non sécurisée',
   'pages.error.cert.body':
@@ -172,19 +172,19 @@ export const pages = {
   'pages.onboarding.saveFailed':
     'Impossible d’enregistrer vos préférences. Vous pourrez terminer la configuration plus tard depuis les Réglages.',
   'pages.onboarding.done.title': 'Tout est prêt',
-  'pages.onboarding.done.lead': 'Vela est prêt. Ouvrez la barre de commandes pour commencer à naviguer.',
+  'pages.onboarding.done.lead': 'Velair est prêt. Ouvrez la barre de commandes pour commencer à naviguer.',
   'pages.onboarding.done.press': 'Appuyez sur',
-  'pages.onboarding.welcome.eyebrow': 'Bienvenue dans Vela',
+  'pages.onboarding.welcome.eyebrow': 'Bienvenue dans Velair',
   'pages.onboarding.welcome.title': 'Une façon plus sereine de naviguer',
   'pages.onboarding.welcome.lead':
-    'Vela garde vos onglets organisés pour vous. Trois idées suffisent pour démarrer.',
+    'Velair garde vos onglets organisés pour vous. Trois idées suffisent pour démarrer.',
   'pages.onboarding.stepOf': 'Étape {n} sur {total}',
   'pages.onboarding.import.title': 'Emportez vos favoris',
   'pages.onboarding.import.lead':
     'Importez vos favoris et votre historique depuis un autre navigateur. Les favoris deviennent des onglets épinglés dans votre premier espace ; depuis Arc, vos Espaces, onglets épinglés et favoris arrivent tels quels. Vous pouvez passer cette étape et y revenir plus tard depuis les Réglages.',
   'pages.onboarding.shortcuts.title': 'Six raccourcis à connaître',
   'pages.onboarding.shortcuts.lead':
-    'Tout dans Vela est accessible au clavier. La liste complète se trouve sur vela://shortcuts.',
+    'Tout dans Velair est accessible au clavier. La liste complète se trouve sur velair://shortcuts.',
   'pages.onboarding.stepsLabel': 'Étapes de configuration',
   'pages.onboarding.stepLabel': 'Étape {n}',
   'pages.onboarding.skip': 'Passer',
@@ -229,7 +229,7 @@ export const pages = {
   'pages.import.done': '{bookmarks} favoris et {history} entrées d’historique importés depuis {name}',
   'pages.import.looking': 'Recherche des navigateurs installés…',
   'pages.import.none':
-    'Aucune donnée Arc, Chrome, Brave, Edge, Safari ou Firefox trouvée sur ce Mac. Vous pouvez toujours importer un export Vela depuis un fichier.',
+    'Aucune donnée Arc, Chrome, Brave, Edge, Safari ou Firefox trouvée sur ce Mac. Vous pouvez toujours importer un export Velair depuis un fichier.',
   'pages.import.structureHint': 'Espaces, dossiers, onglets épinglés et ouverts, favoris.',
   'pages.import.arcExtensions.title': 'Extensions de Arc',
   'pages.import.arcExtensions.desc':
@@ -237,7 +237,7 @@ export const pages = {
   'pages.import.arcExtensions.install': 'Installer {n, plural, one {# extension} other {# extensions}}',
   'pages.import.arcExtensions.installing': 'Installation…',
   'pages.import.arcExtensions.installed': 'Installée',
-  'pages.import.arcExtensions.already': 'Déjà dans Vela',
+  'pages.import.arcExtensions.already': 'Déjà dans Velair',
   'pages.import.arcExtensions.failed': 'Absente du Web Store',
   'pages.import.arcExtensions.done':
     '{n, plural, one {# extension installée} other {# extensions installées}}',
@@ -255,7 +255,7 @@ export const pages = {
   'pages.import.cookiesHint':
     'Vous restez connecté aux sites que vous utilisez dans {name}. macOS demande une fois l’autorisation de lire l’entrée {name} du trousseau.',
   'pages.import.keychainDenied':
-    'Vela n’a pas été autorisé à lire l’entrée {name} du trousseau : mots de passe et connexions n’ont pas été importés.',
+    'Velair n’a pas été autorisé à lire l’entrée {name} du trousseau : mots de passe et connexions n’ont pas été importés.',
   'pages.import.profilesCount': '{n, plural, one {# profil} other {# profils}}',
   'pages.import.passwordsCount': '{n, plural, one {# mot de passe} other {# mots de passe}}',
   'pages.import.cookiesCount': '{n, plural, one {# cookie} other {# cookies}}',

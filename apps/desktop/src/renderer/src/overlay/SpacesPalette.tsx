@@ -1,4 +1,4 @@
-import { rootSpaceId, spaceTabs, type Id } from '@vela/core';
+import { rootSpaceId, spaceTabs, type Id } from '@velair/core';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../components/Icon';
 import { dispatch, invoke, modKey } from '../lib/api';

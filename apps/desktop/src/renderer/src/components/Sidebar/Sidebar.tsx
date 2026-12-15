@@ -1,6 +1,6 @@
-import { createFolder, rootSpaceId, type Id } from '@vela/core';
+import { createFolder, rootSpaceId, type Id } from '@velair/core';
 import { useCallback, useEffect, useRef, useState, type WheelEvent } from 'react';
-import { dispatch, vela } from '../../lib/api';
+import { dispatch, velair } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useShell } from '../../lib/store';
 import { EmojiPicker } from '../EmojiPicker';
@@ -50,7 +50,7 @@ export function Sidebar({ width, onToggle, floating = false }: Props) {
   }, [spaceIdx]);
 
   useEffect(() => {
-    return vela.on('ui/command', ({ id, payload }) => {
+    return velair.on('ui/command', ({ id, payload }) => {
       const p = (payload ?? {}) as { id?: Id; parentFolderId?: Id };
       if (id === 'renameItem' && p.id) setEditing(p.id);
       if (id === 'pickIcon' && p.id) setIconPickerFor(p.id);

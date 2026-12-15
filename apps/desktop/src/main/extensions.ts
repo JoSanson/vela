@@ -1,4 +1,4 @@
-import type { ExtensionInfo } from '@vela/shared';
+import type { ExtensionInfo } from '@velair/shared';
 import { dialog, type Extension, type NativeImage, type Session } from 'electron';
 import { installChromeWebStore, installExtension, uninstallExtension } from 'electron-chrome-web-store';
 import { existsSync, readFileSync } from 'node:fs';

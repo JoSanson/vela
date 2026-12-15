@@ -15,7 +15,7 @@ import {
   measureTabSwitch,
 } from './metrics.mjs';
 import { kb, mb, ms, printTable, renderMarkdown } from './report.mjs';
-import { APP_ROOT } from './vela.mjs';
+import { APP_ROOT } from './velair.mjs';
 
 const BUDGET = {
   coldStartMs: 800,
@@ -51,7 +51,7 @@ const fail = (metric, budget, error) => ({
 export async function run() {
   const rows = [];
   const details = [];
-  let vela = null;
+  let velair = null;
   let fixtures = null;
   let machine = {
     date: new Date().toISOString(),
@@ -98,7 +98,7 @@ export async function run() {
 
     const cold = await stage('cold start x3', () => measureColdStart(3));
     if (cold.ok) {
-      vela = cold.value.vela;
+      velair = cold.value.velair;
       const c = cold.value;
       rows.push({
         metric: 'Cold start → sidebar interactive (median of 3)',
@@ -127,7 +127,7 @@ export async function run() {
       });
       machine = {
         ...machine,
-        ...(await vela.app.evaluate(({ screen }) => ({
+        ...(await velair.app.evaluate(({ screen }) => ({
           electron: process.versions.electron,
           chrome: process.versions.chrome,
           node: process.versions.node,
@@ -142,8 +142,8 @@ export async function run() {
         fail('Cold start → sidebar interactive (median of 3)', `< ${ms(BUDGET.coldStartMs)}`, cold.error),
       );
 
-    if (vela) {
-      const mem = await stage('shell memory', () => measureShellMemory(vela.app));
+    if (velair) {
+      const mem = await stage('shell memory', () => measureShellMemory(velair.app));
       if (mem.ok) {
         const m = mem.value;
         const unit = m.hasFootprint ? 'footprint' : 'RSS';
@@ -170,7 +170,7 @@ export async function run() {
         });
       } else rows.push(fail('Shell RAM, 0 tabs (Browser + renderers)', `< ${mb(BUDGET.shellMB)}`, mem.error));
 
-      const sl = await stage('sleeping tab', () => measureSleepingTab(vela.app, fixtures.url));
+      const sl = await stage('sleeping tab', () => measureSleepingTab(velair.app, fixtures.url));
       if (sl.ok) {
         const s = sl.value;
         const unit = s.hasFootprint ? 'footprint' : 'RSS';
@@ -196,7 +196,7 @@ export async function run() {
         });
       } else rows.push(fail('Sleeping tab residual (excl. GPU)', '≈ 0 MB', sl.error));
 
-      const sw = await stage('tab switch x10', () => measureTabSwitch(vela.app, fixtures.url));
+      const sw = await stage('tab switch x10', () => measureTabSwitch(velair.app, fixtures.url));
       if (sw.ok) {
         const s = sw.value;
         rows.push({
@@ -217,7 +217,7 @@ export async function run() {
       } else
         rows.push(fail('Tab switch → first frame (median of 10)', `< ${ms(BUDGET.tabSwitchMs)}`, sw.error));
 
-      const cb = await stage('command bar x10', () => measureCommandBar(vela.app));
+      const cb = await stage('command bar x10', () => measureCommandBar(velair.app));
       if (cb.ok) {
         const c = cb.value;
         rows.push({
@@ -240,7 +240,7 @@ export async function run() {
           fail('Command bar open → input rendered (median of 10)', `< ${ms(BUDGET.commandBarMs)}`, cb.error),
         );
 
-      const an = await stage('sidebar animation', () => measureAnimation(vela.app, vela.shell));
+      const an = await stage('sidebar animation', () => measureAnimation(velair.app, velair.shell));
       if (an.ok) {
         const a = an.value;
         const t = a.trace;
@@ -266,12 +266,12 @@ export async function run() {
         rows.push(fail('Sidebar toggle animation, frame time p95', `≤ ${ms(BUDGET.frameP95Ms)}`, an.error));
     }
   } finally {
-    if (vela) await vela.close();
+    if (velair) await velair.close();
     fixtures?.server.close();
   }
 
   const methodology = [
-    '- Built app (`electron-vite build`) launched headed through Playwright `_electron` with `VELA_E2E=1` and a fresh `VELA_USER_DATA` per launch; measurements read from `globalThis.__vela` in the main process.',
+    '- Built app (`electron-vite build`) launched headed through Playwright `_electron` with `VELAIR_E2E=1` and a fresh `VELAIR_USER_DATA` per launch; measurements read from `globalThis.__velair` in the main process.',
     '- Cold start: three launches; marks are `Date.now()` in main (`processStart` = now − `process.uptime()`), `sidebarInteractive` is sent by the React shell once hydrated.',
     '- Memory: `app.getAppMetrics()` lists the processes; on macOS each pid is also read with `/usr/bin/footprint` (`phys_footprint`, the number Activity Monitor shows) because `workingSetSize` is RSS there and re-counts the shared Electron framework pages in every process. Budgets are gated on footprint when available, RSS otherwise; both are reported. "Shell" = Browser + every renderer (`Tab`) process alive with zero tabs, i.e. shell + overlay.',
     '- Sleeping tab: keeper tab opened first (baseline), sleeper opened then backgrounded, `tabs.sleep()` destroys its WebContents; residual = memory 1 s after sleep − baseline, summed over Browser + renderer + utility processes (the GPU process cache swings by ±100 MB on its own and is reported separately).',

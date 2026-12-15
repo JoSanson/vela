@@ -1,4 +1,4 @@
-import type { BrowserImportSource, BrowserImportSourceId, ImportResult, Translator } from '@vela/shared';
+import type { BrowserImportSource, BrowserImportSourceId, ImportResult, Translator } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { ArcExtensions } from './ArcExtensions';

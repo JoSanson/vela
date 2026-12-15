@@ -8,7 +8,7 @@ import {
   type ArchivedTab,
   type CoreState,
   type Tab,
-} from '@vela/core';
+} from '@velair/core';
 import { openDatabase, type Db } from './database';
 import { LATEST_SCHEMA, migrate } from './migrations';
 import { StateRepo } from './stateRepo';

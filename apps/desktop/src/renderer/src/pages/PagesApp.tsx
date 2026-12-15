@@ -1,9 +1,9 @@
-import type { CoreAction } from '@vela/core';
-import type { Prefs, ShellSnapshot } from '@vela/shared';
+import type { CoreAction } from '@velair/core';
+import type { Prefs, ShellSnapshot } from '@velair/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { setFaviconToken } from '../components/Favicon';
 import { setUiLocale, useT } from '../lib/i18n';
-import { applyDelta } from '@vela/core';
+import { applyDelta } from '@velair/core';
 import { resolveMode } from '../lib/theme';
 import { ArchivePage } from './ArchivePage';
 import { DownloadsPage } from './DownloadsPage';
@@ -45,7 +45,7 @@ export function PagesApp() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   useEffect(() => {
-    if (page === 'home') document.title = 'Vela';
+    if (page === 'home') document.title = 'Velair';
     if (page === 'error') document.title = t('pages.error.docTitle');
   }, [page, t]);
 
@@ -140,7 +140,7 @@ export function PagesApp() {
           {page === 'onboarding' && <OnboardingPage />}
           {page === 'home' && (
             <div className={styles.center}>
-              <EmptyState icon="command" title="Vela" hint={t('pages.home.hint')} />
+              <EmptyState icon="command" title="Velair" hint={t('pages.home.hint')} />
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import type { ExtensionInfo } from '@vela/shared';
+import type { ExtensionInfo } from '@velair/shared';
 import {
   useCallback,
   useEffect,
@@ -8,7 +8,7 @@ import {
   type DragEvent,
   type RefObject,
 } from 'react';
-import { invoke, vela } from '../../lib/api';
+import { invoke, velair } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { selectActivePartition, useShell } from '../../lib/store';
 import { Icon } from '../Icon';
@@ -36,7 +36,7 @@ function useExtensions(): ExtensionInfo[] {
       },
       () => undefined,
     );
-    return vela.on('extensions/changed', (next) => {
+    return velair.on('extensions/changed', (next) => {
       pushed = true;
       setList(next);
     });
@@ -93,18 +93,18 @@ function ActionTile({
       data-over={over ? 'true' : undefined}
       draggable
       onDragStart={(e: DragEvent) => {
-        e.dataTransfer.setData('application/x-vela-extension', id);
+        e.dataTransfer.setData('application/x-velair-extension', id);
         e.dataTransfer.effectAllowed = 'move';
       }}
       onDragOver={(e) => {
-        if (!e.dataTransfer.types.includes('application/x-vela-extension')) return;
+        if (!e.dataTransfer.types.includes('application/x-velair-extension')) return;
         e.preventDefault();
         setOver(true);
       }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => {
         setOver(false);
-        const from = e.dataTransfer.getData('application/x-vela-extension');
+        const from = e.dataTransfer.getData('application/x-velair-extension');
         if (from && from !== id) onReorder(from, id);
       }}
       onContextMenuCapture={(e) => {
@@ -224,7 +224,7 @@ function ExtensionsMenu({
         <button
           className={styles.footLink}
           onClick={() => {
-            void invoke('tab/openUrl', { input: 'vela://settings/#extensions', noAtc: true });
+            void invoke('tab/openUrl', { input: 'velair://settings/#extensions', noAtc: true });
             onClose();
           }}
         >

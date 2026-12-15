@@ -1,4 +1,4 @@
-import { todayTabs, favoriteTabs } from '@vela/core';
+import { todayTabs, favoriteTabs } from '@velair/core';
 import { useMemo, type PointerEvent } from 'react';
 import { dispatch, invoke, modKey } from '../../lib/api';
 import { useT } from '../../lib/i18n';

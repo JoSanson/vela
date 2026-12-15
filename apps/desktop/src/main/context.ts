@@ -1,5 +1,5 @@
-import type { Id } from '@vela/core';
-import type { Prefs } from '@vela/shared';
+import type { Id } from '@velair/core';
+import type { Prefs } from '@velair/shared';
 import { app } from 'electron';
 import { join } from 'node:path';
 import type { Db } from './db/database';

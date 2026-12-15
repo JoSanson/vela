@@ -17,7 +17,7 @@ Chrome or Safari and will compare every detail to those (inferred).
 
 ## Product Purpose
 
-Vela is a desktop browser (Electron + one WebContentsView per tab) with an Arc-style vertical
+Velair is a desktop browser (Electron + one WebContentsView per tab) with an Arc-style vertical
 sidebar, Spaces with themes and profiles, a command bar instead of a URL bar, split view, Peek,
 Little windows, auto-archiving, a content blocker and reader mode. It exists to make a day of
 browsing feel calm, fast and light: idle tabs sleep, the shell idles at ~110 MB, every interaction

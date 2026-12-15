@@ -1,30 +1,32 @@
 import type { Page } from '@playwright/test';
-import { expect, test, type VelaApp } from './helpers';
+import { expect, test, type VelairApp } from './helpers';
 
-type Bridge = { vela: { invoke: (c: string, r: unknown) => Promise<unknown> } };
+type Bridge = { velair: { invoke: (c: string, r: unknown) => Promise<unknown> } };
 
 const invoke = (shell: Page, channel: string, req: unknown): Promise<unknown> =>
-  shell.evaluate(([c, r]) => (window as unknown as Bridge).vela.invoke(c, r), [channel, req] as const);
+  shell.evaluate(([c, r]) => (window as unknown as Bridge).velair.invoke(c, r), [channel, req] as const);
 
-const windowCount = (vela: VelaApp): Promise<number> =>
-  vela.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => w.isVisible()).length);
+const windowCount = (velair: VelairApp): Promise<number> =>
+  velair.app.evaluate(
+    ({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => w.isVisible()).length,
+  );
 
-const visibleWindowIds = (vela: VelaApp): Promise<number[]> =>
-  vela.app.evaluate(({ BrowserWindow }) =>
+const visibleWindowIds = (velair: VelairApp): Promise<number[]> =>
+  velair.app.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()
       .filter((w) => w.isVisible())
       .map((w) => w.id),
   );
 
 /** A screen point beside the window, inside the display: "dropped on the desktop". */
-async function pointOutside(vela: VelaApp): Promise<{ x: number; y: number }> {
-  return vela.app.evaluate(({ screen }) => {
-    // Vela's own main window: on an unfocused runner the focused/first BrowserWindow may be another one.
+async function pointOutside(velair: VelairApp): Promise<{ x: number; y: number }> {
+  return velair.app.evaluate(({ screen }) => {
+    // Velair's own main window: on an unfocused runner the focused/first BrowserWindow may be another one.
     const win = (
       globalThis as unknown as {
-        __vela: { ctx: { windows: { main: { win: Electron.BrowserWindow } | null } } };
+        __velair: { ctx: { windows: { main: { win: Electron.BrowserWindow } | null } } };
       }
-    ).__vela.ctx.windows.main?.win;
+    ).__velair.ctx.windows.main?.win;
     const area = screen.getPrimaryDisplay().workArea;
     // Runners may open it maximized: leave room on its right first.
     const width = Math.min(900, Math.floor(area.width / 2));
@@ -38,17 +40,17 @@ async function pointOutside(vela: VelaApp): Promise<{ x: number; y: number }> {
 }
 
 test('a Today tab dropped outside the window tears off into a new window on the same Space', async ({
-  vela,
+  velair,
   fixtures,
 }) => {
-  const a = await vela.openTab(`${fixtures}/page/TearA`);
-  await vela.openTab(`${fixtures}/page/TearB`);
-  const before = await vela.state();
+  const a = await velair.openTab(`${fixtures}/page/TearA`);
+  await velair.openTab(`${fixtures}/page/TearB`);
+  const before = await velair.state();
   const rootId = before.activeSpaceId;
-  const p = await pointOutside(vela);
-  await invoke(vela.shell, 'tab/dropOut', { tabId: a, ...p });
-  await expect.poll(() => windowCount(vela)).toBe(2);
-  const s = await vela.state();
+  const p = await pointOutside(velair);
+  await invoke(velair.shell, 'tab/dropOut', { tabId: a, ...p });
+  await expect.poll(() => windowCount(velair)).toBe(2);
+  const s = await velair.state();
   const spaces = s.spaces as Record<
     string,
     { today: string[]; parentId?: string | null; activeTabId: string | null }
@@ -59,64 +61,64 @@ test('a Today tab dropped outside the window tears off into a new window on the 
   expect(instance?.[1].activeTabId).toBe(a);
   expect(spaces[rootId]?.today).not.toContain(a);
   expect(s.spaceOrder).toEqual(before.spaceOrder);
-  await vela.shot('40-tear-off-new-window');
+  await velair.shot('40-tear-off-new-window');
 });
 
 test('⌘N opens the same Space with a Today of its own, and closing it folds the Today back', async ({
-  vela,
+  velair,
   fixtures,
 }) => {
-  await vela.openTab(`${fixtures}/page/Home1`);
-  const rootId = (await vela.state()).activeSpaceId;
-  const first = await visibleWindowIds(vela);
-  await vela.command('newWindow');
-  await expect.poll(() => windowCount(vela)).toBe(2);
-  const s = await vela.state();
+  await velair.openTab(`${fixtures}/page/Home1`);
+  const rootId = (await velair.state()).activeSpaceId;
+  const first = await visibleWindowIds(velair);
+  await velair.command('newWindow');
+  await expect.poll(() => windowCount(velair)).toBe(2);
+  const s = await velair.state();
   const spaces = s.spaces as Record<string, { today: string[]; parentId?: string | null }>;
   const instanceId = Object.keys(spaces).find((id) => spaces[id]?.parentId === rootId);
   expect(instanceId).toBeDefined();
   expect(spaces[instanceId ?? '']?.today).toEqual([]);
   // Not the focused window: on a runner the new window does not always take focus.
-  await vela.app.evaluate(({ BrowserWindow }, known) => {
+  await velair.app.evaluate(({ BrowserWindow }, known) => {
     for (const w of BrowserWindow.getAllWindows()) if (w.isVisible() && !known.includes(w.id)) w.close();
   }, first);
-  await expect.poll(() => windowCount(vela)).toBe(1);
+  await expect.poll(() => windowCount(velair)).toBe(1);
   await expect
-    .poll(async () => Object.keys((await vela.state()).spaces).filter((id) => id !== rootId).length)
+    .poll(async () => Object.keys((await velair.state()).spaces).filter((id) => id !== rootId).length)
     .toBe(0);
 });
 
 test('⌘-click on a favorite opens its page as a new Today tab and keeps the favorite', async ({
-  vela,
+  velair,
   fixtures,
 }) => {
-  await vela.app.evaluate((_e, base) => {
+  await velair.app.evaluate((_e, base) => {
     const g = globalThis as unknown as {
-      __vela: {
+      __velair: {
         core: { createTab: (init: Record<string, unknown>) => unknown };
         ctx: { store: { dispatch: (a: unknown) => void } };
       };
     };
-    const tab = g.__vela.core.createTab({
+    const tab = g.__velair.core.createTab({
       url: `${base}/page/FavCmd`,
       spaceId: null,
       kind: 'favorite',
       title: 'Fav cmd',
       now: Date.now(),
     });
-    g.__vela.ctx.store.dispatch({ type: 'tab/open', tab, activate: false });
+    g.__velair.ctx.store.dispatch({ type: 'tab/open', tab, activate: false });
   }, fixtures);
-  const cell = vela.shell.getByTestId('favorites').locator('[data-dnd-fav]').first();
+  const cell = velair.shell.getByTestId('favorites').locator('[data-dnd-fav]').first();
   await cell.click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] });
   await expect
     .poll(async () => {
-      const s = await vela.state();
+      const s = await velair.state();
       const space = s.spaces[s.activeSpaceId];
       return (space?.today ?? []).map((id) => s.tabs[id]?.url).filter((u) => u?.includes('/page/FavCmd'))
         .length;
     })
     .toBe(1);
-  const s = await vela.state();
+  const s = await velair.state();
   expect(Object.values(s.tabs).filter((t) => t.kind === 'favorite')).toHaveLength(1);
-  await vela.shot('41-favorite-cmd-click');
+  await velair.shot('41-favorite-cmd-click');
 });

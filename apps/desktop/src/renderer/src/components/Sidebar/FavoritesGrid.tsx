@@ -1,4 +1,4 @@
-import { activeItemId, displayTitle, favoriteTabs } from '@vela/core';
+import { activeItemId, displayTitle, favoriteTabs } from '@velair/core';
 import { useState, type PointerEvent } from 'react';
 import { dispatch, invoke } from '../../lib/api';
 import { useT } from '../../lib/i18n';

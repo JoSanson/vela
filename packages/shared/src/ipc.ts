@@ -1,4 +1,4 @@
-import type { ArchivedTab, CoreAction, CoreState, Id, InputUse, TabKind, StateDelta } from '@vela/core';
+import type { ArchivedTab, CoreAction, CoreState, Id, InputUse, TabKind, StateDelta } from '@velair/core';
 import type { Prefs } from './prefs';
 
 export type Platform = 'darwin' | 'win32' | 'linux';
@@ -14,7 +14,7 @@ export interface ShellSnapshot {
   rev: number;
   /** The Space this window (or the overlay's host window) displays; null for internal pages. */
   spaceId: Id | null;
-  /** Per-launch secret inserted into `vela://favicon/` URLs by the renderer. */
+  /** Per-launch secret inserted into `velair://favicon/` URLs by the renderer. */
   faviconToken: string;
   /** Which tab (if any) this window is a "Little" window for. */
   little: { tabId: Id } | null;
@@ -310,7 +310,7 @@ export interface ArcExtension {
   name: string;
   /** Data URL of its largest icon, if any. */
   icon: string | null;
-  /** Already installed in Vela. */
+  /** Already installed in Velair. */
   installed: boolean;
 }
 
@@ -327,7 +327,7 @@ export interface BlockerStats {
   blockedTotal: number;
 }
 
-/** Renderer → main request/response contract. Channel names are `vela:` + key. */
+/** Renderer → main request/response contract. Channel names are `velair:` + key. */
 export interface IpcInvokeMap {
   'snapshot/get': { req: undefined; res: ShellSnapshot };
   'state/dispatch': { req: CoreAction; res: undefined };
@@ -355,7 +355,7 @@ export interface IpcInvokeMap {
   'tab/reader': { req: { tabId: Id }; res: ReaderResult | null };
   /** A sidebar drag left the window: the placeholder window follows the screen point; null hides it. */
   'tab/dragOut': { req: { tabId: Id; x: number; y: number } | null; res: undefined };
-  /** Dropped outside the window: into the Vela window under the point, else a new window there. */
+  /** Dropped outside the window: into the Velair window under the point, else a new window there. */
   'tab/dropOut': { req: { tabId: Id; x: number; y: number }; res: undefined };
 
   'layout/set': { req: Layout; res: undefined };
@@ -553,14 +553,14 @@ export interface IpcEventMap {
 export type IpcInvokeChannel = keyof IpcInvokeMap;
 export type IpcEventChannel = keyof IpcEventMap;
 
-export const IPC_PREFIX = 'vela:';
+export const IPC_PREFIX = 'velair:';
 
 export function channel(name: string): string {
   return IPC_PREFIX + name;
 }
 
-/** API exposed on `window.vela` by the preload. */
-export interface VelaBridge {
+/** API exposed on `window.velair` by the preload. */
+export interface VelairBridge {
   platform: Platform;
   invoke<K extends IpcInvokeChannel>(ch: K, req: IpcInvokeMap[K]['req']): Promise<IpcInvokeMap[K]['res']>;
   /** Fire-and-forget (used for per-frame layout updates). */

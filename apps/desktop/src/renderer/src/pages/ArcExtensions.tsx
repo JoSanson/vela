@@ -1,4 +1,4 @@
-import type { ArcExtension } from '@vela/shared';
+import type { ArcExtension } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { useT } from '../lib/i18n';

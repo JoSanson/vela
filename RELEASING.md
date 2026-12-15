@@ -1,4 +1,4 @@
-# Releasing Vela
+# Releasing Velair
 
 How a version goes from `main` to users' machines, and what the repo owner must configure once.
 
@@ -15,7 +15,7 @@ Manual release:
 pnpm ci:local                              # same gates as CI, locally
 node scripts/bump-version.mjs minor        # 0.1.x → 0.2.0 in both package.json + CHANGELOG.md
 git commit -am "chore(release): v0.2.0"
-git tag -a v0.2.0 -m "Vela v0.2.0"
+git tag -a v0.2.0 -m "Velair v0.2.0"
 git push origin main v0.2.0                # the tag push triggers release.yml
 ```
 
@@ -51,9 +51,9 @@ Helper scripts (plain Node, no dependencies):
 
    | Runner           | Target          | Output                                                   |
    | ---------------- | --------------- | -------------------------------------------------------- |
-   | `macos-15`       | `--mac --arm64` | `Vela-X.Y.Z-arm64.dmg`, `Vela-X.Y.Z-arm64-mac.zip`, `latest-mac.yml` |
-   | `macos-15-intel` | `--mac --x64`   | `Vela-X.Y.Z.dmg`, `Vela-X.Y.Z-mac.zip`, `latest-mac.yml`  |
-   | `windows-2022`   | `--win --x64`   | `Vela-Setup-X.Y.Z.exe`, `latest.yml`                      |
+   | `macos-15`       | `--mac --arm64` | `Velair-X.Y.Z-arm64.dmg`, `Velair-X.Y.Z-arm64-mac.zip`, `latest-mac.yml` |
+   | `macos-15-intel` | `--mac --x64`   | `Velair-X.Y.Z.dmg`, `Velair-X.Y.Z-mac.zip`, `latest-mac.yml`  |
+   | `windows-2022`   | `--win --x64`   | `Velair-Setup-X.Y.Z.exe`, `latest.yml`                      |
 
    Each arch builds on its native runner so the `better-sqlite3` binary rebuilt in `postinstall` matches the packaged Electron.
 
@@ -166,20 +166,20 @@ gh workflow run engine-watch.yml -f force_version=<a published x.y.z>
 ## Testing auto-update (v0.1.0 → v0.1.1)
 
 electron-updater reads `latest*.yml` from the **latest published** GitHub Release of
-`JoSanson/vela` (`publish.provider: github` in `electron-builder.yml`).
+`JoSanson/velair` (`publish.provider: github` in `electron-builder.yml`).
 
 1. Release **v0.1.0** (tag + release.yml, or `gh workflow run release.yml -f tag=v0.1.0`).
 2. Install v0.1.0 from the release assets on a test machine and launch it once. The log
-   (`~/Library/Logs/Vela/main.log` on macOS, `%APPDATA%\Vela\logs` on Windows) should show `Checking for update` with no update found.
+   (`~/Library/Logs/Velair/main.log` on macOS, `%APPDATA%\Velair\logs` on Windows) should show `Checking for update` with no update found.
 3. Bump and release **v0.1.1**:
 
    ```bash
    node scripts/bump-version.mjs patch
-   git commit -am "chore(release): v0.1.1" && git tag -a v0.1.1 -m "Vela v0.1.1" && git push origin main v0.1.1
+   git commit -am "chore(release): v0.1.1" && git tag -a v0.1.1 -m "Velair v0.1.1" && git push origin main v0.1.1
    ```
 
 4. Relaunch v0.1.0 (or wait for the 6 h check): it downloads v0.1.1 silently, shows the release
-   notes UI, and installs on quit. Verify `Vela ▸ About` reads 0.1.1 after restart.
+   notes UI, and installs on quit. Verify `Velair ▸ About` reads 0.1.1 after restart.
 5. On macOS, auto-update **requires a signed app** (Squirrel.Mac refuses unsigned updates).
    Unsigned test builds can verify the *check* and *download* steps only; the install step
    needs the `CSC_*` secrets. Windows NSIS updates unsigned.
@@ -188,7 +188,7 @@ electron-updater reads `latest*.yml` from the **latest published** GitHub Releas
 
 `node apps/desktop/scripts/prove-update.mjs` packages the current tree twice (as v0.1.0 and v0.1.1),
 serves the v0.1.1 directory (`latest*.yml` + installer) from a local HTTP server as a *generic*
-electron-updater feed, launches the v0.1.0 app with `VELA_UPDATE_URL` pointing at it, and records
+electron-updater feed, launches the v0.1.0 app with `VELAIR_UPDATE_URL` pointing at it, and records
 the updater state machine (`checking → available → downloading → downloaded`) into
 `UPDATE-PROOF.md`. Add `--install` to call `quitAndInstall()` at the end (works on Windows;
 macOS needs a signed build). `--skip-build` reuses `apps/desktop/release/update-proof/{a,b}`.
@@ -202,5 +202,5 @@ clients with `allowPrerelease` only.
 pnpm ci:local   # lint → typecheck → format:check → coverage → build → e2e → perf
 ```
 
-Runs exactly the gates CI enforces, on the current OS (one electron-builder target). Vela ships
+Runs exactly the gates CI enforces, on the current OS (one electron-builder target). Velair ships
 for macOS and Windows only (D038).

@@ -1,5 +1,5 @@
-import type { Id } from '@vela/core';
-import type { ExternalPrompt } from '@vela/shared';
+import type { Id } from '@velair/core';
+import type { ExternalPrompt } from '@velair/shared';
 import { shell } from 'electron';
 import { emit } from './ipc/typed';
 import type { OverlayManager } from './overlay';
@@ -11,7 +11,7 @@ interface Pending {
 
 /**
  * Links to other applications (`zoommtg:`, `slack:`, `vscode:`…). Chromium would silently drop
- * them; Vela asks once per scheme ("Open in app?") and remembers the answer in prefs.
+ * them; Velair asks once per scheme ("Open in app?") and remembers the answer in prefs.
  */
 export class ExternalLinkManager {
   private queue: Pending[] = [];

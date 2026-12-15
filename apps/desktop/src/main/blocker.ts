@@ -1,5 +1,5 @@
-import { hostOf } from '@vela/core';
-import type { BlockerStats } from '@vela/shared';
+import { hostOf } from '@velair/core';
+import type { BlockerStats } from '@velair/shared';
 import { ElectronBlocker, NetworkFilter, type Request } from '@ghostery/adblocker-electron';
 import { app, ipcMain, utilityProcess, webContents, type Session } from 'electron';
 import { createRequire } from 'node:module';
@@ -46,7 +46,7 @@ export class ContentBlocker {
   }
 
   async init(): Promise<void> {
-    const custom = process.env.VELA_BLOCKER_FILTERS;
+    const custom = process.env.VELAIR_BLOCKER_FILTERS;
     try {
       if (custom) {
         this.engine = ElectronBlocker.parse(await readFile(custom, 'utf8'));
@@ -93,11 +93,11 @@ export class ContentBlocker {
 
   /** Fetch + parse in a utility process, then swap in the freshly serialized engine. */
   async refresh(): Promise<void> {
-    if (process.env.VELA_E2E || process.env.VELA_BLOCKER_FILTERS) return;
+    if (process.env.VELAIR_E2E || process.env.VELAIR_BLOCKER_FILTERS) return;
     const script = join(__dirname, 'adblockUpdate.js');
     if (!existsSync(script)) return;
     const ok = await new Promise<boolean>((resolve) => {
-      const child = utilityProcess.fork(script, [this.cacheFile], { serviceName: 'vela-adblock-update' });
+      const child = utilityProcess.fork(script, [this.cacheFile], { serviceName: 'velair-adblock-update' });
       const timer = setTimeout(() => {
         child.kill();
         resolve(false);

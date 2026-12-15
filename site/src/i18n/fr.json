@@ -2,17 +2,17 @@
   "lang": "fr",
   "locale": "fr_FR",
   "meta": {
-    "title": "Vela · L'alternative open source à Arc",
+    "title": "Velair · L'alternative open source à Arc",
     "description": "Tout ce qu'on aimait dans Arc, les Spaces, les onglets verticaux, la barre de commande, dans un navigateur open source, plus léger et qui continue d'évoluer. Gratuit sur macOS et Windows.",
-    "ogAlt": "Vela, l'alternative open source à Arc : une fenêtre de navigateur avec ses Spaces et ses onglets dans la barre latérale."
+    "ogAlt": "Velair, l'alternative open source à Arc : une fenêtre de navigateur avec ses Spaces et ses onglets dans la barre latérale."
   },
   "a11y": {
     "skip": "Aller au contenu",
     "menu": "Menu",
     "close": "Fermer le menu",
     "language": "Langue",
-    "home": "Accueil de Vela",
-    "demo": "Vidéo de présentation : Vela avec de vraies pages, du changement de Space à la barre de commande, la vue partagée, l'aperçu Peek, un onglet détaché dans une nouvelle fenêtre et le rangement automatique des onglets.",
+    "home": "Accueil de Velair",
+    "demo": "Vidéo de présentation : Velair avec de vraies pages, du changement de Space à la barre de commande, la vue partagée, l'aperçu Peek, un onglet détaché dans une nouvelle fenêtre et le rangement automatique des onglets.",
     "pause": "Mettre la vidéo en pause",
     "play": "Lire la vidéo"
   },
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "Gratuit et open source",
     "eyebrowLink": "Nouvelle version 0.5",
-    "title": "Arc ferme.<br>Passez à Vela.",
+    "title": "Arc ferme.<br>Passez à Velair.",
     "lead": "Avant le 22 décembre, importez en un clic vos Spaces, dossiers et onglets épinglés depuis Arc.",
     "note": "Disponible sur macOS (Apple silicon et Intel) et Windows"
   },
@@ -67,13 +67,13 @@
     },
     "values": {
       "arcLaunch": "2 058 ms",
-      "velaLaunch": "271 ms",
+      "velairLaunch": "271 ms",
       "arcMem": "3 149 Mo",
-      "velaMem": "1 576 Mo",
+      "velairMem": "1 576 Mo",
       "arcCpu": "111 %",
-      "velaCpu": "5,9 %",
+      "velairCpu": "5,9 %",
       "arcSwitch": "12 ms",
-      "velaSwitch": "3 ms"
+      "velairSwitch": "3 ms"
     }
   },
   "features": {
@@ -105,19 +105,19 @@
   },
   "real": {
     "kicker": "Pas de maquette",
-    "title": "Le vrai Vela, tel qu'il est.",
+    "title": "Le vrai Velair, tel qu'il est.",
     "lead": "Captures d'écran de la version actuelle.",
     "alts": {
-      "hero": "Vela avec un Space Travail : grille de favoris, dossier épinglé et onglets du jour à côté d'une page web.",
-      "command": "La barre de commande de Vela avec des onglets ouverts, l'historique et des suggestions de recherche.",
-      "split": "Deux pages côte à côte dans la vue partagée de Vela.",
-      "spaces": "Un autre Space de Vela, avec un thème aux couleurs chaudes."
+      "hero": "Velair avec un Space Travail : grille de favoris, dossier épinglé et onglets du jour à côté d'une page web.",
+      "command": "La barre de commande de Velair avec des onglets ouverts, l'historique et des suggestions de recherche.",
+      "split": "Deux pages côte à côte dans la vue partagée de Velair.",
+      "spaces": "Un autre Space de Velair, avec un thème aux couleurs chaudes."
     }
   },
   "import": {
     "kicker": "Quitter Arc en un clic",
     "title": "Retrouvez tout votre Arc.",
-    "lead": "Au premier lancement, Vela vous propose de tout importer. Si vous relancez l'import plus tard, il complète ce qui existe déjà au lieu de créer des doublons.",
+    "lead": "Au premier lancement, Velair vous propose de tout importer. Si vous relancez l'import plus tard, il complète ce qui existe déjà au lieu de créer des doublons.",
     "button": "Importer depuis Arc",
     "done": "Importé",
     "items": [
@@ -129,7 +129,7 @@
       "Vos mots de passe et cookies : vous restez connecté partout",
       "Vos extensions du Chrome Web Store, réinstallées en un clic"
     ],
-    "other": "Vous venez de Chrome, Brave, Edge, Safari ou Firefox ? Vela sait aussi les importer.",
+    "other": "Vous venez de Chrome, Brave, Edge, Safari ou Firefox ? Velair sait aussi les importer.",
     "guide": "Lire le guide de migration"
   },
   "extensions": {
@@ -140,7 +140,7 @@
   "open": {
     "kicker": "Open source, pour de bon",
     "title": "Personne ne pourra le figer.",
-    "lead": "Vela est sous licence GPL-3.0 et développé publiquement. Chaque version, comme chaque fork, restera open source.",
+    "lead": "Velair est sous licence GPL-3.0 et développé publiquement. Chaque version, comme chaque fork, restera open source.",
     "points": {
       "privacy": {
         "title": "Ni compte, ni télémétrie.",
@@ -162,32 +162,32 @@
     "items": [
       {
         "q": "Arc, c'est fini ?",
-        "a": "The Browser Company a annoncé la fermeture d’Arc sur macOS et Windows le 22 décembre 2026. Pour retrouver votre barre latérale dans Vela, choisissez Arc comme source d’importation au premier lancement."
+        "a": "The Browser Company a annoncé la fermeture d’Arc sur macOS et Windows le 22 décembre 2026. Pour retrouver votre barre latérale dans Velair, choisissez Arc comme source d’importation au premier lancement."
       },
       {
-        "q": "Vela est-il un fork d'Arc ?",
-        "a": "Non. Le code d'Arc n'est pas public, il n'y a donc rien à forker. Vela a été écrit de zéro : il reprend des idées, jamais du code, des noms ou des visuels."
+        "q": "Velair est-il un fork d'Arc ?",
+        "a": "Non. Le code d'Arc n'est pas public, il n'y a donc rien à forker. Velair a été écrit de zéro : il reprend des idées, jamais du code, des noms ou des visuels."
       },
       {
         "q": "C'est vraiment gratuit ?",
-        "a": "Oui, et ça le restera. Vela est sous GPL-3.0 : pas d'abonnement, pas de compte, pas de version payante."
+        "a": "Oui, et ça le restera. Velair est sous GPL-3.0 : pas d'abonnement, pas de compte, pas de version payante."
       },
       {
         "q": "Mes extensions Chrome marchent-elles ?",
-        "a": "Installez-les depuis le Chrome Web Store. Sur les 20 plus utilisées, 16 fonctionnent entièrement ou presque, chacune testée à la main. Les bloqueurs de pubs ont besoin d'une API qu'Electron ne fournit pas : le bloqueur intégré de Vela fait ce travail à leur place."
+        "a": "Installez-les depuis le Chrome Web Store. Sur les 20 plus utilisées, 16 fonctionnent entièrement ou presque, chacune testée à la main. Les bloqueurs de pubs ont besoin d'une API qu'Electron ne fournit pas : le bloqueur intégré de Velair fait ce travail à leur place."
       },
       {
-        "q": "Vela collecte-t-il mes données ?",
+        "q": "Velair collecte-t-il mes données ?",
         "a": "Non : ni télémétrie, ni compte. Les rapports de plantage restent sur votre disque. La seule connexion sortante sert à vérifier les mises à jour, sur GitHub."
       },
       {
-        "q": "Vela sera-t-il maintenu dans le temps ?",
-        "a": "Les mises à jour du moteur sont automatiques : une vérification toutes les 6 heures, tous les tests, puis une nouvelle version. Les nouveautés arrivent dans des versions régulières. Et grâce à la GPL-3.0, Vela ne dépend d'aucune personne ni d'aucune entreprise."
+        "q": "Velair sera-t-il maintenu dans le temps ?",
+        "a": "Les mises à jour du moteur sont automatiques : une vérification toutes les 6 heures, tous les tests, puis une nouvelle version. Les nouveautés arrivent dans des versions régulières. Et grâce à la GPL-3.0, Velair ne dépend d'aucune personne ni d'aucune entreprise."
       }
     ]
   },
   "final": {
-    "title": "Passez à Vela.",
+    "title": "Passez à Velair.",
     "lead": "Gratuit, open source, sans compte. Téléchargez-le et retrouvez vos Spaces en un clic."
   },
   "footer": {
@@ -202,6 +202,6 @@
     "license": "Licence GPL-3.0",
     "security": "Sécurité",
     "contribute": "Contribuer",
-    "notice": "Vela est un projet open source indépendant, sans lien avec The Browser Company ni Atlassian, qui ne le soutiennent ni ne l'approuvent. Arc est une marque de son propriétaire, citée ici uniquement pour parler de compatibilité."
+    "notice": "Velair est un projet open source indépendant, sans lien avec The Browser Company ni Atlassian, qui ne le soutiennent ni ne l'approuvent. Arc est une marque de son propriétaire, citée ici uniquement pour parler de compatibilité."
   }
 }

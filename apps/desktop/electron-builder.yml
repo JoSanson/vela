@@ -1,5 +1,5 @@
 appId: app.vela.browser
-productName: Vela
+productName: Velair
 copyright: Copyright © 2026 Jordane Sanson
 directories:
   output: release
@@ -25,7 +25,7 @@ electronLanguages:
 publish:
   provider: github
   owner: JoSanson
-  repo: vela
+  repo: velair
   releaseType: release
 mac:
   category: public.app-category.productivity
@@ -42,8 +42,8 @@ mac:
     CFBundleURLTypes:
       - CFBundleURLName: Web site URL
         CFBundleURLSchemes: [http, https]
-    NSMicrophoneUsageDescription: Vela needs the microphone for sites that request it.
-    NSCameraUsageDescription: Vela needs the camera for sites that request it.
+    NSMicrophoneUsageDescription: Velair needs the microphone for sites that request it.
+    NSCameraUsageDescription: Velair needs the camera for sites that request it.
     LSApplicationCategoryType: public.app-category.productivity
 dmg:
   sign: false
@@ -60,6 +60,6 @@ nsis:
   perMachine: false
   deleteAppDataOnUninstall: false
 protocols:
-  - name: Vela URL
+  - name: Velair URL
     schemes: [http, https]
     role: Viewer

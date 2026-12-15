@@ -1,10 +1,10 @@
-import { createProfile, hostOf, type CoreState, type Id } from '@vela/core';
+import { createProfile, hostOf, type CoreState, type Id } from '@velair/core';
 import type {
   BrowserImportSource,
   BrowserImportSourceId,
   ImportResult,
   BrowserImportSourceError,
-} from '@vela/shared';
+} from '@velair/shared';
 import Database from 'better-sqlite3';
 import { app } from 'electron';
 import { execFile } from 'node:child_process';
@@ -65,7 +65,7 @@ const execFileAsync = promisify(execFile);
  *   Safari                  macOS   Library/Safari/{Bookmarks.plist,History.db}  (needs Full Disk Access)
  *   Firefox                 macOS   Library/Application Support/Firefox/Profiles/<profile>/places.sqlite
  *                           Windows AppData/Roaming/Mozilla/Firefox/Profiles/<profile>/places.sqlite
- * VELA_IMPORT_ROOT points every base at <root>/<source> so tests can plant synthetic data.
+ * VELAIR_IMPORT_ROOT points every base at <root>/<source> so tests can plant synthetic data.
  */
 const CHROMIUM: Record<'chrome' | 'brave' | 'edge', Record<NodeJS.Platform, string | undefined>> = {
   chrome: {
@@ -97,7 +97,7 @@ const FIREFOX: Partial<Record<NodeJS.Platform, string[]>> = {
 const CHROMIUM_PROFILES = ['Default', 'Profile 1', 'Profile 2'];
 
 function bases(id: BrowserImportSourceId, platformPaths: string[]): string[] {
-  const override = process.env.VELA_IMPORT_ROOT;
+  const override = process.env.VELAIR_IMPORT_ROOT;
   if (override) return [join(override, id)];
   const home = app.getPath('home');
   return platformPaths.map((p) => join(home, p));
@@ -165,13 +165,13 @@ function secretFilesUnder(root: string): SecretFiles[] {
 
 /** Decryption needs the browser's keychain password, which macOS gives after one prompt. */
 export function secretsSupported(): boolean {
-  return process.platform === 'darwin' || !!process.env.VELA_IMPORT_KEY;
+  return process.platform === 'darwin' || !!process.env.VELAIR_IMPORT_KEY;
 }
 
 function chromiumFiles(id: 'chrome' | 'brave' | 'edge'): SourceFiles {
   const base = CHROMIUM[id][process.platform];
   const none: SourceFiles = { bookmarks: null, history: null, structure: null, error: null };
-  if (!base && !process.env.VELA_IMPORT_ROOT) return none;
+  if (!base && !process.env.VELAIR_IMPORT_ROOT) return none;
   for (const root of bases(id, base ? [base] : [])) {
     for (const p of CHROMIUM_PROFILES) {
       const dir = join(root, p);
@@ -196,7 +196,7 @@ function chromiumFiles(id: 'chrome' | 'brave' | 'edge'): SourceFiles {
 function arcFiles(): SourceFiles {
   const base = ARC[process.platform];
   const none: SourceFiles = { bookmarks: null, history: null, structure: null, error: null };
-  if (!base && !process.env.VELA_IMPORT_ROOT) return none;
+  if (!base && !process.env.VELAIR_IMPORT_ROOT) return none;
   for (const root of bases('arc', base ? [base] : [])) {
     const sidebar = join(root, 'StorableSidebar.json');
     const histories = CHROMIUM_PROFILES.map((p) => ({
@@ -227,7 +227,7 @@ function arcFiles(): SourceFiles {
  */
 export function arcExtensions(): ChromiumExtension[] {
   const base = ARC[process.platform];
-  if (!base && !process.env.VELA_IMPORT_ROOT) return [];
+  if (!base && !process.env.VELAIR_IMPORT_ROOT) return [];
   for (const root of bases('arc', base ? [base] : [])) {
     const userData = join(root, 'User Data');
     if (!existsSync(userData)) continue;
@@ -243,7 +243,7 @@ export function arcExtensions(): ChromiumExtension[] {
 function safariFiles(): SourceFiles {
   const base = SAFARI[process.platform];
   const none: SourceFiles = { bookmarks: null, history: null, structure: null, error: null };
-  if (!base && !process.env.VELA_IMPORT_ROOT) return none;
+  if (!base && !process.env.VELAIR_IMPORT_ROOT) return none;
   for (const root of bases('safari', base ? [base] : [])) {
     const bookmarks = join(root, 'Bookmarks.plist');
     const history = join(root, 'History.db');
@@ -264,7 +264,7 @@ function safariFiles(): SourceFiles {
 function firefoxFiles(): SourceFiles {
   const dirs = FIREFOX[process.platform];
   const none: SourceFiles = { bookmarks: null, history: null, structure: null, error: null };
-  if (!dirs && !process.env.VELA_IMPORT_ROOT) return none;
+  if (!dirs && !process.env.VELAIR_IMPORT_ROOT) return none;
   let newest: { file: string; mtime: number } | null = null;
   for (const root of bases('firefox', dirs ?? [])) {
     let entries: string[];
@@ -367,7 +367,7 @@ function upsertHistory(ctx: AppContext, entries: HistoryEntryIn[], spaceIds: Id[
  * through a temp copy of the database plus its journal siblings.
  */
 async function withSqliteCopy<T>(file: string, fn: (db: Database.Database) => T): Promise<T> {
-  const tmp = mkdtempSync(join(tmpdir(), 'vela-import-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'velair-import-'));
   try {
     const copy = join(tmp, basename(file));
     await copyFile(file, copy);
@@ -441,9 +441,9 @@ function importArcSidebar(
   return { counts: applied.counts, profiles: applied.profiles };
 }
 
-/** The browser's OS-crypt password: `VELA_IMPORT_KEY` (tests) or the macOS keychain. */
+/** The browser's OS-crypt password: `VELAIR_IMPORT_KEY` (tests) or the macOS keychain. */
 async function safeStoragePassword(source: BrowserImportSourceId): Promise<string | null> {
-  if (process.env.VELA_IMPORT_KEY) return process.env.VELA_IMPORT_KEY;
+  if (process.env.VELAIR_IMPORT_KEY) return process.env.VELAIR_IMPORT_KEY;
   const entry =
     source === 'arc' || source === 'chrome' || source === 'brave' || source === 'edge'
       ? SAFE_STORAGE[source]
@@ -466,7 +466,7 @@ async function safeStoragePassword(source: BrowserImportSourceId): Promise<strin
   }
 }
 
-/** Vela partition for a Chromium profile directory: the default one, or the mapped/created profile. */
+/** Velair partition for a Chromium profile directory: the default one, or the mapped/created profile. */
 function partitionForDir(
   ctx: AppContext,
   dir: string,
@@ -669,7 +669,7 @@ export async function runImport(
       if (cookies) result.cookies = await importChromiumCookies(ctx, files.secrets, key, profileMap, names);
     }
   } catch (err) {
-    console.warn(`[vela import] ${source} failed:`, err);
+    console.warn(`[velair import] ${source} failed:`, err);
     return { ...result, error: describe(ctx, err, source) };
   }
   ctx.prefs.set({ importedFrom: source });

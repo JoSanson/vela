@@ -1,5 +1,5 @@
-import type { Id } from '@vela/core';
-import type { Layout } from '@vela/shared';
+import type { Id } from '@velair/core';
+import type { Layout } from '@velair/shared';
 import { screen, type BrowserWindow, type Rectangle, type WebContents } from 'electron';
 import type { PrefsStore } from '../prefs';
 import type { LittleWindow } from './littleWindow';

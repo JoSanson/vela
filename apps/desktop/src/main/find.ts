@@ -1,4 +1,4 @@
-import type { FindRequest } from '@vela/shared';
+import type { FindRequest } from '@velair/shared';
 import type { AppContext } from './context';
 import { emit } from './ipc/typed';
 

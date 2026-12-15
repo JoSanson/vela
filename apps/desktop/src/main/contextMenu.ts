@@ -1,5 +1,5 @@
-import { displayTitle, rootSpaceId, type Id } from '@vela/core';
-import type { ContextMenuKind } from '@vela/shared';
+import { displayTitle, rootSpaceId, type Id } from '@velair/core';
+import type { ContextMenuKind } from '@velair/shared';
 import { clipboard, Menu, shell, type MenuItemConstructorOptions, type WebContents } from 'electron';
 import { savePageAs } from './commands';
 import type { AppContext } from './context';
@@ -182,7 +182,7 @@ export function sidebarMenu(ctx: AppContext, kind: ContextMenuKind, id?: Id): Me
       { type: 'separator' },
       {
         label: t('menu.context.extension.manage'),
-        click: () => tabs.openUrl({ input: 'vela://settings/#extensions', noAtc: true }),
+        click: () => tabs.openUrl({ input: 'velair://settings/#extensions', noAtc: true }),
       },
       { label: t('menu.context.extension.remove'), click: () => void ctx.extensions.remove(id) },
     ];

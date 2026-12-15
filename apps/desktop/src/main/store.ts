@@ -1,4 +1,4 @@
-import { reduce, type CoreAction, type CoreState } from '@vela/core';
+import { reduce, type CoreAction, type CoreState } from '@velair/core';
 
 export type StoreListener = (next: CoreState, prev: CoreState, action: CoreAction) => void;
 export type AppliedListener = (next: CoreState, action: CoreAction) => void;

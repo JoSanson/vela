@@ -1,4 +1,4 @@
-import type { DownloadItemState } from '@vela/shared';
+import type { DownloadItemState } from '@velair/shared';
 import { app, shell, type DownloadItem, type Session } from 'electron';
 import { existsSync, renameSync, rmSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
@@ -80,7 +80,7 @@ export class DownloadManager {
       fallback = join(app.getPath('home'), 'Downloads');
     }
     const dir =
-      process.env.VELA_DOWNLOAD_DIR ?? (preferredDir && existsSync(preferredDir) ? preferredDir : fallback);
+      process.env.VELAIR_DOWNLOAD_DIR ?? (preferredDir && existsSync(preferredDir) ? preferredDir : fallback);
     const ext = extname(filename);
     const base = filename.slice(0, filename.length - ext.length) || 'download';
     let candidate = join(dir, filename);
@@ -99,10 +99,10 @@ export class DownloadManager {
       item.getFilename() || 'download',
       prefs?.downloadDir ?? null,
     );
-    if (prefs?.askWhereToSave && !process.env.VELA_DOWNLOAD_DIR && !dangerous) {
+    if (prefs?.askWhereToSave && !process.env.VELAIR_DOWNLOAD_DIR && !dangerous) {
       item.setSaveDialogOptions({ defaultPath: finalPath });
     } else {
-      item.setSavePath(dangerous ? `${finalPath}.vela-held` : finalPath);
+      item.setSavePath(dangerous ? `${finalPath}.velair-held` : finalPath);
     }
     this.items.set(id, item);
     let lastSaved = 0;
@@ -112,7 +112,7 @@ export class DownloadManager {
         id,
         url: item.getURL(),
         filename: item.getFilename() || basename(finalPath),
-        path: held ? finalPath : item.getSavePath().replace(/\.vela-held$/, ''),
+        path: held ? finalPath : item.getSavePath().replace(/\.velair-held$/, ''),
         state,
         paused: item.isPaused(),
         receivedBytes: item.getReceivedBytes(),
@@ -131,7 +131,7 @@ export class DownloadManager {
     const release = (): void => {
       // Move the held file into place; only then does it count as completed.
       try {
-        renameSync(`${finalPath}.vela-held`, finalPath);
+        renameSync(`${finalPath}.velair-held`, finalPath);
       } catch {
         /* already moved or gone */
       }
@@ -152,7 +152,7 @@ export class DownloadManager {
       if (finished === 'completed' && held) update('progressing');
       else if (finished === 'completed') release();
       else {
-        rmSync(`${finalPath}.vela-held`, { force: true });
+        rmSync(`${finalPath}.velair-held`, { force: true });
         update(finished, true);
       }
       this.items.delete(id);
@@ -191,7 +191,7 @@ export class DownloadManager {
       case 'cancel':
         item?.cancel();
         if (state?.dangerous) {
-          rmSync(`${state.path}.vela-held`, { force: true });
+          rmSync(`${state.path}.velair-held`, { force: true });
           this.keepers.delete(id);
           const cancelled: DownloadItemState = { ...state, state: 'cancelled', endedAt: Date.now() };
           this.states.set(id, cancelled);

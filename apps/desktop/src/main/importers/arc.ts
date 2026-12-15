@@ -9,7 +9,7 @@ import {
   type CoreState,
   type Id,
   type SpaceTheme,
-} from '@vela/core';
+} from '@velair/core';
 import { isWebUrl, MAX_BOOKMARKS, MAX_FOLDER_DEPTH } from './tree';
 
 /*
@@ -278,7 +278,7 @@ const PROFILE_COLORS = [
   '#14b8a6',
 ];
 
-/** Arc profile directory → Vela profile id (null = the default profile), reusing profiles by name. */
+/** Arc profile directory → Velair profile id (null = the default profile), reusing profiles by name. */
 export function mapArcProfiles(
   state: CoreState,
   sidebar: ArcSidebar,
@@ -304,7 +304,7 @@ export function mapArcProfiles(
 }
 
 /**
- * Recreates the Arc sidebar in Vela: one Space per Arc space (name, emoji, theme), the pinned
+ * Recreates the Arc sidebar in Velair: one Space per Arc space (name, emoji, theme), the pinned
  * container as pinned tabs and nested folders in order, the unpinned container as today tabs, and
  * every top-apps container as favorites. URLs are deduplicated within a space and across favorites;
  * split views are flattened into their parent. The caller commits the returned state once.
@@ -439,7 +439,7 @@ export function applyArcSidebar(
     if (arc.unpinnedId) walkToday(arc.unpinnedId);
   });
 
-  // Favorites belong to a profile in Arc and in Vela: each top-apps container lands in the Vela
+  // Favorites belong to a profile in Arc and in Velair: each top-apps container lands in the Velair
   // profile its Arc profile maps to. Favorites an earlier import left without a profile are
   // claimed by the first profile whose container lists their URL instead of being duplicated.
   const favKey = (profileId: Id | null, url: string): string => `${profileId ?? ''}\n${url}`;

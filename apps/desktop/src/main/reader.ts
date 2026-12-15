@@ -1,4 +1,4 @@
-import type { ReaderResult } from '@vela/shared';
+import type { ReaderResult } from '@velair/shared';
 import readabilitySource from '@mozilla/readability/Readability.js?raw';
 import type { WebContents } from 'electron';
 

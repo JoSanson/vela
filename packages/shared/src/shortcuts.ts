@@ -5,8 +5,8 @@ export interface ShortcutDef {
   accelerator: string;
   group: 'tabs' | 'navigation' | 'spaces' | 'view' | 'window' | 'page';
   /**
-   * Reserved shortcuts are menu accelerators and always reach Vela. Unreserved ones are delivered
-   * to the page first (like Chrome): Vela only acts when the page did not call preventDefault().
+   * Reserved shortcuts are menu accelerators and always reach Velair. Unreserved ones are delivered
+   * to the page first (like Chrome): Velair only acts when the page did not call preventDefault().
    */
   reserved: boolean;
 }
@@ -144,7 +144,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { id: 'openFile', label: 'Open file', accelerator: 'CmdOrCtrl+O', group: 'window', reserved: true },
   {
     id: 'littleWindow',
-    label: 'New Little Vela window',
+    label: 'New Little Velair window',
     accelerator: 'CmdOrCtrl+Alt+N',
     group: 'window',
     reserved: true,

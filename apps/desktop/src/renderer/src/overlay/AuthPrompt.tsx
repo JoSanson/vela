@@ -1,7 +1,7 @@
-import type { AuthPrompt as Prompt } from '@vela/shared';
+import type { AuthPrompt as Prompt } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { emphasize } from './emphasize';
 import styles from './AuthPrompt.module.css';
@@ -12,7 +12,7 @@ export function AuthPromptView({ initial }: { initial: Prompt | null }) {
   const [password, setPassword] = useState('');
   const userRef = useRef<HTMLInputElement>(null);
   const t = useT();
-  useEffect(() => vela.on('auth/prompt', setPrompt), []);
+  useEffect(() => velair.on('auth/prompt', setPrompt), []);
   useEffect(() => {
     userRef.current?.focus();
   }, [prompt?.id]);

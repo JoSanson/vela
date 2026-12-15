@@ -60,7 +60,7 @@ export const shell = {
   'shell.extensions.manage': 'Manage',
   'shell.extensions.noPopup': 'No popup',
   'shell.siteControl.title': 'Site controls',
-  'shell.siteControl.velaPage': 'Vela page',
+  'shell.siteControl.velairPage': 'Velair page',
   'shell.siteControl.certNotTrusted': 'Certificate not trusted',
   'shell.siteControl.secure': 'Connection is secure',
   'shell.siteControl.notSecure': 'Not secure',

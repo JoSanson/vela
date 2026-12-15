@@ -255,8 +255,8 @@ describe('tab/close', () => {
     expect(next.archive[0]?.title).toBe('Mine');
   });
 
-  it('does not archive vela:// or empty urls', () => {
-    let s = open(baseState(), 'internal', 's1', { url: 'vela://history' });
+  it('does not archive velair:// or empty urls', () => {
+    let s = open(baseState(), 'internal', 's1', { url: 'velair://history' });
     s = open(s, 'blank', 's1', { url: '' });
     s = reduce(s, { type: 'tab/close', id: 'internal', now: NOW });
     s = reduce(s, { type: 'tab/close', id: 'blank', now: NOW });

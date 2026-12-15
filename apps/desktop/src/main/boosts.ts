@@ -1,5 +1,5 @@
-import { hostOf } from '@vela/core';
-import type { Boost } from '@vela/shared';
+import { hostOf } from '@velair/core';
+import type { Boost } from '@velair/shared';
 import type { WebContents } from 'electron';
 import type { BoostsRepo } from './db/repos';
 
@@ -24,20 +24,20 @@ export function compileBoostCss(boosts: readonly Boost[]): string {
 export function compileBoostJs(boosts: readonly Boost[]): string {
   return boosts
     .filter((b) => b.enabled && b.js.trim())
-    .map((b) => `try {\n${b.js}\n} catch (e) { console.error('[vela boost]', e); }`)
+    .map((b) => `try {\n${b.js}\n} catch (e) { console.error('[velair boost]', e); }`)
     .join('\n');
 }
 
 /** Element picker injected into the page; resolves with a stable CSS selector or null when cancelled. */
 const ZAP_PICKER = `new Promise((resolve) => {
-  const prev = document.getElementById('__vela-zap');
+  const prev = document.getElementById('__velair-zap');
   if (prev) prev.remove();
   const box = document.createElement('div');
-  box.id = '__vela-zap';
+  box.id = '__velair-zap';
   Object.assign(box.style, { position: 'fixed', zIndex: '2147483647', pointerEvents: 'none', background: 'rgba(91,108,255,0.22)', outline: '2px solid #5b6cff', borderRadius: '4px', transition: 'all 60ms linear', left: '0', top: '0', width: '0', height: '0' });
   document.documentElement.appendChild(box);
   const style = document.createElement('style');
-  style.id = '__vela-zap-style';
+  style.id = '__velair-zap-style';
   style.textContent = '* { cursor: crosshair !important; }';
   document.documentElement.appendChild(style);
   let current = null;

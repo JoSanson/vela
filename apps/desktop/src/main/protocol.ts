@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const INTERNAL_SCHEME = 'vela';
+export const INTERNAL_SCHEME = 'velair';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -20,7 +20,7 @@ const MIME: Record<string, string> = {
 };
 
 const CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' vela: data: blob: https: http:; font-src 'self' data:; connect-src 'self' vela: http://localhost:* ws://localhost:*; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' velair: data: blob: https: http:; font-src 'self' data:; connect-src 'self' velair: http://localhost:* ws://localhost:*; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 /** Must run before app.whenReady(). */
 export function registerInternalScheme(): void {
@@ -33,10 +33,10 @@ export function registerInternalScheme(): void {
 }
 
 /**
- * vela://<page>/<path>  → pages.html (SPA, routes on location.host) or a bundled asset.
+ * velair://<page>/<path>  → pages.html (SPA, routes on location.host) or a bundled asset.
  * Registered per session so tabs in any profile can show internal pages.
  */
-/** Receives the path after `vela://favicon/` (`<token>/<host>`); the provider validates the token. */
+/** Receives the path after `velair://favicon/` (`<token>/<host>`); the provider validates the token. */
 export type FaviconProvider = (path: string) => { mime: string; data: Buffer } | null;
 
 export function installInternalProtocol(
@@ -49,10 +49,10 @@ export function installInternalProtocol(
   ses.protocol.handle(INTERNAL_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.hostname === 'favicon') {
-      // Only Vela's own documents may read cached favicons (web pages could otherwise probe history):
+      // Only Velair's own documents may read cached favicons (web pages could otherwise probe history):
       // the path carries a per-launch secret token (a page can suppress the Referer, not guess it).
       const referer = request.headers.get('Referer') ?? '';
-      if (referer && !/^(vela|file):/.test(referer)) return new Response(null, { status: 403 });
+      if (referer && !/^(velair|file):/.test(referer)) return new Response(null, { status: 403 });
       const icon = favicons(decodeURIComponent(url.pathname.replace(/^\/+/, '')));
       if (!icon) return new Response(null, { status: 404 });
       return new Response(new Uint8Array(icon.data), {

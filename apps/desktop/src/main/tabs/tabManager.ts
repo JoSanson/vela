@@ -14,8 +14,8 @@ import {
   type Tab,
   type TabKind,
   type TabPatch,
-} from '@vela/core';
-import { paneRects, type OpenUrlRequest } from '@vela/shared';
+} from '@velair/core';
+import { paneRects, type OpenUrlRequest } from '@velair/shared';
 import { WebContentsView, type Rectangle, type WebContents } from 'electron';
 import { preloadPath } from '../context';
 import { emit, trustPage } from '../ipc/typed';
@@ -465,7 +465,7 @@ export class TabManager {
       // Chromium reports the inner URL for view-source: documents; keep what the tab really shows.
       const url = wc.getURL().startsWith('view-source:') ? wc.getURL() : navigated;
       // Error pages are transient: the tab keeps the URL it was trying to reach (restore retries it).
-      if (url.startsWith('vela://error/')) {
+      if (url.startsWith('velair://error/')) {
         this.patch(id, nav());
         return;
       }
@@ -490,7 +490,7 @@ export class TabManager {
       }
     });
     wc.on('page-title-updated', (_e, title) => {
-      if (wc.getURL().startsWith('vela://error/')) return;
+      if (wc.getURL().startsWith('velair://error/')) return;
       this.patch(id, { title });
       if (!this.isPrivate(id)) this.deps.history.setTitle(wc.getURL(), title);
     });
@@ -505,7 +505,7 @@ export class TabManager {
         this.deps.history.setFavicon(pageUrl, favicon);
         return;
       }
-      // Only cached (vela://favicon) icons reach the shell: it must never fetch from websites itself.
+      // Only cached (velair://favicon) icons reach the shell: it must never fetch from websites itself.
       void resolver(wc.session, pageUrl, favicon).then((internal) => {
         if (!internal) return;
         if (!wc.isDestroyed() && this.state.tabs[id]) this.patch(id, { favicon: internal });
@@ -552,7 +552,7 @@ export class TabManager {
       void wc.loadURL(errorPageUrl('crash', tab?.url ?? '', details.reason)).catch(() => undefined);
     });
     wc.on('will-navigate', (e, url) => {
-      if (url.startsWith('file:') || url.startsWith('vela://')) {
+      if (url.startsWith('file:') || url.startsWith('velair://')) {
         e.preventDefault();
         return;
       }
@@ -578,12 +578,12 @@ export class TabManager {
         return { action: 'deny' };
       });
       child.webContents.on('will-navigate', (e, u) => {
-        if (u.startsWith('file:') || u.startsWith('vela://')) e.preventDefault();
+        if (u.startsWith('file:') || u.startsWith('velair://')) e.preventDefault();
       });
     });
     wc.setWindowOpenHandler(({ url, disposition }) => {
       if (!/^(https?|mailto|tel|about):/i.test(url)) {
-        if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^(javascript|file|vela|data|blob):/i.test(url))
+        if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^(javascript|file|velair|data|blob):/i.test(url))
           this.onExternalScheme?.(id, url);
         return { action: 'deny' };
       }
@@ -633,7 +633,7 @@ export class TabManager {
     const kind: TabKind = req.kind ?? 'today';
     let spaceId = req.spaceId && state.spaces[req.spaceId] ? req.spaceId : state.activeSpaceId;
     // Settings, history… exist once per space: a second ⌘, focuses the open page.
-    if (url.startsWith('vela://') && kind === 'today') {
+    if (url.startsWith('velair://') && kind === 'today') {
       const want = url.split('#')[0] ?? url;
       const existing = Object.values(state.tabs).find(
         (t) => t.spaceId === spaceId && (t.url.split('#')[0] ?? t.url) === want,
@@ -909,5 +909,5 @@ function hostKey(url: string): string {
 
 export function errorPageUrl(kind: 'net' | 'crash' | 'cert' | 'unsafe', url: string, detail: string): string {
   const q = new URLSearchParams({ kind, url, detail });
-  return `vela://error/?${q.toString()}`;
+  return `velair://error/?${q.toString()}`;
 }

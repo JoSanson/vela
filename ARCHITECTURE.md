@@ -1,6 +1,6 @@
 # Architecture
 
-Vela is an Electron app with three kinds of processes and one source of truth.
+Velair is an Electron app with three kinds of processes and one source of truth.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
@@ -9,7 +9,7 @@ Vela is an Electron app with three kinds of processes and one source of truth.
 │   Store(CoreState) ──reduce()──► subscribers: TabManager · persistLoop(SQLite)        │
 │        ▲                                            · emit('state/changed') → shells │
 │        │ dispatch(CoreAction)                                                        │
-│   IPC handlers (ipc/handlers.ts)  ◄── ipcMain.handle('vela:*') ◄── preload bridge    │
+│   IPC handlers (ipc/handlers.ts)  ◄── ipcMain.handle('velair:*') ◄── preload bridge    │
 │                                                                                      │
 │   WindowManager ─ MainWindow(BrowserWindow) ─ contentView                            │
 │                        ├─ [shell page: file://index.html]  (bottom)                  │
@@ -19,7 +19,7 @@ Vela is an Electron app with three kinds of processes and one source of truth.
 │   LittleWindow(s): BrowserWindow + one WebContentsView                               │
 │                                                                                      │
 │   SessionManager: persist:default + persist:profile-<id>; each session gets          │
-│     vela:// protocol, permission handlers, download tracking, UA cleanup             │
+│     velair:// protocol, permission handlers, download tracking, UA cleanup             │
 │   Services: TabManager · OverlayManager · PeekManager · DownloadManager ·            │
 │     PermissionManager · BoostsManager · FaviconCache · UpdateManager ·               │
 │     maintenance (memory saver, auto-archive) · auto PiP · find · suggest · menus     │
@@ -29,7 +29,7 @@ Vela is an Electron app with three kinds of processes and one source of truth.
 ┌──────────────────────────┐  ┌──────────────────────────┐  ┌────────────────────────┐
 │ shell renderer (React)   │  │ overlay renderer (React) │  │ tab renderers          │
 │ sidebar, find bar, split │  │ command bar, switcher,   │  │ websites (no bridge)   │
-│ handles, downloads panel │  │ space editor, peek chrome│  │ vela:// pages (bridge) │
+│ handles, downloads panel │  │ space editor, peek chrome│  │ velair:// pages (bridge) │
 │ Zustand mirror of state  │  │ permission prompt, …     │  │ history/archive/…      │
 └──────────────────────────┘  └──────────────────────────┘  └────────────────────────┘
 ```
@@ -39,7 +39,7 @@ Vela is an Electron app with three kinds of processes and one source of truth.
 - `packages/core` — the domain: `CoreState` (spaces, tabs, folders, favorites, MRU, archive, ATC
   rules, profiles), the pure `reduce(state, action)`, selectors, URL parsing, ATC matching, fuzzy
   ranking. No Electron, no Node, no DOM; 98 % covered by Vitest.
-- `packages/shared` — the IPC contract (`IpcInvokeMap`, `IpcEventMap`, `VelaBridge`), prefs,
+- `packages/shared` — the IPC contract (`IpcInvokeMap`, `IpcEventMap`, `VelairBridge`), prefs,
   shortcuts, and the layout geometry shared by main and renderer (`contentBounds`, `paneRects`).
 - `apps/desktop` — main process, preloads, renderers, e2e, perf.
 
@@ -86,10 +86,10 @@ quit / kill -9 ─► state is already on disk (WAL); next launch restores space
 
 ## Internal pages
 
-`vela://<page>/` is a privileged scheme registered per session. `protocol.ts` serves
+`velair://<page>/` is a privileged scheme registered per session. `protocol.ts` serves
 `pages.html` (one React app routing on `location.hostname`) and its assets from the renderer
-bundle, with a strict CSP header; `vela://favicon/<host>` serves cached icons. Internal pages
-get the `window.vela` bridge (tab preload) with the `internal` IPC access level.
+bundle, with a strict CSP header; `velair://favicon/<host>` serves cached icons. Internal pages
+get the `window.velair` bridge (tab preload) with the `internal` IPC access level.
 
 ## Overlays
 
@@ -110,7 +110,7 @@ it swaps the two windows' Spaces rather than duplicating one.
 
 `safeBrowsing.ts` loads the bundled phishing/malware lists (`resources/safebrowsing/list.json`)
 and refreshes them daily; `blocker.ts` consults it for every main-frame request before the ad
-engine, and `TabManager` turns the cancelled load into the `vela://error/?kind=unsafe`
+engine, and `TabManager` turns the cancelled load into the `velair://error/?kind=unsafe`
 interstitial (D026). `credentials.ts` is the password manager: secrets are encrypted with
 `safeStorage`, login forms are detected by the tab preload in an isolated world, and the autofill
 and save prompts are overlay views positioned under the field.

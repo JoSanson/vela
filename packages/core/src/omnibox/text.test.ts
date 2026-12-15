@@ -59,13 +59,13 @@ describe('matchField', () => {
   });
 
   it('matches words in any order and ignores accents', () => {
-    expect(matchField(['vela', 'github'], f('GitHub – velabrowser/vela'))).not.toBeNull();
+    expect(matchField(['velair', 'github'], f('GitHub – velairbrowser/velair'))).not.toBeNull();
     expect(matchField(['cafe'], f('Café de Flore'))?.score).toBe(1);
     expect(matchField(['creme'], f('La crème'))?.ranges).toEqual([[3, 8]]);
   });
 
   it('needs every token', () => {
-    expect(matchField(['vela', 'gitlab'], f('GitHub vela'))).toBeNull();
+    expect(matchField(['velair', 'gitlab'], f('GitHub velair'))).toBeNull();
     expect(matchField([], f('x'))).toBeNull();
   });
 
@@ -94,11 +94,11 @@ describe('matchField', () => {
 describe('matchFields', () => {
   it('splits tokens across fields when no single field has them all', () => {
     const title = prepareText('Pull requests');
-    const url = prepareText('github.com/velabrowser/vela/pulls');
-    const m = matchFields(['requests', 'velabrowser'], [title, url, null]);
+    const url = prepareText('github.com/velairbrowser/velair/pulls');
+    const m = matchFields(['requests', 'velairbrowser'], [title, url, null]);
     expect(m?.score).toBeCloseTo(0.9 * 0.95);
     expect(m?.perField[0]).toEqual([[5, 13]]);
-    expect(m?.perField[1]).toEqual([[11, 22]]);
+    expect(m?.perField[1]).toEqual([[11, 24]]);
   });
 
   it('returns null when a token matches nowhere', () => {

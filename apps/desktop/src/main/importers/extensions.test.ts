@@ -26,7 +26,7 @@ function ext(
 
 describe('readChromiumExtensions', () => {
   it('lists Web Store extensions of every profile once, with their name and largest icon', () => {
-    const ud = mkdtempSync(join(tmpdir(), 'vela-arc-ext-'));
+    const ud = mkdtempSync(join(tmpdir(), 'velair-arc-ext-'));
     ext(
       ud,
       'Default',
@@ -52,7 +52,7 @@ describe('readChromiumExtensions', () => {
   });
 
   it('resolves localised names from the default locale', () => {
-    const ud = mkdtempSync(join(tmpdir(), 'vela-arc-ext-'));
+    const ud = mkdtempSync(join(tmpdir(), 'velair-arc-ext-'));
     ext(
       ud,
       'Default',
@@ -69,7 +69,7 @@ describe('readChromiumExtensions', () => {
   });
 
   it('skips built-ins, themes, apps, unreadable manifests and missing profiles', () => {
-    const ud = mkdtempSync(join(tmpdir(), 'vela-arc-ext-'));
+    const ud = mkdtempSync(join(tmpdir(), 'velair-arc-ext-'));
     ext(ud, 'Default', 'builtinbuiltinbuiltinbuiltinbuil', '1_0', { name: 'Arc internals' });
     ext(ud, 'Default', 'themethemethemethemethemethemethe', '1_0', {
       name: 'Theme',

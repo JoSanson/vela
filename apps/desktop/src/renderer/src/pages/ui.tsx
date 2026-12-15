@@ -6,7 +6,7 @@ import type {
   SelectHTMLAttributes,
 } from 'react';
 import { useState } from 'react';
-import type { Translator } from '@vela/shared';
+import type { Translator } from '@velair/shared';
 import { Icon, type IconName } from '../components/Icon';
 import { isMac } from '../lib/api';
 import { useT } from '../lib/i18n';

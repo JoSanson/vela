@@ -63,7 +63,7 @@ export const shell = {
   'shell.extensions.manage': 'Gérer',
   'shell.extensions.noPopup': 'Pas de popup',
   'shell.siteControl.title': 'Contrôles du site',
-  'shell.siteControl.velaPage': 'Page Vela',
+  'shell.siteControl.velairPage': 'Page Velair',
   'shell.siteControl.certNotTrusted': 'Certificat non approuvé',
   'shell.siteControl.secure': 'Connexion sécurisée',
   'shell.siteControl.notSecure': 'Non sécurisé',

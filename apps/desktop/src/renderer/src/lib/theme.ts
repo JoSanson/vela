@@ -1,4 +1,4 @@
-import type { SpaceTheme } from '@vela/core';
+import type { SpaceTheme } from '@velair/core';
 
 export type ResolvedMode = 'light' | 'dark';
 

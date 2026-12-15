@@ -18,14 +18,14 @@ const table = (head, rows) => {
   p();
 };
 
-p('# Arc vs Vela — benchmark');
+p('# Arc vs Velair — benchmark');
 p();
 p(
   `Machine: ${r.machine.cpu} (${r.machine.cores} cores), ${r.machine.ramGB} GB, ${r.machine.os}. Run ${r.machine.date}.`,
 );
 if (r.versions)
   p(
-    `Arc ${r.versions.Arc?.version} (${r.versions.Arc?.chromium}) · Vela ${r.versions.Vela?.version} (${r.versions.Vela?.chromium}).`,
+    `Arc ${r.versions.Arc?.version} (${r.versions.Arc?.chromium}) · Velair ${r.versions.Velair?.version} (${r.versions.Velair?.chromium}).`,
   );
 p();
 
@@ -34,33 +34,33 @@ if (r.startup) {
   const s = r.startup;
   const col = (k, key) => s[k].map((x) => x[key]);
   table(
-    ['Metric', 'Arc', 'Vela', 'Vela / Arc'],
+    ['Metric', 'Arc', 'Velair', 'Velair / Arc'],
     [
       [
         'Window on screen, median (ms)',
         f0(median(col('Arc', 'windowMs'))),
-        f0(median(col('Vela', 'windowMs'))),
-        ratio(median(col('Vela', 'windowMs')), median(col('Arc', 'windowMs'))),
+        f0(median(col('Velair', 'windowMs'))),
+        ratio(median(col('Velair', 'windowMs')), median(col('Arc', 'windowMs'))),
       ],
       [
         'Window on screen, runs (ms)',
         col('Arc', 'windowMs').join(', '),
-        col('Vela', 'windowMs').join(', '),
+        col('Velair', 'windowMs').join(', '),
         '',
       ],
       [
         'CPU burnt in first 10 s (s)',
         f1(median(col('Arc', 'cpuSec10s'))),
-        f1(median(col('Vela', 'cpuSec10s'))),
-        ratio(median(col('Vela', 'cpuSec10s')), median(col('Arc', 'cpuSec10s'))),
+        f1(median(col('Velair', 'cpuSec10s'))),
+        ratio(median(col('Velair', 'cpuSec10s')), median(col('Arc', 'cpuSec10s'))),
       ],
       [
         'Memory at 10 s (MB)',
         f0(median(col('Arc', 'memMB10s'))),
-        f0(median(col('Vela', 'memMB10s'))),
-        ratio(median(col('Vela', 'memMB10s')), median(col('Arc', 'memMB10s'))),
+        f0(median(col('Velair', 'memMB10s'))),
+        ratio(median(col('Velair', 'memMB10s')), median(col('Arc', 'memMB10s'))),
       ],
-      ['Processes at 10 s', f0(median(col('Arc', 'procs'))), f0(median(col('Vela', 'procs'))), ''],
+      ['Processes at 10 s', f0(median(col('Arc', 'procs'))), f0(median(col('Velair', 'procs'))), ''],
     ],
   );
 }
@@ -100,7 +100,7 @@ if (r.loads) {
   // A sample whose page was not visible (window not yet frontmost) has throttled paints: dropped.
   const valid = r.loads.filter((x) => x.ok && x.fcp != null && x.visibility !== 'hidden');
   const ok = valid.filter((x) => x.round > 0);
-  const browsers = ['Arc', 'Vela', 'Vela (blocker off)'];
+  const browsers = ['Arc', 'Velair', 'Velair (blocker off)'];
   const urls = [...new Set(r.loads.map((x) => x.url))];
   const short = (u) => (u.includes('127.0.0.1') ? 'local fixture' : new URL(u).hostname.replace('www.', ''));
   for (const metric of ['openToFcp', 'fcp', 'lcp', 'load']) {
@@ -148,13 +148,13 @@ if (r.switch) {
   if (s.source) p(`Source: ${s.source}.`);
   p();
   table(
-    ['Metric', 'Arc', 'Vela'],
+    ['Metric', 'Arc', 'Velair'],
     [
-      ['Samples', `${s.Arc.samples.length}/${s.Arc.posts}`, `${s.Vela.samples.length}/${s.Vela.posts}`],
+      ['Samples', `${s.Arc.samples.length}/${s.Arc.posts}`, `${s.Velair.samples.length}/${s.Velair.posts}`],
       [
         'Median (ms)',
         f1(median(s.Arc.samples.map((x) => x.frame))),
-        f1(median(s.Vela.samples.map((x) => x.frame))),
+        f1(median(s.Velair.samples.map((x) => x.frame))),
       ],
       [
         'p95 (ms)',
@@ -166,7 +166,7 @@ if (r.switch) {
         ),
         f1(
           percentile(
-            s.Vela.samples.map((x) => x.frame),
+            s.Velair.samples.map((x) => x.frame),
             95,
           ),
         ),
@@ -174,7 +174,7 @@ if (r.switch) {
       [
         'Max (ms)',
         f1(Math.max(...s.Arc.samples.map((x) => x.frame))),
-        f1(Math.max(...s.Vela.samples.map((x) => x.frame))),
+        f1(Math.max(...s.Velair.samples.map((x) => x.frame))),
       ],
     ],
   );

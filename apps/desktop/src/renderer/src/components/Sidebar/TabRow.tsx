@@ -1,4 +1,4 @@
-import { displayTitle, type Container, type Tab } from '@vela/core';
+import { displayTitle, type Container, type Tab } from '@velair/core';
 import { memo, useCallback, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { dispatch, invoke } from '../../lib/api';
 import { useT } from '../../lib/i18n';

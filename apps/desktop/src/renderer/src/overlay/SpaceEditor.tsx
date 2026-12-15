@@ -5,8 +5,8 @@ import {
   type Id,
   type SpaceTheme,
   type ThemeMode,
-} from '@vela/core';
-import type { MessageKey } from '@vela/shared';
+} from '@velair/core';
+import type { MessageKey } from '@velair/shared';
 import { type CSSProperties, useState } from 'react';
 import { EmojiPicker } from '../components/EmojiPicker';
 import { Icon } from '../components/Icon';

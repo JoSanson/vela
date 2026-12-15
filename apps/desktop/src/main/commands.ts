@@ -7,7 +7,7 @@ import {
   rootSpaceId,
   SPACE_PRESET_THEMES,
   type Id,
-} from '@vela/core';
+} from '@velair/core';
 import { clipboard, dialog } from 'electron';
 import { pathToFileURL } from 'node:url';
 import type { AppContext } from './context';
@@ -130,7 +130,7 @@ export function runCommand(ctx: AppContext, id: string, payload?: unknown): void
       return;
     }
     case 'archiveView':
-      tabs.openUrl({ input: 'vela://archive', noAtc: true });
+      tabs.openUrl({ input: 'velair://archive', noAtc: true });
       return;
     case 'clearSiteCookies': {
       // Every cookie the current page's host would send (its own and its parent domains'), in this
@@ -173,17 +173,17 @@ export function runCommand(ctx: AppContext, id: string, payload?: unknown): void
       toShell('library', payload);
       return;
     case 'history':
-      tabs.openUrl({ input: 'vela://history', noAtc: true });
+      tabs.openUrl({ input: 'velair://history', noAtc: true });
       return;
     case 'settings':
-      tabs.openUrl({ input: 'vela://settings', noAtc: true });
+      tabs.openUrl({ input: 'velair://settings', noAtc: true });
       return;
     case 'shortcuts':
-      tabs.openUrl({ input: 'vela://shortcuts', noAtc: true });
+      tabs.openUrl({ input: 'velair://shortcuts', noAtc: true });
       return;
     case 'readerMode': {
       const tid = (payload as { tabId?: string } | undefined)?.tabId ?? activeId;
-      if (tid) ctx.peek.open(`vela://reader/?tab=${encodeURIComponent(tid)}`, tid);
+      if (tid) ctx.peek.open(`velair://reader/?tab=${encodeURIComponent(tid)}`, tid);
       return;
     }
     case 'print':

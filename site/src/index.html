@@ -12,7 +12,7 @@
     <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Vela" />
+    <meta property="og:site_name" content="Velair" />
     <meta property="og:title" content="{{attr:meta.title}}" />
     <meta property="og:description" content="{{attr:meta.description}}" />
     <meta property="og:url" content="{{$url}}" />
@@ -41,15 +41,15 @@
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Vela",
+        "name": "Velair",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "macOS, Windows",
         "description": {{json:meta.description}},
         "inLanguage": "{{$lang}}",
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "downloadUrl": "https://github.com/JoSanson/vela/releases/latest",
-        "codeRepository": "https://github.com/JoSanson/vela"
+        "downloadUrl": "https://github.com/JoSanson/velair/releases/latest",
+        "codeRepository": "https://github.com/JoSanson/velair"
       }
     </script>
     <script>
@@ -69,7 +69,7 @@
       <div class="nav-inner">
         <a class="brand" href="{{$home}}" aria-label="{{attr:a11y.home}}">
           <img src="/assets/img/logo.svg" alt="" width="28" height="28" />
-          <span>Vela</span>
+          <span>Velair</span>
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href="#features">{{nav.features}}</a>
@@ -81,7 +81,7 @@
         </nav>
         <div class="nav-end">
           <div class="langs" role="group" aria-label="{{attr:a11y.language}}">{{$langLinks}}</div>
-          <a class="gh" href="https://github.com/JoSanson/vela" aria-label="GitHub">
+          <a class="gh" href="https://github.com/JoSanson/velair" aria-label="GitHub">
             <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
               <path
                 fill="currentColor"
@@ -90,7 +90,7 @@
             </svg>
             <span class="gh-stars" data-stars hidden></span>
           </a>
-          <a class="btn btn-sm btn-primary" href="https://github.com/JoSanson/vela/releases/latest"
+          <a class="btn btn-sm btn-primary" href="https://github.com/JoSanson/velair/releases/latest"
             >{{nav.download}}</a
           >
           <button class="burger" type="button" aria-expanded="false" aria-controls="sheet" data-burger>
@@ -114,7 +114,7 @@
       <!-- Hero -->
       <section class="hero" aria-labelledby="hero-title">
         <div class="wrap hero-copy">
-          <a class="pill rv" href="https://github.com/JoSanson/vela/releases/latest">
+          <a class="pill rv" href="https://github.com/JoSanson/velair/releases/latest">
             <span class="pill-dot" aria-hidden="true"></span>{{hero.eyebrow}}<span
               class="pill-sep"
               aria-hidden="true"
@@ -127,7 +127,7 @@
             <div class="ctas rv d3">
               <a
                 class="btn btn-primary"
-                href="https://github.com/JoSanson/vela/releases/latest"
+                href="https://github.com/JoSanson/velair/releases/latest"
                 data-download
                 data-label-mac="{{attr:cta.mac}}"
                 data-label-win="{{attr:cta.win}}"
@@ -146,7 +146,7 @@
                 </svg>
                 <span data-label>{{cta.mac}}</span>
               </a>
-              <a class="btn btn-ghost" href="https://github.com/JoSanson/vela">
+              <a class="btn btn-ghost" href="https://github.com/JoSanson/velair">
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                   <path
                     fill="currentColor"
@@ -169,12 +169,12 @@
               loop
               playsinline
               preload="auto"
-              poster="/assets/video/vela-hero-poster.jpg"
+              poster="/assets/video/velair-hero-poster.jpg"
               aria-label="{{attr:a11y.demo}}"
             >
-              <source src="/assets/video/vela-hero-960.mp4" type="video/mp4" media="(max-width: 760px)" />
-              <source src="/assets/video/vela-hero.mp4" type="video/mp4" />
-              <source src="/assets/video/vela-hero.webm" type="video/webm" />
+              <source src="/assets/video/velair-hero-960.mp4" type="video/mp4" media="(max-width: 760px)" />
+              <source src="/assets/video/velair-hero.mp4" type="video/mp4" />
+              <source src="/assets/video/velair-hero.webm" type="video/webm" />
             </video>
           </figure>
 
@@ -234,61 +234,61 @@
             <p class="sub">{{proof.lead}}</p>
           </div>
           <dl class="bars">
-            <div class="bar-row rv" style="--arc: 1; --vela: 0.1317">
+            <div class="bar-row rv" style="--arc: 1; --velair: 0.1317">
               <dt>{{proof.rows.launch}}</dt>
               <dd>
                 <span class="bar arc"
                   ><span class="who">Arc</span
                   ><span class="track"><i></i><span class="val">{{proof.values.arcLaunch}}</span></span></span
                 >
-                <span class="bar vela"
-                  ><span class="who">Vela</span
+                <span class="bar velair"
+                  ><span class="who">Velair</span
                   ><span class="track"
-                    ><i></i><span class="val">{{proof.values.velaLaunch}}</span></span
+                    ><i></i><span class="val">{{proof.values.velairLaunch}}</span></span
                   ></span
                 >
                 <span class="gain">{{proof.gains.launch}}</span>
               </dd>
             </div>
-            <div class="bar-row rv d1" style="--arc: 1; --vela: 0.5005">
+            <div class="bar-row rv d1" style="--arc: 1; --velair: 0.5005">
               <dt>{{proof.rows.memory}}</dt>
               <dd>
                 <span class="bar arc"
                   ><span class="who">Arc</span
                   ><span class="track"><i></i><span class="val">{{proof.values.arcMem}}</span></span></span
                 >
-                <span class="bar vela"
-                  ><span class="who">Vela</span
-                  ><span class="track"><i></i><span class="val">{{proof.values.velaMem}}</span></span></span
+                <span class="bar velair"
+                  ><span class="who">Velair</span
+                  ><span class="track"><i></i><span class="val">{{proof.values.velairMem}}</span></span></span
                 >
                 <span class="gain">{{proof.gains.memory}}</span>
               </dd>
             </div>
-            <div class="bar-row rv d2" style="--arc: 1; --vela: 0.0532">
+            <div class="bar-row rv d2" style="--arc: 1; --velair: 0.0532">
               <dt>{{proof.rows.cpu}}</dt>
               <dd>
                 <span class="bar arc"
                   ><span class="who">Arc</span
                   ><span class="track"><i></i><span class="val">{{proof.values.arcCpu}}</span></span></span
                 >
-                <span class="bar vela"
-                  ><span class="who">Vela</span
-                  ><span class="track"><i></i><span class="val">{{proof.values.velaCpu}}</span></span></span
+                <span class="bar velair"
+                  ><span class="who">Velair</span
+                  ><span class="track"><i></i><span class="val">{{proof.values.velairCpu}}</span></span></span
                 >
                 <span class="gain">{{proof.gains.cpu}}</span>
               </dd>
             </div>
-            <div class="bar-row rv d3" style="--arc: 1; --vela: 0.25">
+            <div class="bar-row rv d3" style="--arc: 1; --velair: 0.25">
               <dt>{{proof.rows.switch}}</dt>
               <dd>
                 <span class="bar arc"
                   ><span class="who">Arc</span
                   ><span class="track"><i></i><span class="val">{{proof.values.arcSwitch}}</span></span></span
                 >
-                <span class="bar vela"
-                  ><span class="who">Vela</span
+                <span class="bar velair"
+                  ><span class="who">Velair</span
                   ><span class="track"
-                    ><i></i><span class="val">{{proof.values.velaSwitch}}</span></span
+                    ><i></i><span class="val">{{proof.values.velairSwitch}}</span></span
                   ></span
                 >
                 <span class="gain">{{proof.gains.switch}}</span>
@@ -297,7 +297,7 @@
           </dl>
           <p class="fine rv">
             {{proof.foot}}
-            <a href="https://github.com/JoSanson/vela/blob/main/docs/BENCHMARK.md">{{proof.link}}</a>.
+            <a href="https://github.com/JoSanson/velair/blob/main/docs/BENCHMARK.md">{{proof.link}}</a>.
           </p>
         </div>
       </section>
@@ -340,11 +340,11 @@
                   muted
                   playsinline
                   preload="none"
-                  poster="/assets/video/vela-hero-poster.jpg"
+                  poster="/assets/video/velair-hero-poster.jpg"
                   aria-hidden="true"
                 >
-                  <source src="/assets/video/vela-hero.mp4" type="video/mp4" />
-                  <source src="/assets/video/vela-hero.webm" type="video/webm" />
+                  <source src="/assets/video/velair-hero.mp4" type="video/mp4" />
+                  <source src="/assets/video/velair-hero.webm" type="video/webm" />
                 </video>
               </div>
             </div>
@@ -451,7 +451,7 @@
           <h2 id="exts-title" class="h3">{{extensions.title}}</h2>
           <p class="sub">
             {{extensions.lead}}
-            <a href="https://github.com/JoSanson/vela/blob/main/docs/EXTENSIONS.md">{{extensions.link}}</a>.
+            <a href="https://github.com/JoSanson/velair/blob/main/docs/EXTENSIONS.md">{{extensions.link}}</a>.
           </p>
         </div>
         <div class="marquee" aria-hidden="true">
@@ -475,7 +475,7 @@
             <p class="kicker rv">{{open.kicker}}</p>
             <h2 id="open-title" class="h2 rv d1">{{open.title}}</h2>
             <p class="sub rv d2">{{open.lead}}</p>
-            <a class="btn btn-ghost rv d3" href="https://github.com/JoSanson/vela">
+            <a class="btn btn-ghost rv d3" href="https://github.com/JoSanson/velair">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path
                   fill="currentColor"
@@ -502,8 +502,8 @@
           <pre
             class="term rv d2"
             aria-label="Build from source"
-          ><code><span class="p">$</span> git clone https://github.com/JoSanson/vela
-<span class="p">$</span> cd vela &amp;&amp; pnpm install
+          ><code><span class="p">$</span> git clone https://github.com/JoSanson/velair
+<span class="p">$</span> cd velair &amp;&amp; pnpm install
 <span class="p">$</span> pnpm dev</code></pre>
         </div>
       </section>
@@ -550,7 +550,7 @@
           <div class="ctas rv d2">
             <a
               class="btn btn-primary"
-              href="https://github.com/JoSanson/vela/releases/latest"
+              href="https://github.com/JoSanson/velair/releases/latest"
               data-download
               data-label-mac="{{attr:cta.mac}}"
               data-label-win="{{attr:cta.win}}"
@@ -569,7 +569,7 @@
               </svg>
               <span data-label>{{cta.mac}}</span>
             </a>
-            <a class="btn btn-ghost" href="https://github.com/JoSanson/vela/releases">{{cta.other}}</a>
+            <a class="btn btn-ghost" href="https://github.com/JoSanson/velair/releases">{{cta.other}}</a>
           </div>
         </div>
       </section>
@@ -579,7 +579,7 @@
       <div class="wrap foot-grid">
         <div class="foot-brand">
           <a class="brand" href="{{$home}}" aria-label="{{attr:a11y.home}}"
-            ><img src="/assets/img/logo.svg" alt="" width="28" height="28" /><span>Vela</span></a
+            ><img src="/assets/img/logo.svg" alt="" width="28" height="28" /><span>Velair</span></a
           >
           <p>{{footer.tagline}}</p>
           <div class="langs" role="group" aria-label="{{attr:a11y.language}}">{{$langLinks}}</div>
@@ -587,23 +587,23 @@
         <nav aria-label="{{attr:footer.product}}">
           <h3>{{footer.product}}</h3>
           {{$resources}} {{$blog}}
-          <a href="https://github.com/JoSanson/vela/releases">{{footer.releases}}</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/CHANGELOG.md">{{footer.changelog}}</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/docs/BENCHMARK.md">{{footer.benchmark}}</a>
+          <a href="https://github.com/JoSanson/velair/releases">{{footer.releases}}</a>
+          <a href="https://github.com/JoSanson/velair/blob/main/CHANGELOG.md">{{footer.changelog}}</a>
+          <a href="https://github.com/JoSanson/velair/blob/main/docs/BENCHMARK.md">{{footer.benchmark}}</a>
           <a href="{{$migration}}">{{footer.migrate}}</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/docs/EXTENSIONS.md">{{footer.extensions}}</a>
+          <a href="https://github.com/JoSanson/velair/blob/main/docs/EXTENSIONS.md">{{footer.extensions}}</a>
         </nav>
         <nav aria-label="{{attr:footer.project}}">
           <h3>{{footer.project}}</h3>
-          <a href="https://github.com/JoSanson/vela">GitHub</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/CONTRIBUTING.md">{{footer.contribute}}</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/LICENSE">{{footer.license}}</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/SECURITY.md">{{footer.security}}</a>
+          <a href="https://github.com/JoSanson/velair">GitHub</a>
+          <a href="https://github.com/JoSanson/velair/blob/main/CONTRIBUTING.md">{{footer.contribute}}</a>
+          <a href="https://github.com/JoSanson/velair/blob/main/LICENSE">{{footer.license}}</a>
+          <a href="https://github.com/JoSanson/velair/blob/main/SECURITY.md">{{footer.security}}</a>
         </nav>
       </div>
       <div class="wrap">
         <p class="notice">{{footer.notice}}</p>
-        <p class="copy">© {{$year}} Vela</p>
+        <p class="copy">© {{$year}} Velair</p>
       </div>
     </footer>
 

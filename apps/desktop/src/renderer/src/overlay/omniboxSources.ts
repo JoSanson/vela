@@ -5,8 +5,8 @@ import {
   type CoreState,
   type Id,
   type OmniCandidate,
-} from '@vela/core';
-import { SHORTCUTS, type HistoryEntry, type MessageKey, type Translator } from '@vela/shared';
+} from '@velair/core';
+import { SHORTCUTS, type HistoryEntry, type MessageKey, type Translator } from '@velair/shared';
 import type { IconName } from '../components/Icon';
 
 /** Shortcuts that make no sense as typed commands (they are the bar itself or need a held key). */

@@ -1,5 +1,5 @@
-import { topBarHeight } from '@vela/shared';
-import { invoke, vela } from '../lib/api';
+import { topBarHeight } from '@velair/shared';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { useShell } from '../lib/store';
 import styles from './TopBar.module.css';
@@ -12,7 +12,7 @@ import styles from './TopBar.module.css';
 export function TopBar() {
   const core = useShell((s) => s.core);
   const t = useT();
-  const height = topBarHeight(vela.platform);
+  const height = topBarHeight(velair.platform);
   if (height === 0) return null;
   const space = core.spaces[core.activeSpaceId];
   return (
@@ -22,7 +22,7 @@ export function TopBar() {
       </span>
       <button
         className={`${styles.btn} no-drag`}
-        onClick={() => void invoke('tab/openUrl', { input: 'vela://shortcuts', noAtc: true })}
+        onClick={() => void invoke('tab/openUrl', { input: 'velair://shortcuts', noAtc: true })}
         aria-label={t('shell.topBar.shortcuts')}
       >
         ?

@@ -1,4 +1,4 @@
-import { createId, displayTitle, hostOf, type ArchivedTab } from '@vela/core';
+import { createId, displayTitle, hostOf, type ArchivedTab } from '@velair/core';
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Favicon } from '../components/Favicon';
 import { isMac, modKey } from '../lib/api';

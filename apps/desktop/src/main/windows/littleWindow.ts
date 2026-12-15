@@ -1,11 +1,11 @@
-import type { Id } from '@vela/core';
-import { LITTLE_BAR_HEIGHT, type LittleState } from '@vela/shared';
+import type { Id } from '@velair/core';
+import { LITTLE_BAR_HEIGHT, type LittleState } from '@velair/shared';
 import { BrowserWindow, type WebContents, type WebContentsView } from 'electron';
 import type { AppContext } from '../context';
 import { preloadPath, rendererUrl } from '../context';
 import { emit, trustShell } from '../ipc/typed';
 
-/** "Little Vela": a compact floating window without sidebar for links coming from other apps. */
+/** "Little Velair": a compact floating window without sidebar for links coming from other apps. */
 export class LittleWindow {
   readonly win: BrowserWindow;
   readonly view: WebContentsView;
@@ -86,7 +86,7 @@ export class LittleWindow {
       return { action: 'deny' };
     });
     wc.on('will-navigate', (e, url) => {
-      if (url.startsWith('file:') || url.startsWith('vela://')) e.preventDefault();
+      if (url.startsWith('file:') || url.startsWith('velair://')) e.preventDefault();
     });
   }
 

@@ -133,7 +133,7 @@ jobs:
           [ "$(echo "$OPEN" | jq --arg t "$TITLE" '[.[] | select(.title == $t)] | length')" = "0" ] || exit 0
           gh label create engine --color 7057ff --description "Electron / Chromium engine bump" --force
           cat > body.md <<EOF
-          Vela is pinned to Electron **$CURRENT**; Electron **$LATEST** is the newest stable.
+          Velair is pinned to Electron **$CURRENT**; Electron **$LATEST** is the newest stable.
 
           The engine pipeline keeps patching the ${CURRENT%%.*}.x line on its own. Moving to a new
           major (a new Chromium major) waits for someone to read the breaking changes:
@@ -209,7 +209,7 @@ jobs:
 
           # --ignore-scripts: no need to download the Electron binary or rebuild better-sqlite3
           # here, CI on the branch does the real install.
-          pnpm --filter @vela/desktop add -D -E "electron@$VER" --ignore-scripts
+          pnpm --filter @velair/desktop add -D -E "electron@$VER" --ignore-scripts
           node -e "const v=require('./apps/desktop/package.json').devDependencies.electron; if (v!==process.env.VER) { console.error('pin not updated: '+v); process.exit(1) }"
 
           # The app version travels with the bump: after the merge there is nothing left to push to
@@ -223,7 +223,7 @@ jobs:
           fi
 
           git add apps/desktop/package.json package.json pnpm-lock.yaml CHANGELOG.md
-          git commit -q -m "$TITLE" -m "Electron $PREV → $VER (Chromium $CHROMIUM, Node $NODE). Vela $TAG."
+          git commit -q -m "$TITLE" -m "Electron $PREV → $VER (Chromium $CHROMIUM, Node $NODE). Velair $TAG."
           git push -q --force origin "HEAD:refs/heads/$BRANCH"
 
           gh label create engine --color 7057ff --description "Electron / Chromium engine bump" --force
@@ -235,7 +235,7 @@ jobs:
           | Electron | **$VER** (was $PREV) |
           | Chromium | $CHROMIUM |
           | Node | $NODE |
-          | Vela | $TAG |
+          | Velair | $TAG |
 
           - Release notes: https://releases.electronjs.org/release/v$VER
           - The workflow run that opened this PR runs CI on the branch, merges when it is green,
@@ -309,7 +309,7 @@ jobs:
                 ;;
             esac
           done
-          echo "::notice::Vela $TAG is released with Electron ${{ steps.check.outputs.target }}"
+          echo "::notice::Velair $TAG is released with Electron ${{ steps.check.outputs.target }}"
 
       - name: Report a failure
         if: failure()
