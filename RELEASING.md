@@ -99,12 +99,17 @@ engine-watch.yml (every 6 h), one job, GITHUB_TOKEN only
   1. newest stable Electron of the pinned major > pin?
   2. branch engine/electron-<ver>: electron pin + lockfile, app patch version, changelog line
      PR "chore(engine): bump electron to <ver>" [label engine]; older engine PRs are closed
-  3. dispatch ci.yml on the branch and wait (failed jobs retried once)
+  3. approve the PR's own CI run and wait (failed jobs retried once)
   4. squash-merge, tag vX.Y.Z on the merge commit
   5. dispatch release.yml on the tag and wait
   6. the release must be published and carry latest.yml + latest-mac.yml
   any step red → issue "Engine pipeline failed" (one issue, closed by the next success)
 ```
+
+Why CI is the PR's own run: a PR opened with `GITHUB_TOKEN` has its workflows parked "awaiting
+approval", and checks from a run dispatched on the same commit do not count for the required
+status checks (the PR shows "Expected — Waiting for status to be reported"). The job approves the
+parked runs through the API and waits for them.
 
 Why one job that dispatches and waits: a branch, a merge or a tag made with `GITHUB_TOKEN` does
 not start other workflows. The first version chained three workflows on events (PR → auto-merge →
