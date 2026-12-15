@@ -463,3 +463,18 @@ articles, SEO) and has nothing to build from the app; in this repo every copy ch
 whole CI, and a Vercel project on this repo would have deployed on every engine bump. History was
 kept (subtree split). The app's social preview image (`docs/images/social-preview.png`) is still
 rendered by the site's `film/social.mjs` and copied here by hand.
+
+## D047 — Electron fuses are set on the packaged app
+
+Until v0.5.6 the released binary kept Electron's defaults: anything running as the user could
+start it as a plain Node (`ELECTRON_RUN_AS_NODE`), inject code through `NODE_OPTIONS`, or attach
+a debugger to the main process (`--inspect`) and read what the browser holds. Off since v0.5.7:
+`runAsNode`, `enableNodeOptionsEnvironmentVariable`, `enableNodeCliInspectArguments`. On:
+`enableCookieEncryption` (cookies encrypted with the OS key store, like the saved passwords; a
+one-way migration, older versions cannot read the cookies afterwards), `onlyLoadAppFromAsar` and
+`enableEmbeddedAsarIntegrityValidation` (the app code cannot be swapped without breaking startup).
+`grantFileProtocolExtraPrivileges` stays on: the shell is loaded from `file://` and its module
+scripts need it; turning it off means serving the shell from `velair://` first.
+The e2e and perf suites run the bundle with the development Electron and see none of this, so
+`scripts/smoke-packaged.mjs` starts the packaged app on every CI and release build, and fails on a
+wrong fuse, a window that does not open, or an inspector that does.

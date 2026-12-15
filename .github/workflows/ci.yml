@@ -148,6 +148,9 @@ jobs:
         # appended to the electron-builder invocation and restrict the target/arch.
         run: pnpm build ${{ matrix.args }}
 
+      - name: Start the packaged app
+        run: node scripts/smoke-packaged.mjs
+
       - name: Upload installers
         uses: actions/upload-artifact@v5
         with:

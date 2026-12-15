@@ -6,6 +6,12 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-15
+
+### Security
+
+- The released app can no longer be started as a plain Node, given a debugger or fed injected code from the outside, refuses to start if its code was modified, and encrypts cookies on disk with the system key store.
+
 ## [0.5.6] - 2026-12-15
 
 ### Fixed
