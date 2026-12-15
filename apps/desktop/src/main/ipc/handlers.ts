@@ -369,10 +369,10 @@ export function registerCoreHandlers(ctx: AppContext): void {
     return origin ? ctx.credentials.onFocus(event.sender, origin, focus) : false;
   });
   handle('credentials/key', 'page', ({ key }, event) => ctx.credentials.key(event.sender, key));
-  handle('credentials/submitted', 'page', ({ username, password }, event) => {
+  handle('credentials/submitted', 'page', async ({ username, password }, event) => {
     const origin = pageOrigin(event);
     if (origin && typeof username === 'string' && typeof password === 'string')
-      ctx.credentials.onSubmitted(event.sender, origin, username.slice(0, 200), password.slice(0, 500));
+      await ctx.credentials.onSubmitted(event.sender, origin, username.slice(0, 200), password.slice(0, 500));
     return undefined;
   });
   handle('credentials/list', 'internal', ({ query }) => ctx.credentials.list(query));
@@ -386,12 +386,12 @@ export function registerCoreHandlers(ctx: AppContext): void {
     if (remove) ctx.credentials.setNever(remove, false);
     return ctx.credentials.neverList();
   });
-  handle('credentials/useFill', 'shell', ({ tabId, id }) => {
-    ctx.credentials.fill(tabId, id);
+  handle('credentials/useFill', 'shell', async ({ tabId, id }) => {
+    await ctx.credentials.fill(tabId, id);
     return undefined;
   });
-  handle('credentials/respond', 'shell', ({ id, action }) => {
-    ctx.credentials.respond(id, action);
+  handle('credentials/respond', 'shell', async ({ id, action }) => {
+    await ctx.credentials.respond(id, action);
     return undefined;
   });
   handle('external/respond', 'shell', ({ id, allow, remember }) => {
