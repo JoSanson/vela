@@ -18,6 +18,27 @@ const sqliteAvailable = ((): boolean => {
   }
 })();
 
+describe.skipIf(!sqliteAvailable)('history saved before the rename', () => {
+  it('has its cached icons moved to the new internal scheme', () => {
+    const db = openDatabase(':memory:').db;
+    try {
+      migrate(db);
+      const add = db.prepare(
+        'INSERT INTO history (url, title, favicon, last_visit, visit_count) VALUES (?, ?, ?, ?, 1)',
+      );
+      add.run('https://a.example/', 'A', 'vela://favicon/a.example?v=1', NOW);
+      add.run('https://b.example/', 'B', 'https://b.example/vela://icon.png', NOW);
+      add.run('https://c.example/', 'C', null, NOW);
+      db.pragma('user_version = 5');
+      migrate(db);
+      const rows = db.prepare('SELECT favicon FROM history ORDER BY url').pluck().all();
+      expect(rows).toEqual(['velair://favicon/a.example?v=1', 'https://b.example/vela://icon.png', null]);
+    } finally {
+      db.close();
+    }
+  });
+});
+
 describe.skipIf(!sqliteAvailable)('HistoryRepo command bar', () => {
   let db: Db;
   let repo: HistoryRepo;

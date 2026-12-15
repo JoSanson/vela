@@ -2,7 +2,7 @@
   "name": "@velair/desktop",
   "productName": "Velair",
   "homepage": "https://github.com/JoSanson/velair",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "description": "Velair — the open-source Arc browser alternative: Chromium-based, Spaces, vertical tabs, command bar",
   "author": "Jordane Sanson",
   "license": "GPL-3.0-or-later",

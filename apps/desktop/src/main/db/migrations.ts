@@ -137,6 +137,14 @@ migrations.push({
   },
 });
 
+// History rows saved before the rename keep their cached icon on the old internal scheme.
+migrations.push({
+  version: 6,
+  up: (db) => {
+    db.exec(`UPDATE history SET favicon = 'velair://' || substr(favicon, 8) WHERE favicon LIKE 'vela://%'`);
+  },
+});
+
 export const LATEST_SCHEMA = migrations[migrations.length - 1]?.version ?? 0;
 
 export function migrate(db: Database): number {
