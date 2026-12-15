@@ -1,3 +1,4 @@
+import { upgradeTab, upgradeUrl } from '../legacy';
 import {
   createDefaultState,
   isEphemeralSpace,
@@ -8,7 +9,7 @@ import {
   type Profile,
   type Space,
   type Tab,
-} from '@vela/core';
+} from '@velair/core';
 import type { Db } from './database';
 
 interface MetaShape {
@@ -54,7 +55,7 @@ export class StateRepo {
     for (const r of db.prepare('SELECT data FROM tabs').all() as { data: string }[]) {
       const t = parseRow<Tab>(r.data, 'tab');
       if (!t?.id || typeof t.url !== 'string') continue;
-      tabs[t.id] = { ...t, loaded: false, loading: false, audible: false };
+      tabs[t.id] = { ...upgradeTab(t), loaded: false, loading: false, audible: false };
     }
     const folders: Record<string, Folder> = {};
     for (const r of db.prepare('SELECT data FROM folders').all() as { data: string }[]) {
@@ -66,7 +67,7 @@ export class StateRepo {
       data: string;
     }[]) {
       const a = parseRow<ArchivedTab>(r.data, 'archive');
-      if (a?.id && typeof a.url === 'string') archive.push(a);
+      if (a?.id && typeof a.url === 'string') archive.push({ ...a, url: upgradeUrl(a.url) });
     }
     const atcRules: AtcRule[] = [];
     for (const r of db.prepare('SELECT data FROM atc_rules ORDER BY position').all() as { data: string }[]) {

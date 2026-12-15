@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 
-import type { VelaBridge } from '@vela/shared';
+import type { VelairBridge } from '@velair/shared';
 
 declare global {
   interface Window {
-    vela: VelaBridge;
+    velair: VelairBridge;
     browserAction?: BrowserActionApi;
   }
 

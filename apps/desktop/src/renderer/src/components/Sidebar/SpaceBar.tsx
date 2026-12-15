@@ -1,7 +1,7 @@
-import { rootSpaceId } from '@vela/core';
-import type { DownloadItemState } from '@vela/shared';
+import { rootSpaceId } from '@velair/core';
+import type { DownloadItemState } from '@velair/shared';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { dispatch, invoke, modKey, vela } from '../../lib/api';
+import { dispatch, invoke, modKey, velair } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useShell } from '../../lib/store';
 import { LibraryPeek } from '../../library/LibraryPeek';
@@ -40,7 +40,7 @@ export function SpaceBar({ onPeek }: { onPeek: (open: boolean) => void }) {
     void invoke('downloads/list', undefined)
       .then(setDownloads)
       .catch(() => undefined);
-    return vela.on('downloads/changed', setDownloads);
+    return velair.on('downloads/changed', setDownloads);
   }, []);
   const inFlight = downloads.filter((d) => d.state === 'progressing');
   const progress =

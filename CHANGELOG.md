@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Vela are documented here. The format follows
+All notable changes to Velair are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
@@ -32,7 +32,7 @@ All notable changes to Vela are documented here. The format follows
   own; favorites, pinned tabs and folders are shared, and a favorite or pinned tab open in two
   windows has its own page in each. ⌘N opens a new window on the same Space.
 - Drag a tab out of the window: a snapshot follows the cursor, and dropping it opens a new window
-  on the same Space where it lands, or moves the tab into the Vela window under the cursor.
+  on the same Space where it lands, or moves the tab into the Velair window under the cursor.
 - ⌘-click a favorite or a pinned tab to open its page as a new Today tab (⌘⇧-click: in the
   background); the favorite stays where it is.
 - Favorites whose page is open show a small dot under their icon, like apps running in the Dock.
@@ -45,7 +45,7 @@ All notable changes to Vela are documented here. The format follows
 
 ### Removed
 
-- Linux builds: Vela ships for macOS and Windows only (D038).
+- Linux builds: Velair ships for macOS and Windows only (D038).
 
 ### Changed
 
@@ -57,19 +57,19 @@ All notable changes to Vela are documented here. The format follows
 
 ### Added
 
-- Chrome Web Store: open it from Settings → Extensions and click "Add to Vela". A prompt lists what
+- Chrome Web Store: open it from Settings → Extensions and click "Add to Velair". A prompt lists what
   the extension can do (Chrome's wording) before anything is installed; extensions reach every
   Space and profile, update themselves, and are reloaded at launch.
 - Extension buttons in the sidebar (next to back / forward / reload), with badges and popups.
 - The chrome.* APIs Electron lacks (action, tabs, windows, contextMenus, cookies, permissions,
-  webNavigation, commands, notifications) are provided and mapped onto Vela's tabs; extensions
+  webNavigation, commands, notifications) are provided and mapped onto Velair's tabs; extensions
   using the `browser.*` namespace get them too. 16 of the 20 most used extensions now work fully or
   with minor glitches (docs/EXTENSIONS.md).
 
 - Quick search: type a keyword and Tab in the command bar (y YouTube, p Perplexity, g Google,
   c ChatGPT, w Wikipedia, gh GitHub, r Reddit, a Amazon, x X, m Maps) to search that site, with
   its suggestions and your recent searches there; the list is editable in Settings > General.
-- Arc migration in one go: Arc profiles become Vela profiles attached to their Spaces, passwords
+- Arc migration in one go: Arc profiles become Velair profiles attached to their Spaces, passwords
   and cookies are imported into the matching profile (macOS asks once to read "Arc Safe Storage"),
   importing again merges instead of duplicating.
 - Favorites belong to a profile (D029): every Space shows the favorites of its own profile, as in
@@ -103,7 +103,7 @@ All notable changes to Vela are documented here. The format follows
 
 ### Changed
 
-- Vela is now GPL-3.0-or-later; the Vela name and logo are reserved (TRADEMARKS.md).
+- Velair is now GPL-3.0-or-later; the Velair name and logo are reserved (TRADEMARKS.md).
 
 ### Fixed
 
@@ -125,7 +125,7 @@ All notable changes to Vela are documented here. The format follows
   Google's "cookie settings" check and dropped `__Host-` cookies; importing again now replaces a
   cookie instead of stacking a second one. New command "Clear cookies for this site" (⌘T) wipes
   the current site's cookies in the Space's session and reloads.
-- Google sign-in refused Vela ("this browser or app may not be secure"): pages now get the
+- Google sign-in refused Velair ("this browser or app may not be secure"): pages now get the
   `window.chrome` object every Chromium browser exposes (Electron leaves it empty), and the user
   agent carries the reduced `Chrome/N.0.0.0` version like Chrome itself (D032).
 
@@ -144,7 +144,7 @@ All notable changes to Vela are documented here. The format follows
   history from the most recent profile), next to Chrome, Brave and Edge.
 - Safe browsing: known phishing and malware URLs (URLhaus, OpenPhish lists bundled and refreshed
   daily, checked locally) are stopped before they load, with an interstitial and a way through.
-- Customisable keyboard shortcuts (vela://shortcuts): click a chord to record a new one, conflicts
+- Customisable keyboard shortcuts (velair://shortcuts): click a chord to record a new one, conflicts
   are explained, custom chords are badged and reset in one click.
 - Language setting (System / English / Français): menus, settings and internal pages follow it live.
 
@@ -198,7 +198,7 @@ All notable changes to Vela are documented here. The format follows
 - Internal pages: sliding segmented control, toggle thumb that stretches while pressed, friendlier
   network errors, styled range/select/checkbox controls, reader blockquote without side stripe.
 - Onboarding: annotated miniature sidebar replaces the identical card grid.
-- Copy: no em dashes, tab titles without the "Vela" suffix, plain-case permission pills.
+- Copy: no em dashes, tab titles without the "Velair" suffix, plain-case permission pills.
 - Accessibility: muted/faint ink contrast raised on light Space gradients; spinners static and the
   sidebar tween skipped under reduced motion; larger hit targets (Space dots, onboarding steps).
 
@@ -236,7 +236,7 @@ All notable changes to Vela are documented here. The format follows
 - Command bar (⌘T / ⌘L): URL + search (Google, DuckDuckGo, Bing, Brave, Kagi), search suggestions,
   fuzzy search across open tabs, archive, history, favorites and browser commands.
 - Ctrl+Tab switcher with live previews, split view (2–4 panes, resizable, persisted per space),
-  Peek for links from pinned/favorite tabs, Little Vela floating windows for links from other apps,
+  Peek for links from pinned/favorite tabs, Little Velair floating windows for links from other apps,
   Air Traffic Control rules, find in page, zoom, full screen, back/forward gestures.
 - Auto-archive (12 h / 24 h / 7 d / 30 d) with a searchable archive, memory saver (sleeps idle tabs
   and frees their process, restores URL + scroll), lazy session restore that survives `kill -9`.

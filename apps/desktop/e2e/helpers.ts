@@ -98,7 +98,7 @@ export function startFixtureServer(): Promise<{ server: Server; url: string }> {
         res.writeHead(200, { 'Content-Type': 'text/html' });
         res.end('<title>Authed</title><h1 id="authed">welcome user</h1>');
       } else {
-        res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Vela test"', 'Content-Type': 'text/html' });
+        res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Velair test"', 'Content-Type': 'text/html' });
         res.end('<title>401</title><h1 id="denied">denied</h1>');
       }
       return;
@@ -147,7 +147,7 @@ export function startFixtureServer(): Promise<{ server: Server; url: string }> {
   });
 }
 
-export interface VelaApp {
+export interface VelairApp {
   app: ElectronApplication;
   shell: Page;
   userData: string;
@@ -211,27 +211,27 @@ export interface CoreStateLike {
   archive: { id: string; url: string; title: string; reason: string }[];
 }
 
-/** Runs `code` as a function body in the main process with `__vela` in scope. */
-export async function evalMain<T>(vela: VelaApp, code: string): Promise<T> {
-  return vela.app.evaluate((_e, c) => {
-    const g = globalThis as unknown as { __vela: unknown };
+/** Runs `code` as a function body in the main process with `__velair` in scope. */
+export async function evalMain<T>(velair: VelairApp, code: string): Promise<T> {
+  return velair.app.evaluate((_e, c) => {
+    const g = globalThis as unknown as { __velair: unknown };
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
-    return (new Function('__vela', c) as (v: unknown) => T)(g.__vela);
+    return (new Function('__velair', c) as (v: unknown) => T)(g.__velair);
   }, code);
 }
 
-export async function launchVela(
+export async function launchVelair(
   opts: { userData?: string; fixtures: string; env?: Record<string, string> } = { fixtures: '' },
-): Promise<VelaApp> {
-  const userData = opts.userData ?? mkdtempSync(join(tmpdir(), 'vela-e2e-'));
+): Promise<VelairApp> {
+  const userData = opts.userData ?? mkdtempSync(join(tmpdir(), 'velair-e2e-'));
   const app = await electron.launch({
     args: [MAIN_ENTRY, '--no-sandbox-for-tests-placeholder'].slice(0, 1),
     env: {
       ...process.env,
-      VELA_USER_DATA: userData,
-      VELA_DOWNLOAD_DIR: userData,
-      VELA_E2E: '1',
-      VELA_LOCALE: 'en-US',
+      VELAIR_USER_DATA: userData,
+      VELAIR_DOWNLOAD_DIR: userData,
+      VELAIR_E2E: '1',
+      VELAIR_LOCALE: 'en-US',
       ELECTRON_ENABLE_LOGGING: '0',
       ...(opts.env ?? {}),
     },
@@ -247,16 +247,16 @@ export async function launchVela(
   const command = async (id: string, payload?: unknown): Promise<void> => {
     await app.evaluate(
       (_electron, { id, payload }) => {
-        const g = globalThis as unknown as { __vela: { runCommand: (i: string, p?: unknown) => void } };
-        g.__vela.runCommand(id, payload);
+        const g = globalThis as unknown as { __velair: { runCommand: (i: string, p?: unknown) => void } };
+        g.__velair.runCommand(id, payload);
       },
       { id, payload },
     );
   };
   const state = (): Promise<CoreStateLike> =>
     app.evaluate(() => {
-      const g = globalThis as unknown as { __vela: { ctx: { store: { state: unknown } } } };
-      return JSON.parse(JSON.stringify(g.__vela.ctx.store.state)) as never;
+      const g = globalThis as unknown as { __velair: { ctx: { store: { state: unknown } } } };
+      return JSON.parse(JSON.stringify(g.__velair.ctx.store.state)) as never;
     });
   const tabPage = async (urlPart: string): Promise<Page> => {
     await expect
@@ -273,14 +273,14 @@ export async function launchVela(
       .poll(() =>
         app.evaluate(() => {
           const g = globalThis as unknown as {
-            __vela: {
+            __velair: {
               ctx: {
                 overlay: { visible: boolean; view: unknown };
                 windows: { main: { win: { contentView: { children: unknown[] } } } | null };
               };
             };
           };
-          const { overlay, windows } = g.__vela.ctx;
+          const { overlay, windows } = g.__velair.ctx;
           const attached = windows.main?.win.contentView.children.includes(overlay.view) ?? false;
           return overlay.visible || attached;
         }),
@@ -300,7 +300,7 @@ export async function launchVela(
     await expect
       .poll(async () => {
         const st = await state();
-        // Chromium may canonicalize `vela://settings` to `vela://settings/` depending on the platform.
+        // Chromium may canonicalize `velair://settings` to `velair://settings/` depending on the platform.
         const bare = (u: string): string => u.replace(/\/$/, '');
         id = Object.values(st.tabs).find((t) => bare(t.url) === bare(url))?.id ?? '';
         return id;
@@ -349,7 +349,7 @@ export async function launchVela(
         if (!v.webContents || v.webContents.isDestroyed()) continue;
         // Same rule as TabManager.canCapture: an uncommitted / auth-blocked view must not be captured.
         const g = globalThis as unknown as {
-          __vela?: {
+          __velair?: {
             ctx: {
               tabs: {
                 canCapture: (wc: Electron.WebContents) => boolean;
@@ -358,7 +358,7 @@ export async function launchVela(
             };
           };
         };
-        const tabs = g.__vela?.ctx.tabs;
+        const tabs = g.__velair?.ctx.tabs;
         if (tabs?.tabIdOf(v.webContents) && !tabs.canCapture(v.webContents)) continue;
         if (v.webContents.getURL() === '') continue;
         try {
@@ -413,7 +413,7 @@ export async function launchVela(
   };
 }
 
-export const test = base.extend<{ vela: VelaApp; fixtures: string }>({
+export const test = base.extend<{ velair: VelairApp; fixtures: string }>({
   fixtures: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
@@ -423,8 +423,8 @@ export const test = base.extend<{ vela: VelaApp; fixtures: string }>({
     },
     { scope: 'test' },
   ],
-  vela: async ({ fixtures }, use) => {
-    const v = await launchVela({ fixtures });
+  velair: async ({ fixtures }, use) => {
+    const v = await launchVelair({ fixtures });
     await use(v);
     await v.close();
   },

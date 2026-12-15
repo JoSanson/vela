@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { activate, isAlive, waitExit } from './system.mjs';
-import { APP_ROOT } from '../vela.mjs';
+import { APP_ROOT } from '../velair.mjs';
 
 export const ARC_BIN = '/Applications/Arc.app/Contents/MacOS/Arc';
-// VELA_BIN overrides the packaged app to measure (e.g. a build in another output directory).
-export const VELA_BIN =
-  process.env.VELA_BIN ?? join(APP_ROOT, 'release/mac-arm64/Vela.app/Contents/MacOS/Vela');
+// VELAIR_BIN overrides the packaged app to measure (e.g. a build in another output directory).
+export const VELAIR_BIN =
+  process.env.VELAIR_BIN ?? join(APP_ROOT, 'release/mac-arm64/Velair.app/Contents/MacOS/Velair');
 /** Both windows get the exact same frame on the built-in display (below the menu bar). */
 export const BOUNDS = { x: 0, y: 33, width: 1512, height: 949 };
 
@@ -174,26 +174,26 @@ export async function startArc({ port = 9333 } = {}) {
 }
 
 /**
- * The packaged Vela.app (the binary users run) on a fresh profile, driven exactly like Arc: raw CDP
+ * The packaged Velair.app (the binary users run) on a fresh profile, driven exactly like Arc: raw CDP
  * (`--remote-debugging-port`), no Playwright. Playwright attaches to every page and keeps them
  * "visible" and focused, which disables Chromium's background throttling and skews CPU, memory and
- * tab-switch numbers. Tabs are opened and closed through the shell's own `window.vela` bridge.
+ * tab-switch numbers. Tabs are opened and closed through the shell's own `window.velair` bridge.
  */
-export async function startVela({ blocker = true, port = 9445 } = {}) {
-  const userData = mkdtempSync(join(tmpdir(), 'vela-vs-arc-'));
+export async function startVelair({ blocker = true, port = 9445 } = {}) {
+  const userData = mkdtempSync(join(tmpdir(), 'velair-vs-arc-'));
   const windowBounds = { x: BOUNDS.x, y: BOUNDS.y, width: BOUNDS.width, height: BOUNDS.height };
   writeFileSync(
     join(userData, 'prefs.json'),
     JSON.stringify({ onboardingDone: true, blockerEnabled: blocker, windowBounds }),
   );
-  const child = spawn(VELA_BIN, [`--remote-debugging-port=${port}`], {
-    env: { ...process.env, VELA_USER_DATA: userData },
+  const child = spawn(VELAIR_BIN, [`--remote-debugging-port=${port}`], {
+    env: { ...process.env, VELAIR_USER_DATA: userData },
     stdio: 'ignore',
   });
   const version = await poll(
     async () => (await globalThis.fetch(`http://127.0.0.1:${port}/json/version`)).json(),
     {
-      label: 'Vela CDP',
+      label: 'Velair CDP',
     },
   );
   const cdp = new Cdp(version.webSocketDebuggerUrl);
@@ -220,35 +220,35 @@ export async function startVela({ blocker = true, port = 9445 } = {}) {
     (await cdp.send('Target.getTargets')).targetInfos.filter((t) => t.type === 'page');
   const shellTarget = await poll(
     async () => (await pages()).find((t) => /\/renderer\/index\.html/.test(t.url)) ?? null,
-    { label: 'Vela shell' },
+    { label: 'Velair shell' },
   );
   await poll(
     async () =>
       (await evaluate(shellTarget.targetId, `!!document.querySelector('[data-ready="true"]')`)) === true,
     {
-      label: 'Vela ready',
+      label: 'Velair ready',
     },
   );
   const shellCall = (ch, req) =>
     evaluate(
       shellTarget.targetId,
-      `window.vela.invoke(${JSON.stringify(ch)}, ${JSON.stringify(req ?? null)})`,
+      `window.velair.invoke(${JSON.stringify(ch)}, ${JSON.stringify(req ?? null)})`,
     );
-  const isTabTarget = (t) => !/\/renderer\/|^vela:|^devtools:|^chrome-extension:/.test(t.url);
+  const isTabTarget = (t) => !/\/renderer\/|^velair:|^devtools:|^chrome-extension:/.test(t.url);
   const electronVersion = execFileSync(
     'defaults',
     [
       'read',
-      join(VELA_BIN, '../../Frameworks/Electron Framework.framework/Resources/Info.plist'),
+      join(VELAIR_BIN, '../../Frameworks/Electron Framework.framework/Resources/Info.plist'),
       'CFBundleVersion',
     ],
     { encoding: 'utf8' },
   ).trim();
   const mine = new Map();
   return {
-    name: blocker ? 'Vela' : 'Vela (blocker off)',
+    name: blocker ? 'Velair' : 'Velair (blocker off)',
     version: JSON.parse(
-      execFileSync('plutil', ['-convert', 'json', '-o', '-', join(VELA_BIN, '../../Info.plist')], {
+      execFileSync('plutil', ['-convert', 'json', '-o', '-', join(VELAIR_BIN, '../../Info.plist')], {
         encoding: 'utf8',
       }),
     ).CFBundleShortVersionString,
@@ -263,7 +263,7 @@ export async function startVela({ blocker = true, port = 9445 } = {}) {
       const target = await poll(
         async () => (await pages()).find((t) => !before.has(t.targetId) && isTabTarget(t)) ?? null,
         {
-          label: 'Vela tab target',
+          label: 'Velair tab target',
         },
       );
       mine.set(target.targetId, tabId);
@@ -272,7 +272,7 @@ export async function startVela({ blocker = true, port = 9445 } = {}) {
     async waitLoaded(tab, timeout = 30_000) {
       await poll(async () => (await evaluate(tab.id, 'document.readyState')) === 'complete', {
         timeout,
-        label: 'Vela load',
+        label: 'Velair load',
       });
     },
     evaluate: (tab, expr) => evaluate(tab.id, expr),
@@ -290,7 +290,7 @@ export async function startVela({ blocker = true, port = 9445 } = {}) {
     activate: () => activate(child.pid),
     async setBlocker(on) {
       await shellCall('prefs/set', { blockerEnabled: on });
-      this.name = on ? 'Vela' : 'Vela (blocker off)';
+      this.name = on ? 'Velair' : 'Velair (blocker off)';
     },
     async armSwitch(tabs, probe) {
       for (const t of tabs) await evaluate(t.id, probe);

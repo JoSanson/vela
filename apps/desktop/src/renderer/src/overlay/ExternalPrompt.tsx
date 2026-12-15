@@ -1,7 +1,7 @@
-import type { ExternalPrompt as Prompt } from '@vela/shared';
+import type { ExternalPrompt as Prompt } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { emphasize } from './emphasize';
 import styles from './AuthPrompt.module.css';
@@ -10,7 +10,7 @@ export function ExternalPromptView({ initial }: { initial: Prompt | null }) {
   const [prompt, setPrompt] = useState<Prompt | null>(initial);
   const [remember, setRemember] = useState(false);
   const t = useT();
-  useEffect(() => vela.on('external/prompt', setPrompt), []);
+  useEffect(() => velair.on('external/prompt', setPrompt), []);
   if (!prompt) return null;
   const scheme = `${prompt.scheme}:`;
   const respond = (allow: boolean): void => {

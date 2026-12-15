@@ -1,4 +1,4 @@
-import { SHORTCUTS, shortcutLabel } from '@vela/shared';
+import { SHORTCUTS, shortcutLabel } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../components/Icon';
 import { modKey } from '../lib/api';

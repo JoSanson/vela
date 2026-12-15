@@ -1,4 +1,4 @@
-import { DEFAULT_PREFS, type Prefs } from '@vela/shared';
+import { DEFAULT_PREFS, type Prefs } from '@velair/shared';
 import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
 import { dirname } from 'node:path';
 

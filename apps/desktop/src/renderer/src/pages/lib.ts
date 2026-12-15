@@ -1,4 +1,4 @@
-import type { CoreAction } from '@vela/core';
+import type { CoreAction } from '@velair/core';
 import type {
   IpcEventChannel,
   IpcEventMap,
@@ -6,9 +6,9 @@ import type {
   IpcInvokeMap,
   Prefs,
   ShellSnapshot,
-} from '@vela/shared';
+} from '@velair/shared';
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { t } from '../lib/i18n';
 
 /** Invokes a channel and swallows failures (handler not registered yet, bridge missing). */
@@ -19,7 +19,7 @@ export async function tryInvoke<K extends IpcInvokeChannel>(
   try {
     return await invoke(ch, req);
   } catch (err) {
-    console.warn(`[vela pages] ${ch} failed:`, err instanceof Error ? err.message : err);
+    console.warn(`[velair pages] ${ch} failed:`, err instanceof Error ? err.message : err);
     return null;
   }
 }
@@ -29,7 +29,7 @@ export function useEvent<K extends IpcEventChannel>(ch: K, cb: (payload: IpcEven
   useEffect(() => {
     ref.current = cb;
   });
-  useEffect(() => vela.on(ch, (payload) => ref.current(payload)), [ch]);
+  useEffect(() => velair.on(ch, (payload) => ref.current(payload)), [ch]);
 }
 
 export interface SnapshotContextValue {
@@ -77,7 +77,7 @@ export function useHash(): string {
 }
 
 export function openUrl(input: string): void {
-  void tryInvoke('tab/openUrl', { input, activate: true, noAtc: input.startsWith('vela://') });
+  void tryInvoke('tab/openUrl', { input, activate: true, noAtc: input.startsWith('velair://') });
 }
 
 /** Wall clock for event handlers (kept out of render so the purity lint stays honest). */

@@ -1,6 +1,6 @@
 // Renders the film frame by frame (deterministic) and encodes it.
 //   node site/film/render.mjs preview 0 3.2 7.9 …   → PNG stills at those seconds (for review)
-//   node site/film/render.mjs video                → film/out/vela-hero{,-960}.mp4 + poster (copy to src/assets/video)
+//   node site/film/render.mjs video                → film/out/velair-hero{,-960}.mp4 + poster (copy to src/assets/video)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
@@ -109,7 +109,7 @@ if (mode === 'preview') {
     '-movflags',
     '+faststart',
     '-an',
-    join(outDir, 'vela-hero-1080.mp4'),
+    join(outDir, 'velair-hero-1080.mp4'),
   ]);
   await run([
     '-i',
@@ -125,7 +125,7 @@ if (mode === 'preview') {
     '-movflags',
     '+faststart',
     '-an',
-    join(outDir, 'vela-hero.mp4'),
+    join(outDir, 'velair-hero.mp4'),
   ]);
   await run([
     '-i',
@@ -141,7 +141,7 @@ if (mode === 'preview') {
     '-movflags',
     '+faststart',
     '-an',
-    join(outDir, 'vela-hero-960.mp4'),
+    join(outDir, 'velair-hero-960.mp4'),
   ]);
   // Fallback for Chromium builds without H.264; browsers that play the MP4 never fetch it.
   await run([
@@ -160,11 +160,11 @@ if (mode === 'preview') {
     '-cpu-used',
     '2',
     '-an',
-    join(outDir, 'vela-hero.webm'),
+    join(outDir, 'velair-hero.webm'),
   ]);
   await run([
     '-i',
-    join(outDir, 'vela-hero-1080.mp4'),
+    join(outDir, 'velair-hero-1080.mp4'),
     '-ss',
     '13.6',
     '-frames:v',
@@ -173,7 +173,7 @@ if (mode === 'preview') {
     'scale=1600:-2',
     '-q:v',
     '3',
-    join(outDir, 'vela-hero-poster.jpg'),
+    join(outDir, 'velair-hero-poster.jpg'),
   ]);
   console.info(`video → ${outDir} in ${((Date.now() - started) / 1000).toFixed(0)} s`);
 }

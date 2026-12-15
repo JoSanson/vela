@@ -192,7 +192,7 @@ function deleteTab(state: CoreState, id: Id, now: number, reason: ArchiveReason 
     reason &&
     !tab.shadowOf &&
     tab.url &&
-    !tab.url.startsWith('vela://') &&
+    !tab.url.startsWith('velair://') &&
     !isEphemeralSpace(state, tab.spaceId)
   )
     next = archiveTab(next, tab, now, reason);

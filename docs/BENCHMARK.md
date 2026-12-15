@@ -1,10 +1,10 @@
-# Arc vs Vela benchmark
+# Arc vs Velair benchmark
 
-<p align="center"><img src="benchmark/arc-vs-vela.svg" alt="Arc vs Vela benchmark chart" width="100%"></p>
+<p align="center"><img src="benchmark/arc-vs-velair.svg" alt="Arc vs Velair benchmark chart" width="100%"></p>
 
 **TL;DR**: on the same Mac, with the same 11 tabs and both browsers downloading exactly the same
-pages, Vela opens its window 7.6× faster than Arc, uses 38 % less memory, 60 % less CPU while idle
-in front, and switches tabs 4× faster. With its built-in content blocker on (the default), Vela uses
+pages, Velair opens its window 7.6× faster than Arc, uses 38 % less memory, 60 % less CPU while idle
+in front, and switches tabs 4× faster. With its built-in content blocker on (the default), Velair uses
 50 % less memory and 95 % less idle CPU. Page loads are a tie: both run Blink. One result goes to
 Arc: with its window in the background and no blocker, Arc idles lower (14 % vs 24 % of a core).
 
@@ -17,14 +17,14 @@ Full generated report: [`REPORT.md`](../apps/desktop/perf/compare/REPORT.md).
 | --- | --- |
 | Machine | MacBook Pro, Apple M5 (10 cores), 32 GB, macOS 26.5, on battery, Low Power Mode off |
 | Arc | 1.168.0, Chromium 155.0.8059.40 |
-| Vela | 0.4.0 (packaged `.app`), Electron 44.7.0, Chromium 152.0.7977.130 |
+| Velair | 0.4.0 (packaged `.app`), Electron 44.7.0, Chromium 152.0.7977.130 |
 | Display | built-in 120 Hz, both windows at the same frame (1512 × 949 points) |
 | Date | 2026-10-12 |
 
 Both browsers run the **same script** (`apps/desktop/perf/compare/bench.mjs`) and the **same
 in-page probes**, and both are driven the same way: over the Chrome DevTools Protocol
 (`--remote-debugging-port`), with no test framework attached. Arc's tabs are created with
-`Target.createTarget` and land in its sidebar like any tab; Vela's through its own `window.vela`
+`Target.createTarget` and land in its sidebar like any tab; Velair's through its own `window.velair`
 bridge. Measurements come from outside both browsers wherever possible:
 
 | Metric | How |
@@ -39,7 +39,7 @@ bridge. Measurements come from outside both browsers wherever possible:
 
 ### Launch
 
-| | Arc | Vela |
+| | Arc | Velair |
 | --- | --- | --- |
 | Launch → window on screen, median | 2058 ms | **271 ms** |
 | All runs | 2090, 2058, 2008, 2077, 1998 | 257, 271, 270, 278, 284 |
@@ -51,7 +51,7 @@ bridge. Measurements come from outside both browsers wherever possible:
 The ten sites: Wikipedia, GitHub, Le Monde, YouTube, MDN, Hacker News, BBC News, Stack Overflow,
 Reddit, Apple.
 
-| | Arc | Vela, blocker off | Vela (default) |
+| | Arc | Velair, blocker off | Velair (default) |
 | --- | --- | --- | --- |
 | 1 local tab | 612 MB | 282 MB | 287 MB |
 | 11 tabs | 3149 MB | **1967 MB** | **1576 MB** |
@@ -66,7 +66,7 @@ timers, so it moves with whatever the ten sites serve that minute. Read the orde
 
 Where the memory goes with 11 tabs:
 
-| Process role | Arc | Vela, blocker off |
+| Process role | Arc | Velair, blocker off |
 | --- | --- | --- |
 | Browser (UI) process | 448 MB | 125 MB |
 | GPU | 711 MB | 460 MB |
@@ -78,7 +78,7 @@ Where the memory goes with 11 tabs:
 A tie, as expected from the same rendering engine. Median first contentful paint over the four
 warm-cache rounds:
 
-| Page | Arc | Vela | Vela, blocker off |
+| Page | Arc | Velair | Velair, blocker off |
 | --- | --- | --- | --- |
 | Local fixture | 76 ms | 76 ms | 82 ms |
 | Wikipedia | 102 ms | 126 ms | 122 ms |
@@ -88,11 +88,11 @@ warm-cache rounds:
 | MDN | 78 ms | 90 ms | 106 ms |
 
 GitHub and YouTube swing by hundreds of milliseconds from round to round (network). Arc is a little
-quicker on Wikipedia and MDN, Vela on GitHub; none of it is outside the noise.
+quicker on Wikipedia and MDN, Velair on GitHub; none of it is outside the noise.
 
 ### Tab switch
 
-| | Arc | Vela |
+| | Arc | Velair |
 | --- | --- | --- |
 | Keystroke → frame, median | 12.0 ms | **3.0 ms** |
 | p95 | 15.0 ms | 6.0 ms |
@@ -104,30 +104,30 @@ quicker on Wikipedia and MDN, Vela on GitHub; none of it is outside the noise.
   ratios are what to compare. Please run it and share yours.
 - **Profiles are not identical.** Arc runs on a real install, measured in an empty Space (pointed at
   a fresh home directory, Arc relaunches itself on the user's profile); it still loads all its
-  Spaces at launch. Vela runs on a fresh profile. This weighs on launch and on the 1-tab figure, not
+  Spaces at launch. Velair runs on a fresh profile. This weighs on launch and on the 1-tab figure, not
   on the cost of the 10 sites.
 - **Different Chromium versions** (155 vs 152). Same engine family, three releases apart.
 - **The "blocker off" columns are the fair engine comparison.** The default columns show the
-  product as shipped: Vela blocks ads and trackers, Arc does not.
-- **No Playwright.** A first run drove Vela with Playwright, which attaches to every page and keeps
-  it "visible" and focused, so Vela's background tabs were never throttled. That skewed Vela's CPU
-  and tab-switch figures (against Vela). Both browsers are now driven by raw CDP only.
+  product as shipped: Velair blocks ads and trackers, Arc does not.
+- **No Playwright.** A first run drove Velair with Playwright, which attaches to every page and keeps
+  it "visible" and focused, so Velair's background tabs were never throttled. That skewed Velair's CPU
+  and tab-switch figures (against Velair). Both browsers are now driven by raw CDP only.
 - **Arc's own blocker was not filtering.** Arc ships a native content blocker; during these runs it
-  loaded exactly as many requests per page as Vela with its blocker off, so the "blocker off"
+  loaded exactly as many requests per page as Velair with its blocker off, so the "blocker off"
   columns are the like-for-like ones.
 - **Tab switch, Arc.** In this run Arc ignored the synthetic keystrokes; its figures come from its
   20-keystroke validation round the day before, measured the same way.
 
 ## Run it yourself
 
-macOS, with Arc installed and the packaged Vela built (`pnpm build`):
+macOS, with Arc installed and the packaged Velair built (`pnpm build`):
 
 ```bash
 cd apps/desktop
 caffeinate -dimsu node perf/compare/bench.mjs   # ~20 min; quits and relaunches Arc
-# VELA_BIN=/path/to/Vela.app/Contents/MacOS/Vela to measure another build
+# VELAIR_BIN=/path/to/Velair.app/Contents/MacOS/Velair to measure another build
 node perf/compare/report.mjs > perf/compare/REPORT.md
-node perf/compare/charts.mjs                    # regenerates docs/benchmark/arc-vs-vela.svg
+node perf/compare/charts.mjs                    # regenerates docs/benchmark/arc-vs-velair.svg
 ```
 
 The terminal running it needs Accessibility and Screen Recording permissions (for the keystrokes

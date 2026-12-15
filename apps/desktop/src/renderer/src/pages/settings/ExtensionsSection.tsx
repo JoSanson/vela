@@ -1,4 +1,4 @@
-import type { ExtensionInfo } from '@vela/shared';
+import type { ExtensionInfo } from '@velair/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';

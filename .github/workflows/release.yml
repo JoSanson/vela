@@ -143,7 +143,7 @@ jobs:
         if: runner.os == 'macOS' && env.CSC_LINK != ''
         working-directory: apps/desktop
         run: |
-          for app in release/mac*/Vela.app; do
+          for app in release/mac*/Velair.app; do
             codesign --verify --deep --strict "$app"
             codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority|TeamIdentifier)='
             codesign -dv --verbose=2 "$app" 2>&1 | grep -q '^Authority=Developer ID Application' \
@@ -214,7 +214,7 @@ jobs:
             echo "release $TAG exists — updating assets"
             gh release edit "$TAG" --draft=true --notes-file notes.md
           else
-            gh release create "$TAG" --verify-tag --draft --title "Vela $TAG" --notes-file notes.md
+            gh release create "$TAG" --verify-tag --draft --title "Velair $TAG" --notes-file notes.md
           fi
           gh release upload "$TAG" assets/* --clobber
 

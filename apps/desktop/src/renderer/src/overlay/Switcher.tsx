@@ -1,4 +1,4 @@
-import { displayTitle, mruTabs, prettyUrl } from '@vela/core';
+import { displayTitle, mruTabs, prettyUrl } from '@velair/core';
 import { useEffect, useState } from 'react';
 import { Favicon } from '../components/Favicon';
 import { dispatch, invoke } from '../lib/api';

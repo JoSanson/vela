@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { selectActiveTab, useShell } from '../lib/store';
 import styles from './FindBar.module.css';
@@ -20,7 +20,7 @@ export function FindBar({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    return vela.on('find/result', (r) => {
+    return velair.on('find/result', (r) => {
       if (r.tabId === tabId) setResult({ active: r.activeMatchOrdinal, total: r.matches, text });
     });
   }, [tabId, text]);

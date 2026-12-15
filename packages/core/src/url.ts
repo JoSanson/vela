@@ -30,9 +30,9 @@ const HOST_RE = /^([a-z0-9-]+\.)+[a-z]{2,63}(:\d+)?(\/.*)?$/i;
 
 /** Decides whether the omnibox input is a URL or a search query, and returns a navigable URL. */
 export function resolveInput(raw: string, engine: SearchEngine): { url: string; isSearch: boolean } {
-  const input = raw.trim();
+  const input = raw.trim().replace(/^vela:\/\//i, 'velair://');
   if (!input) return { url: '', isSearch: false };
-  if (input.startsWith('vela://')) return { url: input, isSearch: false };
+  if (input.startsWith('velair://')) return { url: input, isSearch: false };
   // Host checks first: `localhost:3000` / `example.com:8080` would otherwise parse as a scheme.
   if (!/\s/.test(input) && (LOCALHOST_RE.test(input) || IP_RE.test(input) || HOST_RE.test(input))) {
     return { url: `http${LOCALHOST_RE.test(input) ? '' : 's'}://${input}`, isSearch: false };
@@ -84,7 +84,7 @@ export function originOf(url: string): string {
 /** Short, readable form for the URL bar: strips scheme for https and trailing slash. */
 export function prettyUrl(url: string): string {
   if (!url) return '';
-  if (url.startsWith('vela://')) return url.replace(/\/(?=$|[?#])/, '');
+  if (url.startsWith('velair://')) return url.replace(/\/(?=$|[?#])/, '');
   if (/^(about|view-source|file):/i.test(url)) return url;
   try {
     const u = new URL(url);
@@ -98,5 +98,5 @@ export function prettyUrl(url: string): string {
 }
 
 export function isInternalUrl(url: string): boolean {
-  return url.startsWith('vela://');
+  return url.startsWith('velair://');
 }

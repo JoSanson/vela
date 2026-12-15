@@ -1,4 +1,4 @@
-import { activeItemId, pinnedTree, type Container, type Folder, type Id } from '@vela/core';
+import { activeItemId, pinnedTree, type Container, type Folder, type Id } from '@velair/core';
 import { useMemo, type PointerEvent } from 'react';
 import { dispatch, invoke } from '../../lib/api';
 import { useT } from '../../lib/i18n';

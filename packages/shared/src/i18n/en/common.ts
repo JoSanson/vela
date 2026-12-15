@@ -48,7 +48,7 @@ export const common = {
   'shortcut.settings': 'Settings',
   'shortcut.newWindow': 'New window',
   'shortcut.openFile': 'Open file',
-  'shortcut.littleWindow': 'New Little Vela window',
+  'shortcut.littleWindow': 'New Little Velair window',
   'shortcut.space': 'Go to space {n}',
   'shortcut.tab': 'Go to tab {n}',
   'shortcut.split': 'Focus split pane {n}',

@@ -1,5 +1,5 @@
-import { createTab, hostOf, type Id } from '@vela/core';
-import type { PeekState } from '@vela/shared';
+import { createTab, hostOf, type Id } from '@velair/core';
+import type { PeekState } from '@velair/shared';
 import type { Rectangle, WebContentsView } from 'electron';
 import type { AppContext } from './context';
 import type { MainWindow } from './windows/mainWindow';
@@ -132,7 +132,7 @@ export class PeekManager {
       return { action: 'deny' };
     });
     wc.on('will-navigate', (e, u) => {
-      if (u.startsWith('file:') || u.startsWith('vela://')) e.preventDefault();
+      if (u.startsWith('file:') || u.startsWith('velair://')) e.preventDefault();
     });
     this.ctx.overlay.show('peek', { url }, host);
     win.contentView.addChildView(view);

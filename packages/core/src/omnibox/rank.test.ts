@@ -36,7 +36,7 @@ describe('urlKey / displayUrl', () => {
   it('shows http(s) URLs without scheme, decoded', () => {
     expect(displayUrl('https://www.wikipedia.org/wiki/Caf%C3%A9/')).toBe('wikipedia.org/wiki/Café');
     expect(displayUrl('https://x.com/%E0%A4%A')).toBe('x.com/%E0%A4%A');
-    expect(displayUrl('vela://settings')).toBe('vela://settings');
+    expect(displayUrl('velair://settings')).toBe('velair://settings');
   });
 });
 
@@ -97,12 +97,12 @@ describe('rankOmnibox', () => {
 
   it('matches words in any order, across title and URL', () => {
     const r = rankOmnibox({
-      query: 'vela pulls',
+      query: 'velair pulls',
       now: NOW,
-      candidates: [hist('https://github.com/velabrowser/vela/pulls', 'Pull requests', 4)],
+      candidates: [hist('https://github.com/velairbrowser/velair/pulls', 'Pull requests', 4)],
       typed: search,
     });
-    expect(ids(r)).toContain('history:https://github.com/velabrowser/vela/pulls');
+    expect(ids(r)).toContain('history:https://github.com/velairbrowser/velair/pulls');
   });
 
   it('forgives typos and accents', () => {
@@ -271,7 +271,7 @@ describe('rankOmnibox', () => {
 describe('inlineCompletion', () => {
   const none = new Map<string, number>();
   const cands = [
-    hist('https://github.com/velabrowser/vela', 'Vela', 30),
+    hist('https://github.com/velairbrowser/velair', 'Velair', 30),
     hist('https://github.com/', 'GitHub', 10),
     hist('https://gitlab.com/', 'GitLab', 4, 2),
     hist('http://localhost:3000/', 'Dev', 5),
@@ -292,8 +292,8 @@ describe('inlineCompletion', () => {
 
   it('completes a path once one is typed', () => {
     expect(inlineCompletion('github.com/ve', cands, none, NOW)).toEqual({
-      text: 'github.com/velabrowser/vela',
-      url: 'https://github.com/velabrowser/vela',
+      text: 'github.com/velairbrowser/velair',
+      url: 'https://github.com/velairbrowser/velair',
     });
   });
 

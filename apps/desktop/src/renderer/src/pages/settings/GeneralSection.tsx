@@ -1,4 +1,4 @@
-import { SEARCH_ENGINES } from '@vela/core';
+import { SEARCH_ENGINES } from '@velair/core';
 import {
   isLocale,
   LANGUAGE_NAMES,
@@ -8,7 +8,7 @@ import {
   type ClearDataRequest,
   type Prefs,
   type Translator,
-} from '@vela/shared';
+} from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';

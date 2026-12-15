@@ -1,4 +1,4 @@
-import { Spring, SPRING_CRISP } from '@vela/shared';
+import { Spring, SPRING_CRISP } from '@velair/shared';
 import { useEffect, useRef } from 'react';
 import { Icon } from '../components/Icon';
 import styles from './EdgeHint.module.css';

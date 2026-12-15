@@ -1,8 +1,17 @@
-import type { InputUse } from '@vela/core';
-import type { HistoryEntry } from '@vela/shared';
+import type { InputUse } from '@velair/core';
+import type { HistoryEntry } from '@velair/shared';
 import type { Db } from './database';
 
-const IGNORED_SCHEMES = ['vela:', 'about:', 'data:', 'blob:', 'chrome:', 'devtools:', 'file:', 'javascript:'];
+const IGNORED_SCHEMES = [
+  'velair:',
+  'about:',
+  'data:',
+  'blob:',
+  'chrome:',
+  'devtools:',
+  'file:',
+  'javascript:',
+];
 
 export class HistoryRepo {
   private readonly upsert;

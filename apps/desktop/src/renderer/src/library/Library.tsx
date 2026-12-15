@@ -1,4 +1,4 @@
-import type { LibraryPanel, MessageKey } from '@vela/shared';
+import type { LibraryPanel, MessageKey } from '@velair/shared';
 import { useCallback, useEffect } from 'react';
 import { Icon, type IconName } from '../components/Icon';
 import { WindowControls } from '../components/Sidebar/WindowControls';

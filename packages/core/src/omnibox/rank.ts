@@ -219,7 +219,7 @@ function lastPathSegmentless(key: string): string {
 
 /**
  * Inline completion from the URLs the user knows: "git" → "github.com", "github.com/ve" →
- * "github.com/velabrowser/vela". Host-level unless the typed text already has a path.
+ * "github.com/velairbrowser/velair". Host-level unless the typed text already has a path.
  */
 export function inlineCompletion(
   query: string,

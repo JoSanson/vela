@@ -1,16 +1,16 @@
-import type { Id } from '@vela/core';
+import type { Id } from '@velair/core';
 import { app, session, type Session } from 'electron';
 
 export const DEFAULT_PARTITION = 'persist:default';
 
 /**
- * Strips the Electron/Vela tokens and freezes the Chrome version to `N.0.0.0`, exactly what Chrome
+ * Strips the Electron/Velair tokens and freezes the Chrome version to `N.0.0.0`, exactly what Chrome
  * sends since its user-agent reduction: a full build number like `152.0.7977.130` only ever comes
  * from embedders, and Google's sign-in refuses those ("this browser or app may not be secure").
  */
 export function chromeLikeUserAgent(fallback = app.userAgentFallback): string {
   return fallback
-    .replace(/ Vela\/\S+/i, '')
+    .replace(/ Vela(?:ir)?\/\S+/i, '')
     .replace(/ Electron\/\S+/i, '')
     .replace(/Chrome\/(\d+)\.\S+/, 'Chrome/$1.0.0.0');
 }

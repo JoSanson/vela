@@ -1,10 +1,10 @@
-# Arc vs Vela — benchmark
+# Arc vs Velair — benchmark
 
 Machine: Apple M5 (10 cores), 32 GB, Darwin 25.5.0. Run 2026-10-12T06:17:32.569Z.
-Arc 1.168.0 (Chrome/155.0.8059.40) · Vela 0.4.0 (Chrome/152.0.7977.130 (Electron 44.7.0)).
+Arc 1.168.0 (Chrome/155.0.8059.40) · Velair 0.4.0 (Chrome/152.0.7977.130 (Electron 44.7.0)).
 
 ## Startup (launch → first window on screen, WindowServer)
-| Metric | Arc | Vela | Vela / Arc |
+| Metric | Arc | Velair | Velair / Arc |
 | --- | --- | --- | --- |
 | Window on screen, median (ms) | 2058 | 271 | 0.13× |
 | Window on screen, runs (ms) | 2090, 2058, 2008, 2077, 1998 | 257, 271, 270, 278, 284 |  |
@@ -13,7 +13,7 @@ Arc 1.168.0 (Chrome/155.0.8059.40) · Vela 0.4.0 (Chrome/152.0.7977.130 (Electro
 | Processes at 10 s | 4 | 5 |  |
 
 ## Memory (phys_footprint, whole process tree) and idle CPU
-| Metric | Vela | Vela (blocker off) | Arc |
+| Metric | Velair | Velair (blocker off) | Arc |
 | --- | --- | --- | --- |
 | 1 local tab (MB) | 287 | 282 | 612 |
 | 11 tabs: 1 local + 10 real sites (MB) | 1576 | 1967 | 3149 |
@@ -25,7 +25,7 @@ Arc 1.168.0 (Chrome/155.0.8059.40) · Vela 0.4.0 (Chrome/152.0.7977.130 (Electro
 
 Breakdown with 11 tabs (MB):
 
-| Process role | Vela | Vela (blocker off) | Arc |
+| Process role | Velair | Velair (blocker off) | Arc |
 | --- | --- | --- | --- |
 | browser | 102 | 125 | 448 |
 | gpu | 357 | 460 | 711 |
@@ -40,7 +40,7 @@ In-page Navigation/Paint Timing, identical probe. "open→FCP" is wall clock fro
 
 ### open → FCP
 
-| Page | Arc | Vela | Vela (blocker off) | Arc, 1st visit | Vela, 1st visit | Vela (blocker off), 1st visit |
+| Page | Arc | Velair | Velair (blocker off) | Arc, 1st visit | Velair, 1st visit | Velair (blocker off), 1st visit |
 | --- | --- | --- | --- | --- | --- | --- |
 | local fixture | 80 | 79 | 85 | 123 | 93 | 101 |
 | fr.wikipedia.org | 107 | 129 | 125 | 350 | 148 | 410 |
@@ -51,7 +51,7 @@ In-page Navigation/Paint Timing, identical probe. "open→FCP" is wall clock fro
 
 ### FCP
 
-| Page | Arc | Vela | Vela (blocker off) | Arc, 1st visit | Vela, 1st visit | Vela (blocker off), 1st visit |
+| Page | Arc | Velair | Velair (blocker off) | Arc, 1st visit | Velair, 1st visit | Velair (blocker off), 1st visit |
 | --- | --- | --- | --- | --- | --- | --- |
 | local fixture | 76 | 76 | 82 | 120 | 80 | 96 |
 | fr.wikipedia.org | 102 | 126 | 122 | 344 | 144 | 404 |
@@ -62,7 +62,7 @@ In-page Navigation/Paint Timing, identical probe. "open→FCP" is wall clock fro
 
 ### LCP
 
-| Page | Arc | Vela | Vela (blocker off) | Arc, 1st visit | Vela, 1st visit | Vela (blocker off), 1st visit |
+| Page | Arc | Velair | Velair (blocker off) | Arc, 1st visit | Velair, 1st visit | Velair (blocker off), 1st visit |
 | --- | --- | --- | --- | --- | --- | --- |
 | local fixture | 76 | 76 | 82 | 120 | 80 | 96 |
 | fr.wikipedia.org | 102 | 126 | 122 | 344 | 144 | 404 |
@@ -73,7 +73,7 @@ In-page Navigation/Paint Timing, identical probe. "open→FCP" is wall clock fro
 
 ### LOAD
 
-| Page | Arc | Vela | Vela (blocker off) | Arc, 1st visit | Vela, 1st visit | Vela (blocker off), 1st visit |
+| Page | Arc | Velair | Velair (blocker off) | Arc, 1st visit | Velair, 1st visit | Velair (blocker off), 1st visit |
 | --- | --- | --- | --- | --- | --- | --- |
 | local fixture | 29 | 50 | 51 | 49 | 56 | 70 |
 | fr.wikipedia.org | 94 | 102 | 100 | 533 | 135 | 664 |
@@ -84,7 +84,7 @@ In-page Navigation/Paint Timing, identical probe. "open→FCP" is wall clock fro
 
 ### Requests per page (same counts = the blocker removed little on these five)
 
-| Page | Arc | Vela | Vela (blocker off) |
+| Page | Arc | Velair | Velair (blocker off) |
 | --- | --- | --- | --- |
 | local fixture | 1 | 1 | 1 |
 | fr.wikipedia.org | 34 | 34 | 33 |
@@ -95,9 +95,9 @@ In-page Navigation/Paint Timing, identical probe. "open→FCP" is wall clock fro
 
 
 ## Tab switch (real Cmd+Option+↑/↓ keystroke → next committed frame in the shown page)
-Source: Vela: 60 keystrokes, this run (2026-10-12). Arc: its 20-keystroke validation round of 2026-10-11 (same raw-CDP method; Arc ignored the keys in this run).
+Source: Velair: 60 keystrokes, this run (2026-10-12). Arc: its 20-keystroke validation round of 2026-10-11 (same raw-CDP method; Arc ignored the keys in this run).
 
-| Metric | Arc | Vela |
+| Metric | Arc | Velair |
 | --- | --- | --- |
 | Samples | 20/20 | 60/60 |
 | Median (ms) | 12.0 | 3.0 |

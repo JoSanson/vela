@@ -1,11 +1,11 @@
-import type { Id } from '@vela/core';
+import type { Id } from '@velair/core';
 import type {
   AutofillKey,
   AutofillPrompt,
   CredentialFocus,
   CredentialSummary,
   SavePasswordPrompt,
-} from '@vela/shared';
+} from '@velair/shared';
 import { safeStorage, type WebContents } from 'electron';
 import type { Db } from './db/database';
 import { emit } from './ipc/typed';

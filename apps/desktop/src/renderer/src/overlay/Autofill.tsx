@@ -1,7 +1,7 @@
-import type { AutofillPrompt, SavePasswordPrompt } from '@vela/shared';
+import type { AutofillPrompt, SavePasswordPrompt } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useHoverSelect } from '../lib/hoverSelect';
 import { useT } from '../lib/i18n';
 import { emphasize } from './emphasize';
@@ -20,7 +20,7 @@ export function AutofillPopover({ initial }: { initial: AutofillPrompt | null })
   const [prompt, setPrompt] = useState<AutofillPrompt | null>(initial);
   const [index, setIndex] = useState(0);
   const t = useT();
-  useEffect(() => vela.on('credentials/autofill', (p) => setPrompt(p)), []);
+  useEffect(() => velair.on('credentials/autofill', (p) => setPrompt(p)), []);
   // The page keeps keyboard focus: its preload forwards the navigation keys while we are open.
   useEffect(() => {
     const onKey = (key: string): void => {
@@ -33,7 +33,7 @@ export function AutofillPopover({ initial }: { initial: AutofillPrompt | null })
         if (a) void invoke('credentials/useFill', { tabId: prompt.tabId, id: a.id });
       }
     };
-    const off = vela.on('credentials/autofillKey', onKey);
+    const off = velair.on('credentials/autofillKey', onKey);
     const onLocal = (e: KeyboardEvent): void => onKey(e.key);
     window.addEventListener('keydown', onLocal);
     return () => {
@@ -79,7 +79,7 @@ export function AutofillPopover({ initial }: { initial: AutofillPrompt | null })
 export function SavePasswordView({ initial }: { initial: SavePasswordPrompt | null }) {
   const [prompt, setPrompt] = useState<SavePasswordPrompt | null>(initial);
   const t = useT();
-  useEffect(() => vela.on('credentials/savePrompt', setPrompt), []);
+  useEffect(() => velair.on('credentials/savePrompt', setPrompt), []);
   if (!prompt) return null;
   const host = hostOf(prompt.origin);
   const respond = (action: 'save' | 'never' | 'dismiss'): void => {

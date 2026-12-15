@@ -38,7 +38,7 @@ export function ImportSection() {
         <ImportPanel onImported={() => void refresh()} />
       </Card>
 
-      <p className={styles.h3}>{t('settings.import.velaData')}</p>
+      <p className={styles.h3}>{t('settings.import.velairData')}</p>
       <Card>
         <Row label={t('settings.import.export.label')} hint={t('settings.import.export.hint')}>
           <Button

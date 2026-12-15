@@ -1,5 +1,5 @@
 ---
-name: Vela
+name: Velair
 description: A calm, tactile desktop browser shell tinted by the active Space
 colors:
   space-from: "#5b6cff"
@@ -85,13 +85,13 @@ components:
     padding: "0 10px"
 ---
 
-# Design System: Vela
+# Design System: Velair
 
 ## 1. Overview
 
 **Creative North Star: "The Quiet Instrument"**
 
-Vela's shell is a well-machined instrument around someone else's content: the website is the
+Velair's shell is a well-machined instrument around someone else's content: the website is the
 subject, the chrome is the hand that holds it. Every neutral is tinted by the active Space's
 gradient, so the sidebar, panels and overlays always belong to the current context without ever
 competing with the page. Density is moderate: 32 px rows, 13 px type, 8 px rhythm, generous only

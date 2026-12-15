@@ -6,12 +6,12 @@ import {
   shortcutForEvent,
   unreservedOf,
   type LibraryPanel,
-} from '@vela/shared';
+} from '@velair/shared';
 import { useCallback, useEffect, useRef } from 'react';
-import { Spring, SPRING_CRISP, type SpringParams } from '@vela/shared';
+import { Spring, SPRING_CRISP, type SpringParams } from '@velair/shared';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { Library } from '../library/Library';
-import { invoke, modKey, vela } from '../lib/api';
+import { invoke, modKey, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { connectStore, selectActiveTab, useShell } from '../lib/store';
 import { applyTheme, systemPrefersDark } from '../lib/theme';
@@ -85,7 +85,7 @@ export function App() {
   useEffect(() => connectStore(), []);
   useEffect(() => {
     if (!ready) return;
-    vela.send('perf/mark', { name: 'sidebarInteractive', at: Date.now() });
+    velair.send('perf/mark', { name: 'sidebarInteractive', at: Date.now() });
     // Nothing should look focused until the user presses Tab.
     (document.activeElement as HTMLElement | null)?.blur?.();
   }, [ready]);
@@ -108,7 +108,7 @@ export function App() {
   useEffect(() => {
     if (!ready || animating.current) return;
     rowRef.current?.style.setProperty('--reveal', sidebarVisible ? '1' : '0');
-    vela.send('layout/set', { sidebarWidth, sidebarVisible, topStrip });
+    velair.send('layout/set', { sidebarWidth, sidebarVisible, topStrip });
   }, [ready, sidebarWidth, sidebarVisible, topStrip]);
 
   const toggleSidebar = useCallback(() => {
@@ -133,7 +133,7 @@ export function App() {
         el.style.transform = `translateX(${x}px)`;
         el.style.width = `${width + x}px`;
         rowRef.current?.style.setProperty('--reveal', reveal.toFixed(4));
-        vela.send('layout/set', {
+        velair.send('layout/set', {
           sidebarWidth: width,
           sidebarVisible: true,
           sidebarReveal: reveal,
@@ -146,7 +146,7 @@ export function App() {
         el.style.width = '';
         rowRef.current?.style.setProperty('--reveal', show ? '1' : '0');
         if (!show) setSidebarVisible(false);
-        vela.send('layout/set', { sidebarWidth: width, sidebarVisible: show, topStrip: strip });
+        velair.send('layout/set', { sidebarWidth: width, sidebarVisible: show, topStrip: strip });
       },
     });
   }, [setSidebarVisible]);
@@ -161,7 +161,7 @@ export function App() {
   }, [setFindOpen, setTopStrip]);
 
   useEffect(() => {
-    return vela.on('ui/command', ({ id, payload }) => {
+    return velair.on('ui/command', ({ id, payload }) => {
       if (id === 'refreshDragRegions') {
         // Chromium only re-sends draggable regions when they change: nudging a 1 px sentinel makes
         // the shell's regions win again after a page view (which has none) reported its own.
@@ -197,7 +197,7 @@ export function App() {
   }, [toggleSidebar, openFind, setLibrary, showToast]);
 
   useEffect(() => {
-    if (ready) vela.send('library/visible', { open: library !== null });
+    if (ready) velair.send('library/visible', { open: library !== null });
   }, [ready, library]);
 
   // Files dropped anywhere on the shell open as tabs (web pages, PDFs, images).
@@ -205,7 +205,7 @@ export function App() {
     if (!e.dataTransfer.files.length) return;
     e.preventDefault();
     for (const file of Array.from(e.dataTransfer.files)) {
-      const path = vela.pathForFile?.(file);
+      const path = velair.pathForFile?.(file);
       if (path) void invoke('tab/openPath', { path });
     }
   }, []);
@@ -214,7 +214,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    return vela.on('zap/pick', ({ selector }) => {
+    return velair.on('zap/pick', ({ selector }) => {
       showToast({
         text: t('shell.app.zapped', {
           selector: selector.length > 40 ? `${selector.slice(0, 40)}…` : selector,
@@ -236,7 +236,7 @@ export function App() {
       if (e.defaultPrevented || e.target instanceof HTMLInputElement) return;
       const id = shortcutForEvent(
         e,
-        vela.platform,
+        velair.platform,
         unreservedOf(resolveShortcuts(useShell.getState().prefs.shortcutOverrides)),
       );
       if (id) {

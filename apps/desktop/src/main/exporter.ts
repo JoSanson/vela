@@ -1,3 +1,4 @@
+import { upgradeTab, upgradeUrl } from './legacy';
 import {
   createDefaultState,
   foldInstances,
@@ -5,15 +6,15 @@ import {
   type Folder,
   type Space,
   type Tab,
-} from '@vela/core';
-import { DEFAULT_PREFS, type Boost, type Prefs } from '@vela/shared';
+} from '@velair/core';
+import { DEFAULT_PREFS, type Boost, type Prefs } from '@velair/shared';
 import { app, dialog } from 'electron';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AppContext } from './context';
 
 export interface ExportBundle {
-  format: 'vela-export';
+  format: 'velair-export';
   version: 1;
   exportedAt: number;
   appVersion: string;
@@ -24,7 +25,7 @@ export interface ExportBundle {
 
 export function exportState(ctx: AppContext): string {
   const bundle: ExportBundle = {
-    format: 'vela-export',
+    format: 'velair-export',
     version: 1,
     exportedAt: Date.now(),
     appVersion: ctx.version,
@@ -35,14 +36,14 @@ export function exportState(ctx: AppContext): string {
   return JSON.stringify(bundle, null, 2);
 }
 
-const SAFE_URL = /^(https?:\/\/|vela:\/\/)/i;
+const SAFE_URL = /^(https?:\/\/|velair:\/\/)/i;
 
 /** Drops ids that point nowhere so a hand-edited file can never desync the reducer. */
 export function sanitizeImported(input: CoreState): CoreState {
   const tabs: Record<string, Tab> = {};
   for (const t of Object.values(input.tabs)) {
-    if (typeof t.id === 'string' && typeof t.url === 'string' && SAFE_URL.test(t.url)) {
-      tabs[t.id] = { ...t, loaded: false, loading: false, audible: false, sleeping: false };
+    if (typeof t.id === 'string' && typeof t.url === 'string' && SAFE_URL.test(upgradeUrl(t.url))) {
+      tabs[t.id] = { ...upgradeTab(t), loaded: false, loading: false, audible: false, sleeping: false };
     }
   }
   const folders: Record<string, Folder> = {};
@@ -80,13 +81,17 @@ export function sanitizeImported(input: CoreState): CoreState {
       : (spaceOrder[0] ?? input.activeSpaceId),
     favorites: input.favorites.filter((id) => id in tabs),
     mru: input.mru.filter((id) => id in tabs),
-    archive: input.archive.filter((a) => SAFE_URL.test(a.url)).slice(0, 5000),
+    archive: input.archive
+      .map((a) => ({ ...a, url: upgradeUrl(a.url) }))
+      .filter((a) => SAFE_URL.test(a.url))
+      .slice(0, 5000),
   };
 }
 
 export function importState(ctx: AppContext, json: string): void {
   const raw = JSON.parse(json) as Partial<ExportBundle>;
-  if (raw.format !== 'vela-export' || !raw.state) throw new Error('Not a Vela export file');
+  if (!['velair-export', 'vela-export'].includes(raw.format ?? '') || !raw.state)
+    throw new Error('Not a Velair export file');
   const base = createDefaultState();
   const state = foldInstances(sanitizeImported({ ...base, ...raw.state }));
   if (!state.spaceOrder.length || !state.spaces[state.activeSpaceId])
@@ -127,7 +132,7 @@ export async function saveExportToFile(ctx: AppContext): Promise<string | null> 
   const win = ctx.windows.main?.win;
   const defaultPath = join(
     app.getPath('documents'),
-    `vela-export-${new Date().toISOString().slice(0, 10)}.json`,
+    `velair-export-${new Date().toISOString().slice(0, 10)}.json`,
   );
   const res = win
     ? await dialog.showSaveDialog(win, { defaultPath, filters: [{ name: 'JSON', extensions: ['json'] }] })

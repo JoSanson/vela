@@ -75,7 +75,7 @@ export class SafeBrowsing {
       /* no list: protection is simply off until the first refresh */
     }
     this.loaded = true;
-    if (!process.env.VELA_E2E) {
+    if (!process.env.VELAIR_E2E) {
       const age = existsSync(this.cacheFile) ? Date.now() - statSync(this.cacheFile).mtimeMs : Infinity;
       setTimeout(() => void this.refresh(), Math.max(30_000, REFRESH_MS - age)).unref();
     }

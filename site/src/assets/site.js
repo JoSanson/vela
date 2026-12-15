@@ -260,7 +260,7 @@
   /* ---------- GitHub stars, shown once there are enough to mean something ---------- */
   const stars = $('[data-stars]');
   if (stars) {
-    fetch('https://api.github.com/repos/JoSanson/vela', {
+    fetch('https://api.github.com/repos/JoSanson/velair', {
       headers: { Accept: 'application/vnd.github+json' },
     })
       .then((r) => (r.ok ? r.json() : null))

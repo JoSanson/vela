@@ -1,4 +1,4 @@
-import { createProfile, type Profile } from '@vela/core';
+import { createProfile, type Profile } from '@velair/core';
 import { useState, type CSSProperties } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';

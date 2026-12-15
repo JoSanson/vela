@@ -1,4 +1,4 @@
-// Arc vs Vela, same machine, same harness, same probes. `node perf/compare/bench.mjs [phases...]`
+// Arc vs Velair, same machine, same harness, same probes. `node perf/compare/bench.mjs [phases...]`
 // Phases: startup memory loads switch (default: all). Raw results → perf/compare/results.json.
 // Run under `caffeinate -dimsu -t 3600`: an idle lock occludes the windows and voids every number.
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { startFixtureServer } from '../fixtures.mjs';
-import { ARC_BIN, BOUNDS, VELA_BIN, arcPid, quitArc, startArc, startVela } from './drivers.mjs';
+import { ARC_BIN, BOUNDS, VELAIR_BIN, arcPid, quitArc, startArc, startVelair } from './drivers.mjs';
 import { assertUnlocked, cpuOf, cpuOver, jxa, median, memoryOf, waitExit } from './system.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -88,14 +88,14 @@ const machine = () => ({
 
 /** 1. Launch → first on-screen window, by the WindowServer, plus CPU burnt over the first 10 s. */
 async function phaseStartup(runs = 5) {
-  log('startup: preparing Vela profile');
-  const velaData = mkdtempSync(join(os.tmpdir(), 'vela-vs-arc-start-'));
-  writeFileSync(join(velaData, 'prefs.json'), JSON.stringify({ onboardingDone: true }));
+  log('startup: preparing Velair profile');
+  const velairData = mkdtempSync(join(os.tmpdir(), 'velair-vs-arc-start-'));
+  writeFileSync(join(velairData, 'prefs.json'), JSON.stringify({ onboardingDone: true }));
   const cfg = {
     Arc: { bin: ARC_BIN, env: {}, quit: quitArc },
-    Vela: {
-      bin: VELA_BIN,
-      env: { VELA_USER_DATA: velaData },
+    Velair: {
+      bin: VELAIR_BIN,
+      env: { VELAIR_USER_DATA: velairData },
       quit: async (pid) => {
         process.kill(pid, 'SIGTERM');
         await waitExit(pid, 20_000);
@@ -104,10 +104,10 @@ async function phaseStartup(runs = 5) {
     },
   };
   await quitArc();
-  const samples = { Arc: [], Vela: [] };
+  const samples = { Arc: [], Velair: [] };
   // Run 0 of each is a warm-up (disk cache, profile creation) and is discarded.
   for (let i = 0; i <= runs; i++) {
-    for (const name of i % 2 ? ['Arc', 'Vela'] : ['Vela', 'Arc']) {
+    for (const name of i % 2 ? ['Arc', 'Velair'] : ['Velair', 'Arc']) {
       const c = cfg[name];
       const r = JSON.parse(await jxa('launch.js', [30_000, JSON.stringify(c.env), c.bin]));
       const { pid } = r;
@@ -128,7 +128,7 @@ async function phaseStartup(runs = 5) {
       await c.quit(pid);
     }
   }
-  rmSync(velaData, { recursive: true, force: true });
+  rmSync(velairData, { recursive: true, force: true });
   results.startup = samples;
   save();
 }
@@ -177,15 +177,15 @@ async function memoryRun(b, fixtures) {
 async function phaseMemory(fixtures) {
   const out = {};
   for (const [start, key] of [
-    [() => startVela({ blocker: true }), 'Vela'],
-    [() => startVela({ blocker: false }), 'Vela (blocker off)'],
+    [() => startVelair({ blocker: true }), 'Velair'],
+    [() => startVelair({ blocker: false }), 'Velair (blocker off)'],
     [() => startArc(), 'Arc'],
   ]) {
     const b = await start();
     out[key] = await memoryRun(b, fixtures);
     results.versions = {
       ...results.versions,
-      [b.name.startsWith('Vela') ? 'Vela' : 'Arc']: { version: b.version, chromium: b.chromium },
+      [b.name.startsWith('Velair') ? 'Velair' : 'Arc']: { version: b.version, chromium: b.chromium },
     };
     await b.close();
     save();
@@ -198,13 +198,13 @@ async function phaseMemory(fixtures) {
 async function phaseLoads(fixtures, rounds = 5) {
   const arc = await startArc();
   await arc.clearCache();
-  const vela = await startVela({ blocker: true });
+  const velair = await startVelair({ blocker: true });
   await arc.setBounds();
-  await vela.setBounds();
+  await velair.setBounds();
   const configs = [
     { key: 'Arc', b: arc, prep: async () => undefined },
-    { key: 'Vela', b: vela, prep: () => vela.setBlocker(true) },
-    { key: 'Vela (blocker off)', b: vela, prep: () => vela.setBlocker(false) },
+    { key: 'Velair', b: velair, prep: () => velair.setBlocker(true) },
+    { key: 'Velair (blocker off)', b: velair, prep: () => velair.setBlocker(false) },
   ];
   const pages = [`${fixtures}/page/Local-fixture`, ...SITES];
   const samples = [];
@@ -238,7 +238,7 @@ async function phaseLoads(fixtures, rounds = 5) {
     results.loads = samples;
     save();
   }
-  await vela.close();
+  await velair.close();
   await arc.close();
 }
 
@@ -285,7 +285,7 @@ async function switchRun(b, fixtures) {
 async function phaseSwitch(fixtures, rounds = 3) {
   const out = {};
   for (const [start, key] of [
-    [() => startVela(), 'Vela'],
+    [() => startVelair(), 'Velair'],
     [() => startArc(), 'Arc'],
   ]) {
     const b = await start();

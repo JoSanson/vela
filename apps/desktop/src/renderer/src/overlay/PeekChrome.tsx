@@ -1,9 +1,9 @@
-import { prettyUrl } from '@vela/core';
-import type { PeekState } from '@vela/shared';
+import { prettyUrl } from '@velair/core';
+import type { PeekState } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Favicon } from '../components/Favicon';
 import { Icon } from '../components/Icon';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import styles from './PeekChrome.module.css';
 
@@ -11,7 +11,7 @@ import styles from './PeekChrome.module.css';
 export function PeekChrome() {
   const [peek, setPeek] = useState<PeekState | null>(null);
   const t = useT();
-  useEffect(() => vela.on('peek/changed', setPeek), []);
+  useEffect(() => velair.on('peek/changed', setPeek), []);
   if (!peek) return null;
   const { rect } = peek;
   const act = (action: 'close' | 'openAsTab' | 'back' | 'reload'): void =>
@@ -39,7 +39,7 @@ export function PeekChrome() {
           size={14}
         />
         <span className={styles.text}>{peek.title || prettyUrl(peek.url)}</span>
-        {!peek.url.startsWith('vela://') && <span className={styles.url}>{prettyUrl(peek.url)}</span>}
+        {!peek.url.startsWith('velair://') && <span className={styles.url}>{prettyUrl(peek.url)}</span>}
       </div>
       <button className={styles.open} onClick={() => act('openAsTab')} data-testid="peek-open">
         <Icon name="external" size={14} />

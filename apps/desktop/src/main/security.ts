@@ -90,7 +90,7 @@ export function hardenSession(ses: Session): void {
     if (permission === 'media') {
       // Electron has no "prompt" state: false reads as "denied" in navigator.permissions, and sites
       // like Meet then refuse to even call getUserMedia. getUserMedia always goes through the request
-      // handler above, so reporting undecided as true still shows Vela's prompt.
+      // handler above, so reporting undecided as true still shows Velair's prompt.
       const t = (details as { mediaType?: string }).mediaType;
       const key = t === 'video' ? 'camera' : t === 'audio' ? 'microphone' : null;
       return key ? (checkCache.get(`${origin}|${key}`) ?? true) : false;
@@ -105,7 +105,7 @@ export function hardenSession(ses: Session): void {
   });
 }
 
-/** macOS gates capture per app on top of Vela's per-site decision. */
+/** macOS gates capture per app on top of Velair's per-site decision. */
 async function systemMediaAccess(types: string[]): Promise<boolean> {
   if (process.platform !== 'darwin') return true;
   for (const t of types) {
@@ -160,7 +160,7 @@ export function installAppSecurity(ctx: AppContext): void {
     wc.once('destroyed', () => pendingMainFrame.delete(wc.id));
     wc.on('will-attach-webview', (e) => e.preventDefault());
     wc.on('will-redirect', (e, url) => {
-      if (url.startsWith('file:') || url.startsWith('vela://')) e.preventDefault();
+      if (url.startsWith('file:') || url.startsWith('velair://')) e.preventDefault();
     });
   });
 

@@ -1,4 +1,4 @@
-import { hostOf } from '@vela/core';
+import { hostOf } from '@velair/core';
 import type { Session } from 'electron';
 import { randomBytes } from 'node:crypto';
 import type { FaviconsRepo } from './db/repos';
@@ -35,8 +35,8 @@ export function iconLinkFrom(html: string, pageUrl: string): string | null {
 
 /**
  * Fetches favicons with the tab's own session (cookies/profile respected), stores them in SQLite
- * and serves them as `vela://favicon/<token>/<host>` so the shell never talks to websites directly.
- * The token is generated per launch and only handed to Vela's own documents (snapshot/get): the
+ * and serves them as `velair://favicon/<token>/<host>` so the shell never talks to websites directly.
+ * The token is generated per launch and only handed to Velair's own documents (snapshot/get): the
  * persisted URLs stay tokenless and the renderer inserts the current token when rendering.
  */
 export class FaviconCache {
@@ -46,7 +46,7 @@ export class FaviconCache {
   constructor(private readonly repo: FaviconsRepo) {}
 
   internalUrl(pageUrl: string, version: number): string {
-    return `vela://favicon/${encodeURIComponent(hostOf(pageUrl) || 'unknown')}?v=${version}`;
+    return `velair://favicon/${encodeURIComponent(hostOf(pageUrl) || 'unknown')}?v=${version}`;
   }
 
   /** Returns the internal URL once cached, or null when the icon cannot be cached. */

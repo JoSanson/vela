@@ -1,4 +1,4 @@
-# Daily checks on what Vela depends on from outside the repo. Each keeps ONE issue labelled
+# Daily checks on what Velair depends on from outside the repo. Each keeps ONE issue labelled
 # `security`: opened on the first failure, its body refreshed in place, closed when clean again.
 # A comment (= a notification) is posted only when the findings change: a daily "still failing"
 # trains everyone to ignore the issue.

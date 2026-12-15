@@ -1,4 +1,4 @@
-import { DEFAULT_SITE_SEARCHES, siteSearchProblem, type SiteSearch } from '@vela/shared';
+import { DEFAULT_SITE_SEARCHES, siteSearchProblem, type SiteSearch } from '@velair/shared';
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';

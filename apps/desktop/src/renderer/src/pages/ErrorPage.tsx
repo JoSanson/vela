@@ -1,5 +1,5 @@
-import { hostOf } from '@vela/core';
-import type { Translator } from '@vela/shared';
+import { hostOf } from '@velair/core';
+import type { Translator } from '@velair/shared';
 import { useMemo, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { invoke } from '../lib/api';
@@ -28,13 +28,13 @@ function withHost(message: string, host: string): ReactNode {
 }
 
 /**
- * The page runs on vela://: "retry" and "proceed" must only ever lead back to a web page, a
- * local file or one of Vela's own pages, whatever ends up in the query string.
+ * The page runs on velair://: "retry" and "proceed" must only ever lead back to a web page, a
+ * local file or one of Velair's own pages, whatever ends up in the query string.
  */
 function navigable(raw: string): string {
   try {
     const u = new URL(raw);
-    return ['http:', 'https:', 'file:', 'vela:'].includes(u.protocol) ? u.href : '';
+    return ['http:', 'https:', 'file:', 'velair:'].includes(u.protocol) ? u.href : '';
   } catch {
     return '';
   }

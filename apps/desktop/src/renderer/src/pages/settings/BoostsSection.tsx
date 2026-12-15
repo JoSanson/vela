@@ -1,5 +1,5 @@
-import { createId } from '@vela/core';
-import type { Boost, Translator } from '@vela/shared';
+import { createId } from '@velair/core';
+import type { Boost, Translator } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';
@@ -101,7 +101,7 @@ export function BoostsSection() {
   const exportAll = async (): Promise<void> => {
     const json = await tryInvoke('boosts/export', undefined);
     if (json === null) return toast(t('settings.boosts.exportError'), 'error');
-    downloadText('vela-boosts.json', json);
+    downloadText('velair-boosts.json', json);
     toast(t('settings.boosts.exported'));
   };
 

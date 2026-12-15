@@ -5,7 +5,7 @@ import {
   type Locale,
   type MessageKey,
   type Translator,
-} from '@vela/shared';
+} from '@velair/shared';
 import { useSyncExternalStore } from 'react';
 
 /**

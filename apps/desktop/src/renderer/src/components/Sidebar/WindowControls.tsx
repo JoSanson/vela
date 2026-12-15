@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke, vela } from '../../lib/api';
+import { invoke, velair } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import styles from './WindowControls.module.css';
 
@@ -7,7 +7,7 @@ import styles from './WindowControls.module.css';
 export function WindowControls() {
   const t = useT();
   const [active, setActive] = useState(true);
-  useEffect(() => vela.on('window/active', setActive), []);
+  useEffect(() => velair.on('window/active', setActive), []);
   return (
     <div className={`${styles.lights} no-drag`} data-active={active} data-testid="window-controls">
       <button

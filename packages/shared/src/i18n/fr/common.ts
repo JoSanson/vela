@@ -50,7 +50,7 @@ export const common = {
   'shortcut.settings': 'Réglages',
   'shortcut.newWindow': 'Nouvelle fenêtre',
   'shortcut.openFile': 'Ouvrir un fichier',
-  'shortcut.littleWindow': 'Nouvelle petite fenêtre Vela',
+  'shortcut.littleWindow': 'Nouvelle petite fenêtre Velair',
   'shortcut.space': 'Aller à l’espace {n}',
   'shortcut.tab': 'Aller à l’onglet {n}',
   'shortcut.split': 'Activer le panneau partagé {n}',

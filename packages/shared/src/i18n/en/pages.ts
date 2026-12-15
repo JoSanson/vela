@@ -124,9 +124,9 @@ export const pages = {
   'pages.error.unsafe.phishingTitle': 'Deceptive site ahead',
   'pages.error.unsafe.malwareTitle': 'Dangerous site ahead',
   'pages.error.unsafe.phishing':
-    '{host} is on a list of sites that trick people into revealing passwords or card numbers. Vela blocked it before anything loaded. The lists come from URLhaus and OpenPhish and are checked locally.',
+    '{host} is on a list of sites that trick people into revealing passwords or card numbers. Velair blocked it before anything loaded. The lists come from URLhaus and OpenPhish and are checked locally.',
   'pages.error.unsafe.malware':
-    '{host} is on a list of sites known to distribute malware. Vela blocked it before anything loaded. The lists come from URLhaus and OpenPhish and are checked locally.',
+    '{host} is on a list of sites known to distribute malware. Velair blocked it before anything loaded. The lists come from URLhaus and OpenPhish and are checked locally.',
   'pages.error.unsafe.proceed': 'Visit anyway (unsafe)',
   'pages.error.cert.title': 'Your connection is not private',
   'pages.error.cert.body':
@@ -165,19 +165,19 @@ export const pages = {
   'pages.onboarding.essential.archiveView': 'Find tabs that were archived',
   'pages.onboarding.saveFailed': "Couldn't save your preferences. You can finish setup later from Settings.",
   'pages.onboarding.done.title': 'You’re all set',
-  'pages.onboarding.done.lead': 'Vela is ready. Open the command bar to start browsing.',
+  'pages.onboarding.done.lead': 'Velair is ready. Open the command bar to start browsing.',
   'pages.onboarding.done.press': 'Press',
-  'pages.onboarding.welcome.eyebrow': 'Welcome to Vela',
+  'pages.onboarding.welcome.eyebrow': 'Welcome to Velair',
   'pages.onboarding.welcome.title': 'A calmer way to browse',
   'pages.onboarding.welcome.lead':
-    'Vela keeps your tabs organised for you. Three ideas are enough to get going.',
+    'Velair keeps your tabs organised for you. Three ideas are enough to get going.',
   'pages.onboarding.stepOf': 'Step {n} of {total}',
   'pages.onboarding.import.title': 'Bring your bookmarks along',
   'pages.onboarding.import.lead':
     'Import bookmarks and history from another browser. Bookmarks become pinned tabs in your first space; from Arc, your Spaces, pinned tabs and favorites come along as they are. You can skip this and do it later from Settings.',
   'pages.onboarding.shortcuts.title': 'Six shortcuts worth learning',
   'pages.onboarding.shortcuts.lead':
-    'Everything in Vela is reachable from the keyboard. The full list lives at vela://shortcuts.',
+    'Everything in Velair is reachable from the keyboard. The full list lives at velair://shortcuts.',
   'pages.onboarding.stepsLabel': 'Setup steps',
   'pages.onboarding.stepLabel': 'Step {n}',
   'pages.onboarding.skip': 'Skip',
@@ -222,7 +222,7 @@ export const pages = {
   'pages.import.done': 'Imported {bookmarks} bookmarks and {history} history entries from {name}',
   'pages.import.looking': 'Looking for installed browsers…',
   'pages.import.none':
-    'No Arc, Chrome, Brave, Edge, Safari or Firefox data was found on this Mac. You can still import a Vela export from a file.',
+    'No Arc, Chrome, Brave, Edge, Safari or Firefox data was found on this Mac. You can still import a Velair export from a file.',
   'pages.import.structureHint': 'Spaces, folders, pinned and open tabs, favorites.',
   'pages.import.arcExtensions.title': 'Extensions from Arc',
   'pages.import.arcExtensions.desc':
@@ -230,7 +230,7 @@ export const pages = {
   'pages.import.arcExtensions.install': 'Install {n, plural, one {# extension} other {# extensions}}',
   'pages.import.arcExtensions.installing': 'Installing…',
   'pages.import.arcExtensions.installed': 'Installed',
-  'pages.import.arcExtensions.already': 'Already in Vela',
+  'pages.import.arcExtensions.already': 'Already in Velair',
   'pages.import.arcExtensions.failed': 'Not on the Web Store',
   'pages.import.arcExtensions.done':
     '{n, plural, one {# extension installed} other {# extensions installed}}',
@@ -245,9 +245,9 @@ export const pages = {
   'pages.import.passwords': 'Passwords',
   'pages.import.cookies': 'Logins (cookies)',
   'pages.import.cookiesHint':
-    'Keeps you signed in on the sites you use in {name}. macOS asks once to let Vela read the {name} keychain entry.',
+    'Keeps you signed in on the sites you use in {name}. macOS asks once to let Velair read the {name} keychain entry.',
   'pages.import.keychainDenied':
-    'Vela was not allowed to read the {name} keychain entry, so passwords and logins stayed put.',
+    'Velair was not allowed to read the {name} keychain entry, so passwords and logins stayed put.',
   'pages.import.profilesCount': '{n, plural, one {# profile} other {# profiles}}',
   'pages.import.passwordsCount': '{n, plural, one {# password} other {# passwords}}',
   'pages.import.cookiesCount': '{n, plural, one {# cookie} other {# cookies}}',

@@ -1,4 +1,4 @@
-import type { MessageKey, PermissionKind, SitePermission } from '@vela/shared';
+import type { MessageKey, PermissionKind, SitePermission } from '@velair/shared';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';

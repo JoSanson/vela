@@ -1,4 +1,4 @@
-import type { UpdateStatus } from '@vela/shared';
+import type { UpdateStatus } from '@velair/shared';
 import { app } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import type { AppContext } from './context';
@@ -9,7 +9,7 @@ const CHECK_INTERVAL_MS = 6 * 3600 * 1000;
 export class UpdateManager {
   status: UpdateStatus = { state: 'idle', version: null, notes: null, progress: 0, error: null };
   private timer: NodeJS.Timeout | null = null;
-  private enabled = app.isPackaged || !!process.env.VELA_UPDATE_URL;
+  private enabled = app.isPackaged || !!process.env.VELAIR_UPDATE_URL;
 
   private updater: AppUpdater | null = null;
 
@@ -24,7 +24,7 @@ export class UpdateManager {
     autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.allowPrerelease = false;
     autoUpdater.logger = null;
-    const feed = process.env.VELA_UPDATE_URL;
+    const feed = process.env.VELAIR_UPDATE_URL;
     if (feed) {
       autoUpdater.forceDevUpdateConfig = true;
       autoUpdater.setFeedURL({ provider: 'generic', url: feed });

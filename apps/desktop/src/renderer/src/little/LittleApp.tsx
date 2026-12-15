@@ -1,9 +1,9 @@
-import { prettyUrl } from '@vela/core';
-import type { LittleState } from '@vela/shared';
+import { prettyUrl } from '@velair/core';
+import type { LittleState } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Favicon } from '../components/Favicon';
 import { Icon } from '../components/Icon';
-import { invoke, isMac, vela } from '../lib/api';
+import { invoke, isMac, velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { connectStore, useShell } from '../lib/store';
 import { applyTheme, systemPrefersDark } from '../lib/theme';
@@ -21,7 +21,7 @@ export function LittleApp() {
   useEffect(() => connectStore(), []);
   useEffect(() => {
     void invoke('little/state', undefined).then((s) => s && setLittle(s));
-    return vela.on('little/changed', setLittle);
+    return velair.on('little/changed', setLittle);
   }, []);
   const theme = core.spaces[core.activeSpaceId]?.theme;
   useEffect(() => {
@@ -109,7 +109,7 @@ export function LittleApp() {
       <div className={`${styles.send} no-drag`}>
         <button className={styles.sendBtn} onClick={() => send(null)} data-testid="little-send">
           <Icon name="send" size={13} />
-          <span>{t('shell.little.sendTo', { name: core.spaces[core.activeSpaceId]?.name ?? 'Vela' })}</span>
+          <span>{t('shell.little.sendTo', { name: core.spaces[core.activeSpaceId]?.name ?? 'Velair' })}</span>
         </button>
         <button
           className={styles.sendMore}

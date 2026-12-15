@@ -1,4 +1,4 @@
-import { createDefaultState, createTab, reduce, type CoreState, favoriteTabs } from '@vela/core';
+import { createDefaultState, createTab, reduce, type CoreState, favoriteTabs } from '@velair/core';
 import { describe, expect, it } from 'vitest';
 import {
   applyArcSidebar,
@@ -217,7 +217,7 @@ describe('Arc sidebar', () => {
     // The same URL may live in another space.
     expect(names(state, play?.today ?? [])).toEqual(['https://docs.example.com/']);
 
-    // The custom Arc profile becomes a Vela profile attached to its space; the default one maps to none.
+    // The custom Arc profile becomes a Velair profile attached to its space; the default one maps to none.
     expect(work?.profileId).toBeNull();
     const profile = Object.values(state.profiles).find((p) => p.id === play?.profileId);
     expect(profile?.name).toBe('Profile 1');

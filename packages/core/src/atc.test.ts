@@ -27,7 +27,7 @@ describe('atcPatternMatches', () => {
     const p = 'github.com';
     expect(atcPatternMatches(p, 'https://github.com')).toBe(true);
     expect(atcPatternMatches(p, 'https://github.com/')).toBe(true);
-    expect(atcPatternMatches(p, 'https://github.com/vela/vela/pulls?x=1')).toBe(true);
+    expect(atcPatternMatches(p, 'https://github.com/velair/velair/pulls?x=1')).toBe(true);
     expect(atcPatternMatches(p, 'https://api.github.com/repos')).toBe(true);
     expect(atcPatternMatches(p, 'https://a.b.github.com:8443/x')).toBe(true);
     expect(atcPatternMatches(p, 'http://GITHUB.COM/Upper')).toBe(true);
@@ -80,7 +80,7 @@ describe('matchAtc', () => {
   ];
 
   it('first enabled match wins and disabled / invalid rules are skipped', () => {
-    expect(matchAtc(rules, 'https://github.com/vela')).toBe('code');
+    expect(matchAtc(rules, 'https://github.com/velair')).toBe('code');
     expect(matchAtc(rules, 'https://api.github.com/x')).toBe('work');
     expect(matchAtc(rules, 'https://mail.google.com/mail/u/0')).toBe('mail');
   });
@@ -88,6 +88,6 @@ describe('matchAtc', () => {
   it('returns null when nothing matches', () => {
     expect(matchAtc(rules, 'https://example.com/')).toBeNull();
     expect(matchAtc([], 'https://github.com/')).toBeNull();
-    expect(matchAtc(rules, 'vela://history')).toBeNull();
+    expect(matchAtc(rules, 'velair://history')).toBeNull();
   });
 });

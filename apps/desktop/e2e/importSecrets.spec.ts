@@ -3,7 +3,7 @@ import { createCipheriv, createHash, pbkdf2Sync } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, launchVela, test } from './helpers';
+import { expect, launchVelair, test } from './helpers';
 
 const PASSWORD = 'e2e-safe-storage';
 const key = pbkdf2Sync(PASSWORD, 'saltysalt', 1003, 16, 'sha1');
@@ -71,7 +71,7 @@ function writeProfile(
 }
 
 test('imports Arc passwords and cookies into the matching profiles', async ({ fixtures }) => {
-  const root = mkdtempSync(join(tmpdir(), 'vela-secrets-'));
+  const root = mkdtempSync(join(tmpdir(), 'velair-secrets-'));
   const userData = join(root, 'arc', 'User Data');
   writeProfile(join(userData, 'Default'), '127.0.0.1', 'main-session', {
     url: 'http://127.0.0.1:1/login',
@@ -128,18 +128,23 @@ test('imports Arc passwords and cookies into the matching profiles', async ({ fi
       },
     }),
   );
-  const vela = await launchVela({ fixtures, env: { VELA_IMPORT_ROOT: root, VELA_IMPORT_KEY: PASSWORD } });
+  const velair = await launchVelair({
+    fixtures,
+    env: { VELAIR_IMPORT_ROOT: root, VELAIR_IMPORT_KEY: PASSWORD },
+  });
   try {
-    const sources = await vela.app.evaluate(() => {
+    const sources = await velair.app.evaluate(() => {
       const g = globalThis as unknown as {
-        __vela: { importer: { detectSources: () => { id: string; passwords: boolean; cookies: boolean }[] } };
+        __velair: {
+          importer: { detectSources: () => { id: string; passwords: boolean; cookies: boolean }[] };
+        };
       };
-      return g.__vela.importer.detectSources();
+      return g.__velair.importer.detectSources();
     });
     expect(sources.find((s) => s.id === 'arc')).toMatchObject({ passwords: true, cookies: true });
-    const result = await vela.app.evaluate(() => {
+    const result = await velair.app.evaluate(() => {
       const g = globalThis as unknown as {
-        __vela: {
+        __velair: {
           importer: {
             runImport: (
               s: string,
@@ -152,18 +157,18 @@ test('imports Arc passwords and cookies into the matching profiles', async ({ fi
           };
         };
       };
-      return g.__vela.importer.runImport('arc', true, true, true, true, true);
+      return g.__velair.importer.runImport('arc', true, true, true, true, true);
     });
     expect(result).toMatchObject({ spaces: 2, profiles: 1, passwords: 2, cookies: 2 });
 
-    const st = await vela.state();
+    const st = await velair.state();
     const work = Object.values(st.profiles).find((p) => p.name === 'Work');
     expect(work).toBeTruthy();
     expect(Object.values(st.spaces).find((s) => s.name === 'Work')?.profileId).toBe(work?.id);
 
-    const creds = await vela.app.evaluate(() => {
+    const creds = await velair.app.evaluate(() => {
       const g = globalThis as unknown as {
-        __vela: {
+        __velair: {
           ctx: {
             credentials: {
               list: () => { origin: string; username: string }[];
@@ -172,11 +177,11 @@ test('imports Arc passwords and cookies into the matching profiles', async ({ fi
           };
         };
       };
-      const list = g.__vela.ctx.credentials.list() as { id: string; origin: string; username: string }[];
+      const list = g.__velair.ctx.credentials.list() as { id: string; origin: string; username: string }[];
       return list.map((c) => ({
         origin: c.origin,
         username: c.username,
-        password: g.__vela.ctx.credentials.reveal(c.id),
+        password: g.__velair.ctx.credentials.reveal(c.id),
       }));
     });
     expect(creds).toEqual(
@@ -186,7 +191,7 @@ test('imports Arc passwords and cookies into the matching profiles', async ({ fi
       ]),
     );
 
-    const cookies = await vela.app.evaluate(async ({ session }, partition) => {
+    const cookies = await velair.app.evaluate(async ({ session }, partition) => {
       const main = await session.fromPartition('persist:default').cookies.get({});
       const work = await session.fromPartition(partition).cookies.get({});
       return {
@@ -197,7 +202,7 @@ test('imports Arc passwords and cookies into the matching profiles', async ({ fi
     expect(cookies.main).toEqual(['127.0.0.1 session=main-session']);
     expect(cookies.work).toEqual(['localhost session=work-session']);
   } finally {
-    await vela.close();
+    await velair.close();
     rmSync(root, { recursive: true, force: true });
   }
 });

@@ -52,10 +52,10 @@ importers:
       '@ghostery/adblocker-electron-preload':
         specifier: 2.20.3
         version: 2.20.3(electron@45.7.0)
-      '@vela/core':
+      '@velair/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@vela/shared':
+      '@velair/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       better-sqlite3:
@@ -131,7 +131,7 @@ importers:
 
   packages/shared:
     dependencies:
-      '@vela/core':
+      '@velair/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

@@ -84,7 +84,7 @@ for (const lang of LANGS) {
     $migration:
       lang.code === 'fr'
         ? '/fr/importer-arc/'
-        : 'https://github.com/JoSanson/vela/blob/main/docs/MIGRATING-FROM-ARC.md',
+        : 'https://github.com/JoSanson/velair/blob/main/docs/MIGRATING-FROM-ARC.md',
     $blog: lang.code === 'fr' ? '<a href="/fr/blog/">Blog</a>' : '',
     $lang: lang.code,
     $home: lang.home,

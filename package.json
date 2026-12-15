@@ -1,27 +1,27 @@
 {
-  "name": "vela-monorepo",
+  "name": "velair-monorepo",
   "version": "0.5.3",
   "private": true,
-  "description": "Vela — the open-source Arc browser alternative: Chromium-based, Spaces, vertical tabs, command bar",
+  "description": "Velair — the open-source Arc browser alternative: Chromium-based, Spaces, vertical tabs, command bar",
   "license": "GPL-3.0-or-later",
   "packageManager": "pnpm@10.11.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @vela/desktop dev",
-    "build": "pnpm --filter @vela/desktop build",
-    "build:bundle": "pnpm --filter @vela/desktop build:bundle",
+    "dev": "pnpm --filter @velair/desktop dev",
+    "build": "pnpm --filter @velair/desktop build",
+    "build:bundle": "pnpm --filter @velair/desktop build:bundle",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "e2e": "pnpm --filter @vela/desktop e2e",
+    "e2e": "pnpm --filter @velair/desktop e2e",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "pnpm -r --parallel typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "perf": "pnpm --filter @vela/desktop perf",
-    "rebuild:native": "pnpm --filter @vela/desktop rebuild:native",
+    "perf": "pnpm --filter @velair/desktop perf",
+    "rebuild:native": "pnpm --filter @velair/desktop rebuild:native",
     "postinstall": "pnpm rebuild:native",
     "ci:local": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm coverage && pnpm build && pnpm e2e && pnpm perf"
   },
@@ -51,12 +51,12 @@
     "productivity",
     "open-source"
   ],
-  "homepage": "https://github.com/JoSanson/vela#readme",
+  "homepage": "https://github.com/JoSanson/velair#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JoSanson/vela.git"
+    "url": "https://github.com/JoSanson/velair.git"
   },
   "bugs": {
-    "url": "https://github.com/JoSanson/vela/issues"
+    "url": "https://github.com/JoSanson/velair/issues"
   }
 }

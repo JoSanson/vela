@@ -5,10 +5,10 @@ import {
   resolveShortcuts,
   shortcutLabel,
   type ShortcutDef,
-} from '@vela/shared';
+} from '@velair/shared';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/Icon';
-import { vela } from '../lib/api';
+import { velair } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { useSnapshot } from './lib';
 import { PageShell } from './PageShell';
@@ -83,7 +83,7 @@ export function ShortcutsPage() {
         setRecording(null);
         return;
       }
-      const acc = acceleratorFromEvent(e, vela.platform);
+      const acc = acceleratorFromEvent(e, velair.platform);
       if (!acc) return;
       const clash = findConflict(acc, ALL, recording);
       if (clash) {

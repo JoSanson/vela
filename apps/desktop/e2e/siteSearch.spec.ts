@@ -1,10 +1,10 @@
 import { expect, test } from './helpers';
 
 test.describe('quick search (keyword + Tab)', () => {
-  test('y then Tab searches YouTube from the command bar', async ({ vela, fixtures }) => {
-    await vela.openTab(`${fixtures}/page/Start`);
-    await vela.command('newTab');
-    const overlay = await vela.overlay();
+  test('y then Tab searches YouTube from the command bar', async ({ velair, fixtures }) => {
+    await velair.openTab(`${fixtures}/page/Start`);
+    await velair.command('newTab');
+    const overlay = await velair.overlay();
     const input = overlay.getByTestId('command-input');
     await input.fill('y');
     const hint = overlay.getByTestId('command-result').first();
@@ -16,7 +16,7 @@ test.describe('quick search (keyword + Tab)', () => {
     await expect(input).toHaveValue('');
     await expect(input).toHaveAttribute('placeholder', 'Search YouTube…');
     await expect(overlay.getByTestId('command-result').first()).toContainText('Open YouTube');
-    await vela.shot('36-site-search-youtube');
+    await velair.shot('36-site-search-youtube');
     await input.fill('lo-fi beats');
     await expect(overlay.getByTestId('command-result').first()).toContainText('lo-fi beats');
     await input.press('Backspace');
@@ -29,20 +29,20 @@ test.describe('quick search (keyword + Tab)', () => {
     await input.press('Enter');
     await expect
       .poll(async () => {
-        const st = await vela.state();
+        const st = await velair.state();
         return st.tabs[st.spaces[st.activeSpaceId]?.activeTabId ?? '']?.url;
       })
       .toBe('https://www.youtube.com/results?search_query=cats');
   });
 
-  test('a custom site from Settings works and remembers recent searches', async ({ vela, fixtures }) => {
-    await vela.app.evaluate((_e, base) => {
+  test('a custom site from Settings works and remembers recent searches', async ({ velair, fixtures }) => {
+    await velair.app.evaluate((_e, base) => {
       const g = globalThis as unknown as {
-        __vela: { ctx: { prefs: { value: { siteSearches: unknown[] }; set: (p: unknown) => void } } };
+        __velair: { ctx: { prefs: { value: { siteSearches: unknown[] }; set: (p: unknown) => void } } };
       };
-      g.__vela.ctx.prefs.set({
+      g.__velair.ctx.prefs.set({
         siteSearches: [
-          ...g.__vela.ctx.prefs.value.siteSearches,
+          ...g.__velair.ctx.prefs.value.siteSearches,
           {
             id: 'fx',
             keyword: 'fx',
@@ -54,27 +54,27 @@ test.describe('quick search (keyword + Tab)', () => {
         ],
       });
     }, fixtures);
-    await vela.command('newTab');
-    const overlay = await vela.overlay();
+    await velair.command('newTab');
+    const overlay = await velair.overlay();
     const input = overlay.getByTestId('command-input');
     await input.fill('fx');
     await input.press('Tab');
     await expect(overlay.getByTestId('command-site')).toHaveText('Fixtures');
     await input.fill('Pelican');
     await input.press('Enter');
-    await vela.overlayHidden();
+    await velair.overlayHidden();
     await expect
-      .poll(async () => Object.values((await vela.state()).tabs).map((t) => t.url))
+      .poll(async () => Object.values((await velair.state()).tabs).map((t) => t.url))
       .toContain(`${fixtures}/page/Pelican`);
     await expect
       .poll(async () => {
-        const st = await vela.state();
+        const st = await velair.state();
         return st.tabs[st.spaces[st.activeSpaceId]?.activeTabId ?? '']?.title;
       })
       .toBe('Pelican');
 
-    await vela.command('newTab');
-    const again = await vela.overlay();
+    await velair.command('newTab');
+    const again = await velair.overlay();
     const input2 = again.getByTestId('command-input');
     await input2.fill('fx');
     await input2.press('Tab');
@@ -85,14 +85,14 @@ test.describe('quick search (keyword + Tab)', () => {
     await expect
       .poll(
         async () =>
-          Object.values((await vela.state()).tabs).filter((t) => t.url.endsWith('/page/Pelican')).length,
+          Object.values((await velair.state()).tabs).filter((t) => t.url.endsWith('/page/Pelican')).length,
       )
       .toBe(2);
   });
 
-  test('the editor in Settings validates keywords and URLs', async ({ vela }) => {
-    await vela.openTab('vela://settings');
-    const page = await vela.tabPage('vela://settings');
+  test('the editor in Settings validates keywords and URLs', async ({ velair }) => {
+    await velair.openTab('velair://settings');
+    const page = await velair.tabPage('velair://settings');
     const row = page.getByTestId('settings-site-search');
     await expect(row.getByTestId('site-search-youtube')).toBeVisible();
     await row.getByTestId('site-search-add').click();
@@ -110,14 +110,14 @@ test.describe('quick search (keyword + Tab)', () => {
     await expect(last.getByRole('alert')).toHaveCount(0);
     await expect
       .poll(() =>
-        vela.app.evaluate(() => {
+        velair.app.evaluate(() => {
           const g = globalThis as unknown as {
-            __vela: { ctx: { prefs: { value: { siteSearches: { keyword: string }[] } } } };
+            __velair: { ctx: { prefs: { value: { siteSearches: { keyword: string }[] } } } };
           };
-          return g.__vela.ctx.prefs.value.siteSearches.map((s) => s.keyword);
+          return g.__velair.ctx.prefs.value.siteSearches.map((s) => s.keyword);
         }),
       )
       .toContain('np');
-    await vela.shot('37-settings-site-search');
+    await velair.shot('37-settings-site-search');
   });
 });

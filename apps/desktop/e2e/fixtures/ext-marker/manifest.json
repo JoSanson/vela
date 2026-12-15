@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Vela Marker",
+  "name": "Velair Marker",
   "version": "1.0.0",
   "description": "Tiny MV3 extension used by the e2e suite: content script + service worker + storage + popup.",
   "background": { "service_worker": "sw.js" },

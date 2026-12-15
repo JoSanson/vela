@@ -1,5 +1,5 @@
-import { hostOf } from '@vela/core';
-import type { DownloadItemState, Translator } from '@vela/shared';
+import { hostOf } from '@velair/core';
+import type { DownloadItemState, Translator } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { useT } from '../lib/i18n';

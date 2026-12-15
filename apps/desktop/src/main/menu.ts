@@ -4,7 +4,7 @@ import {
   SPACE_SHORTCUTS,
   SPLIT_SHORTCUTS,
   TAB_SHORTCUTS,
-} from '@vela/shared';
+} from '@velair/shared';
 import { app, Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import { runCommand } from './commands';
 import type { AppContext } from './context';
@@ -158,7 +158,7 @@ export function installMenu(ctx: AppContext): void {
         item('shortcuts', { label: t('menu.help.shortcuts') }),
         {
           label: t('menu.help.github'),
-          click: () => void shell.openExternal('https://github.com/JoSanson/vela'),
+          click: () => void shell.openExternal('https://github.com/JoSanson/velair'),
         },
       ],
     },

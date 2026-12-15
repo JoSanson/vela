@@ -1,4 +1,4 @@
-import { hostOf, type Id } from '@vela/core';
+import { hostOf, type Id } from '@velair/core';
 import type { WebContents } from 'electron';
 import type { AppContext } from './context';
 
@@ -7,22 +7,22 @@ const ENTER_PIP = `(async () => {
   const v = videos.sort((a, b) => b.videoWidth * b.videoHeight - a.videoWidth * a.videoHeight)[0];
   if (!v || !document.pictureInPictureEnabled || v.disablePictureInPicture) return false;
   if (document.pictureInPictureElement === v) return true;
-  try { await v.requestPictureInPicture(); window.__velaAutoPip = true; return true; } catch { return false; }
+  try { await v.requestPictureInPicture(); window.__velairAutoPip = true; return true; } catch { return false; }
 })()`;
 
 const EXIT_PIP = `(async () => {
-  if (window.__velaAutoPip && document.pictureInPictureElement) {
+  if (window.__velairAutoPip && document.pictureInPictureElement) {
     try { await document.exitPictureInPicture(); } catch {}
   }
-  window.__velaAutoPip = false;
+  window.__velairAutoPip = false;
   return true;
 })()`;
 
 /**
  * Only YouTube pops out: ads, hero videos and autoplaying clips on ordinary sites stay put.
- * `VELA_AUTOPIP_HOST` adds one host so the e2e suite can exercise the feature on its fixture server.
+ * `VELAIR_AUTOPIP_HOST` adds one host so the e2e suite can exercise the feature on its fixture server.
  */
-export function autoPipAllowed(url: string, extraHost = process.env.VELA_AUTOPIP_HOST): boolean {
+export function autoPipAllowed(url: string, extraHost = process.env.VELAIR_AUTOPIP_HOST): boolean {
   const host = hostOf(url);
   if (extraHost && host === extraHost) return true;
   return host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be';

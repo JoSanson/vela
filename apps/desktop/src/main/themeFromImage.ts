@@ -1,4 +1,4 @@
-import type { ThemePalette } from '@vela/shared';
+import type { ThemePalette } from '@velair/shared';
 import { dialog, nativeImage, type BrowserWindow } from 'electron';
 
 function toHex(r: number, g: number, b: number): string {

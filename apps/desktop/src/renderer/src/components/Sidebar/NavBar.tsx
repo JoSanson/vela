@@ -1,4 +1,4 @@
-import { prettyUrl } from '@vela/core';
+import { prettyUrl } from '@velair/core';
 import { invoke, isMac, modKey } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { selectActiveTab, useShell } from '../../lib/store';

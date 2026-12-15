@@ -1,29 +1,29 @@
 import { expect, test } from './helpers';
 
-test('the favorites grid folds beyond twelve and unfolds on demand', async ({ vela, fixtures }) => {
-  await vela.app.evaluate((_e, base) => {
+test('the favorites grid folds beyond twelve and unfolds on demand', async ({ velair, fixtures }) => {
+  await velair.app.evaluate((_e, base) => {
     const g = globalThis as unknown as {
-      __vela: {
+      __velair: {
         core: { createTab: (init: Record<string, unknown>) => unknown };
         ctx: { store: { dispatch: (a: unknown) => void } };
       };
     };
     for (let i = 0; i < 15; i++) {
-      const tab = g.__vela.core.createTab({
+      const tab = g.__velair.core.createTab({
         url: `${base}/page/Fav${i}`,
         spaceId: null,
         kind: 'favorite',
         title: `Fav ${i}`,
         now: Date.now(),
       });
-      g.__vela.ctx.store.dispatch({ type: 'tab/open', tab, activate: false });
+      g.__velair.ctx.store.dispatch({ type: 'tab/open', tab, activate: false });
     }
   }, fixtures);
-  const grid = vela.shell.getByTestId('favorites');
+  const grid = velair.shell.getByTestId('favorites');
   await expect(grid.locator('[data-dnd-fav]')).toHaveCount(11);
-  const more = vela.shell.getByTestId('favorites-more');
+  const more = velair.shell.getByTestId('favorites-more');
   await expect(more).toHaveText('+4');
-  await vela.shot('38-favorites-folded');
+  await velair.shot('38-favorites-folded');
   await more.click();
   await expect(grid.locator('[data-dnd-fav]')).toHaveCount(15);
   await expect(more).toHaveAttribute('aria-label', 'Show fewer favorites');
@@ -31,26 +31,26 @@ test('the favorites grid folds beyond twelve and unfolds on demand', async ({ ve
   await expect(grid.locator('[data-dnd-fav]')).toHaveCount(11);
 });
 
-test('a favorite with a live page shows the running dot', async ({ vela, fixtures }) => {
-  await vela.app.evaluate((_e, base) => {
+test('a favorite with a live page shows the running dot', async ({ velair, fixtures }) => {
+  await velair.app.evaluate((_e, base) => {
     const g = globalThis as unknown as {
-      __vela: {
+      __velair: {
         core: { createTab: (init: Record<string, unknown>) => unknown };
         ctx: { store: { dispatch: (a: unknown) => void } };
       };
     };
     for (let i = 0; i < 4; i++) {
-      const tab = g.__vela.core.createTab({
+      const tab = g.__velair.core.createTab({
         url: `${base}/page/Live${i}`,
         spaceId: null,
         kind: 'favorite',
         title: `Live ${i}`,
         now: Date.now(),
       });
-      g.__vela.ctx.store.dispatch({ type: 'tab/open', tab, activate: false });
+      g.__velair.ctx.store.dispatch({ type: 'tab/open', tab, activate: false });
     }
   }, fixtures);
-  const cells = vela.shell.getByTestId('favorites').locator('[data-dnd-fav]');
+  const cells = velair.shell.getByTestId('favorites').locator('[data-dnd-fav]');
   await expect(cells).toHaveCount(4);
   await expect(cells.nth(1)).toHaveAttribute('data-loaded', 'false');
   await cells.nth(1).click();
@@ -59,6 +59,6 @@ test('a favorite with a live page shows the running dot', async ({ vela, fixture
   await expect(cells.nth(1)).toHaveAttribute('data-loaded', 'true');
   await expect(cells.nth(2)).toHaveAttribute('data-loaded', 'true');
   await expect(cells.nth(0)).toHaveAttribute('data-loaded', 'false');
-  await vela.shell.waitForTimeout(400);
-  await vela.shot('39-favorites-live-dot');
+  await velair.shell.waitForTimeout(400);
+  await velair.shot('39-favorites-live-dot');
 });

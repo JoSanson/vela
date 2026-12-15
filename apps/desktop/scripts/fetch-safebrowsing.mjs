@@ -1,4 +1,4 @@
-// Downloads the free phishing/malware feeds Vela ships with (refreshed daily by the app itself):
+// Downloads the free phishing/malware feeds Velair ships with (refreshed daily by the app itself):
 //   - URLhaus (abuse.ch) malware hosts, as republished keyless by malware-filter
 //   - OpenPhish community phishing URLs
 // Stored as resources/safebrowsing/list.json; keeps the previous file when offline.

@@ -1,5 +1,5 @@
-import { relativeTime } from '@vela/core';
-import type { Translator } from '@vela/shared';
+import { relativeTime } from '@velair/core';
+import type { Translator } from '@velair/shared';
 import { useEffect, useState, type RefObject } from 'react';
 import { invoke } from '../lib/api';
 

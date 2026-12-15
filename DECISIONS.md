@@ -4,8 +4,8 @@ Format: context → options → choice → why. Newest at the bottom.
 
 ## D001 — Name
 Context: need a short original name, MIT, no Arc trademark.
-Options: Vela, Kite, Fjord, Halo.
-Choice: **Vela** (the Sails constellation). Internal scheme `vela://`, app id `app.vela.browser`.
+Options: Velair, Kite, Fjord, Halo.
+Choice: **Velair** (originally named after the Sails constellation). Internal scheme `velair://`, app id `app.vela.browser`.
 Why: short, pronounceable, no major browser uses it, evokes navigation.
 
 ## D002 — Shell window type
@@ -44,7 +44,7 @@ by main on every mutation (debounced 150 ms + flush on quit).
 
 ## D006 — Internal pages
 Context: history, downloads, settings, shortcuts, archive, onboarding, error interstitials.
-Choice: `vela://` privileged scheme registered via `protocol.registerSchemesAsPrivileged` and served
+Choice: `velair://` privileged scheme registered via `protocol.registerSchemesAsPrivileged` and served
 with `protocol.handle` from the renderer bundle (multi-page vite build). Each internal page is a
 normal tab (`WebContentsView`) with `sandbox: true` and the internal preload.
 Why: same security posture as web tabs, no special-casing in TabManager, testable in e2e.
@@ -90,7 +90,7 @@ Why: avoids breaking SSO redirects while matching Arc's behaviour for ordinary l
 Context: `gh repo create --push` was rejected ("refusing to allow an OAuth App to create or update
 workflow … without `workflow` scope"). Re-authentication is interactive.
 Choice: repo created (private, empty); everything is ready locally; the owner runs once:
-`gh auth refresh -h github.com -s workflow && git -C ~/dev/vela push -u origin main --tags`.
+`gh auth refresh -h github.com -s workflow && git -C ~/dev/velair push -u origin main --tags`.
 Auto-update is proven locally with a generic feed server instead of GitHub Releases.
 
 ## D014 — Reserved vs unreserved shortcuts
@@ -117,9 +117,9 @@ Choice: `state/changed` carries `archive: []`; the archive page and the command 
 
 ## D017 — Favicon URLs carry a per-launch token
 
-A `Referer` check alone does not protect `vela://favicon/<host>` (review pass 2): a hostile page
+A `Referer` check alone does not protect `velair://favicon/<host>` (review pass 2): a hostile page
 can load it with `referrerpolicy="no-referrer"` and learn, through `onload`/`onerror`, which hosts
-the user visited. The served path is now `vela://favicon/<token>/<host>` with a random 128-bit
+the user visited. The served path is now `velair://favicon/<token>/<host>` with a random 128-bit
 token per launch. Persisted URLs (tab state, history) stay tokenless; the renderer inserts the
 current token (from `snapshot/get`) when it renders an `<img>`. Icons that cannot be cached are
 not shown rather than loaded from the remote URL, so the shell genuinely never contacts websites.
@@ -161,7 +161,7 @@ RFC 1918 ranges, `*.local`) are never upgraded. Chrome calls this HTTPS-Upgrades
 
 `zoommtg:`, `slack:`, `vscode:`… were silently dropped by the window-open and navigation guards.
 They now go through `ExternalLinkManager`: an overlay prompt ("Open in app?") with a remembered
-per-scheme answer in prefs. `javascript:`, `file:` and `vela:` stay blocked unconditionally.
+per-scheme answer in prefs. `javascript:`, `file:` and `velair:` stay blocked unconditionally.
 
 ## D023 — The state database heals itself
 
@@ -187,19 +187,19 @@ focus. ⌘N opens a window on the first Space no window displays, creating one i
 ## D025 — Browser import: Arc keeps its structure, Safari goes through XML plists
 
 Arc's `StorableSidebar.json` is mapped 1:1 instead of being flattened into bookmarks: each Arc
-space becomes a Vela Space (name, emoji, theme derived from `primaryColorPalette.midTone` with the
+space becomes a Velair Space (name, emoji, theme derived from `primaryColorPalette.midTone` with the
 "to" stop pulled 55% towards `tintedLight`, else a preset), the pinned container becomes pinned
 tabs and nested folders in order, the unpinned container becomes today tabs, every top-apps
 container feeds the global favorites. Split views are flattened into their parent. URLs are
 deduplicated per space and across favorites. Imported today tabs keep Arc's `createdAt` but get
 `lastActiveAt = now` so auto-archive does not sweep them before the user has seen them. Arc has
 no bookmarks of its own, so its row offers "Recreate Spaces, pinned tabs and favorites" and
-history (the Chromium `User Data/Default/History`). Arc profiles are not mapped to Vela profiles.
+history (the Chromium `User Data/Default/History`). Arc profiles are not mapped to Velair profiles.
 
 Safari's `Bookmarks.plist` is converted with `plutil -convert xml1` and read by a small XML plist
 parser rather than `-convert json`: plutil refuses to emit JSON for plists containing `<date>` or
 `<data>`, and the Reading List carries both. `~/Library/Safari` is TCC-protected: `stat` succeeds
-but `open` fails with EPERM, so detection opens the files and reports "Grant Vela Full Disk
+but `open` fails with EPERM, so detection opens the files and reports "Grant Velair Full Disk
 Access…" instead of listing Safari as available. Firefox uses the most recently modified
 `places.sqlite` across profiles; `profiles.ini` is not consulted. Every sqlite read goes through a
 temp copy including `-wal`/`-shm`/`-journal` siblings.
@@ -223,7 +223,7 @@ Strings live in `packages/shared/src/i18n/{en,fr}/<area>.ts` as flat objects; th
 test refuses empty strings. The runtime supports `{name}` and `{n, plural, …}` only, resolved with
 `Intl.PluralRules`; i18next/FormatJS would add ~100 kB to each renderer for features a browser
 shell does not need. The locale is `prefs.language` ('system' | 'en' | 'fr') resolved against
-`app.getLocale()` (pinned by `VELA_LOCALE` in tests); main rebuilds the application menu on change
+`app.getLocale()` (pinned by `VELAIR_LOCALE` in tests); main rebuilds the application menu on change
 and every renderer re-renders through `useT()`. English messages are byte-identical to the
 previous hard-coded strings so the e2e suite doubles as a regression test for the extraction.
 
@@ -231,9 +231,9 @@ previous hard-coded strings so the e2e suite doubles as a regression test for th
 
 Arc, Chrome, Brave and Edge keep passwords (`Login Data`) and cookies (`Cookies`) in SQLite,
 encrypted with AES-128-CBC under a key derived from a random password stored in the OS keychain
-("Arc Safe Storage"). Vela decrypts them locally: on macOS the `security` CLI asks the user once
-to allow Vela to read that keychain item; on Linux the basic backend's fixed password is used;
-Windows (DPAPI) is not supported yet. Cookies land in the Vela profile that matches the Chromium
+("Arc Safe Storage"). Velair decrypts them locally: on macOS the `security` CLI asks the user once
+to allow Velair to read that keychain item; on Linux the basic backend's fixed password is used;
+Windows (DPAPI) is not supported yet. Cookies land in the Velair profile that matches the Chromium
 profile directory (names from `Local State`), so sessions never mix; passwords go through the
 same `safeStorage` store as the password manager. Nothing leaves the machine, and importing again
 reuses spaces and profiles instead of duplicating them (folders of the same name are refilled,
@@ -242,12 +242,12 @@ not twinned). The grid folds beyond twelve with a "+N" tile.
 ## D029 — Favorites belong to a profile, not to a Space nor to the whole browser
 
 Arc attaches favorites (top apps) to a profile: every Space that uses the profile shows the same
-row, and two Spaces on different profiles show different ones. Vela had a single global grid, so
+row, and two Spaces on different profiles show different ones. Velair had a single global grid, so
 an owner with one Arc profile per Space saw one merged, wrong grid everywhere. A favorite now
 carries `profileId` (null = the default profile), `favoriteTabs(state, spaceId)` returns the ones
 of that Space's profile, a tab favorited from a Space takes the Space's profile, and the favorite
 browses with that profile's session (cookies, logins) exactly like the Space's own tabs. Arc import
-writes each top-apps container into the Vela profile its Arc profile maps to, and adopts the
+writes each top-apps container into the Velair profile its Arc profile maps to, and adopts the
 profile-less favorites of an earlier import rather than duplicating them. Changing a Space's
 profile does not move favorites along, as in Arc. Spaces stay 100 % independent: one profile per
 Space gives separate cookies, passwords, history partitions and favorites.
@@ -259,9 +259,9 @@ command bar used to list every open tab, archived tab and history entry of the b
 history was a single list. Now: the command bar indexes only the current Space's tabs (plus the
 favorites of its profile), its archive and its history; a page's history row stays unique (full-text
 index, favicon) but each Space keeps its own presence and visit counts in `history_spaces`, written
-by the tab, Peek and Little Vela that visited it (a favorite files under the Space it is open in).
+by the tab, Peek and Little Velair that visited it (a favorite files under the Space it is open in).
 Arc import writes each Arc profile's history into every Space mapped to that profile. The history
-page (vela://history) still shows everything, for search and deletion. Visits recorded before this
+page (velair://history) still shows everything, for search and deletion. Visits recorded before this
 change carry no Space and therefore only appear on the history page.
 
 ## D031 — One Spaces palette instead of an endless row of dots
@@ -277,8 +277,8 @@ colour, profile, delete) stays in the Space editor, one right-click away from ea
 Ghidra on Arc 1.167.0 (study of 2026-10-11, tools under `~/dev/tools`) shows the sidebar's
 collection-view transitions driven by a Motion spring with two regimes, response 0.3 s / damping
 ratio 0.99 (programmatic) and 0.55 s / 0.94 (gesture), settle epsilon 0.001, and an
-`EdgeFeedbackView` of 30 pt sliding from −35 px to +12 px as a spring-driven progress. Vela's
-sidebar slide used a 220 ms ease-out-quint; it now integrates a damped spring (`@vela/shared`
+`EdgeFeedbackView` of 30 pt sliding from −35 px to +12 px as a spring-driven progress. Velair's
+sidebar slide used a 220 ms ease-out-quint; it now integrates a damped spring (`@velair/shared`
 `Spring`, SwiftUI parametrisation) with the crisp regime for both directions, clamped to the
 travel so no pixel ever shows past the edge, and an `EdgeHint` tab peeks out of the left edge as
 the pointer comes within 40 px while the sidebar is hidden. The gesture regime is exported for the
@@ -286,9 +286,9 @@ floating sidebar once it moves off CSS keyframes. Animations stay on transform/o
 
 ## D032 — Pages see a Chromium browser, not an Electron shell
 
-Google's sign-in rejected Vela after the e-mail step ("this browser or app may not be secure").
+Google's sign-in rejected Velair after the e-mail step ("this browser or app may not be secure").
 Probing from hidden windows (fresh sessions, fake e-mail) showed what matters: stripping the
-`Electron/` and `Vela/` tokens is not enough, the full `Chrome/152.0.7977.130` build number is a
+`Electron/` and `Velair/` tokens is not enough, the full `Chrome/152.0.7977.130` build number is a
 tell (Chrome sends `152.0.0.0` since its user-agent reduction), and above all Electron leaves
 `window.chrome` empty while every Chromium browser (Chrome, Edge, Brave, Arc) exposes `chrome.app`,
 `chrome.runtime`, `chrome.csi` and `chrome.loadTimes`. The tab preload now installs those stubs in
@@ -299,29 +299,29 @@ behaviour is covered by the user-agent unit test and by hand on accounts.google.
 
 
 ## D034 — The README names Arc (nominative use)
-Context: the launch positions Vela as the open-source Arc alternative; the earlier rule banned the
+Context: the launch positions Velair as the open-source Arc alternative; the earlier rule banned the
 Arc name everywhere.
 Choice: Arc is named in docs, the README, repo topics and the benchmark, only to describe
 compatibility and compare, with a "not affiliated with The Browser Company or Atlassian" notice.
-No Arc logo, screenshot of Arc's UI or asset anywhere; the app's branding and UI stay Vela-only
+No Arc logo, screenshot of Arc's UI or asset anywhere; the app's branding and UI stay Velair-only
 (the importer's source list is the one place the UI says "Arc").
 Why: comparative, nominative use is what every "X alternative" project does and is what people
 search for; the notice and the absence of marks keep it from implying endorsement.
 
 ## D035 — GPL-3.0-or-later, with the name and logo reserved
-Context: the owner does not want Vela forked into a closed, paid product; Chrome extension APIs
+Context: the owner does not want Velair forked into a closed, paid product; Chrome extension APIs
 that Electron lacks are best covered by electron-chrome-extensions, which is GPL-3.0 (or a paid
 proprietary licence). The repository had never been published and has a single author, so the
 licence could change at no cost.
-Choice: the whole project moves from MIT to GPL-3.0-or-later. TRADEMARKS.md reserves the "Vela"
+Choice: the whole project moves from MIT to GPL-3.0-or-later. TRADEMARKS.md reserves the "Velair"
 name and logo: forks must rebrand. Contributions are accepted under the same licence
 (inbound = outbound, stated in CONTRIBUTING.md).
 Why: copyleft keeps every distributed fork open source, which removes the business case for a
 closed commercial copy while staying OSI open source (the positioning and contributors need that).
-The trademark policy, not the licence, is what stops a look-alike "Vela" from riding the brand.
+The trademark policy, not the licence, is what stops a look-alike "Velair" from riding the brand.
 
 ## D036 — Extension buttons live in the sidebar's top row
-Context: Web Store extensions need a visible button (popup, badge); Vela has no toolbar.
+Context: Web Store extensions need a visible button (popup, badge); Velair has no toolbar.
 Choice: electron-chrome-extensions' `<browser-action-list>` sits in the NavBar row, between the
 sidebar toggle and back / forward / reload, bound to the active Space's profile partition. Its
 element is injected by the shell preload (inlined in the bundle, sandboxed preloads cannot require
@@ -342,7 +342,7 @@ drag handler has `onDragWillPresentPlaceholderWindow`, `onDragDidUpdateTargetWin
 - A favorite or pinned tab on screen in another window gets its own page in this one: a shadow tab
   (`Tab.shadowOf`), in no container, highlighted as its item, closed with it, never archived.
   `settleSharedTabs` turns any leftover double display into a shadow for the window not in front.
-- ⌘N and dragging a tab out of the window open the same Space; a drag over another Vela window
+- ⌘N and dragging a tab out of the window open the same Space; a drag over another Velair window
   moves the tab there. A scaled snapshot follows the cursor outside every window meanwhile.
 - Closing a window folds its instances: their Today tabs join the top of the root's Today, so
   nothing is lost (Arc archives them instead). Only one window comes back at launch, so
@@ -364,7 +364,7 @@ ubuntu-latest, which says nothing about the product. Supersedes the Linux half o
 `site/` holds the marketing site (one landing page in English, French and Spanish). One HTML
 template plus `src/i18n/{en,fr,es}.json`, rendered by `site/build.mjs` (no dependency) into `dist/`,
 `/fr/` and `/es/` with hreflang, sitemap and robots. The hero is a rendered film (`site/film/`):
-real pages captured headless (`capture.mjs`), a Vela window built in HTML whose every frame is a
+real pages captured headless (`capture.mjs`), a Velair window built in HTML whose every frame is a
 pure function of time (`film.js`), rendered at 120 fps and blended to 60 fps for motion blur
 (`render.mjs`). The film carries no language; the six scene captions stay in HTML, translated and
 synced to the video's time, and the page sky follows the Space on screen. Reduced motion shows a
@@ -402,14 +402,14 @@ Budget: 2 000 candidates in < 30 ms (the bar never sees more than ~1 000).
 ## D041 — Camera and microphone: undecided reads as "ask", one prompt, macOS access chained
 Electron's permission check is boolean, so an undecided camera/microphone read as "denied" in
 `navigator.permissions` and Google Meet refused to even call `getUserMedia`. The check now answers
-true unless the site was blocked; `getUserMedia` always goes through the request handler, so Vela's
+true unless the site was blocked; `getUserMedia` always goes through the request handler, so Velair's
 prompt still guards actual access. Cost: device labels are visible before the prompt (low entropy,
 accepted). A request for both devices shows one "camera and microphone" prompt and remembers both
 halves. On macOS an allowed request then asks the system for access when it was never asked, and
 opens the matching Privacy pane of System Settings when it was refused there.
 
 ## D042 — The Library: Media, Downloads, Spaces; Media includes macOS screenshots
-Arc's bottom-left button opens a Library that takes the window. Vela's keeps three panels (Media,
+Arc's bottom-left button opens a Library that takes the window. Velair's keeps three panels (Media,
 Downloads, Spaces); Easels, Boosts and Archived Tabs stay where they already live. Media lists
 downloaded images/videos plus the user's screenshots, found through Spotlight
 (`kMDItemIsScreenCapture == 1`) in the folder `com.apple.screencapture location` names, else the
@@ -450,3 +450,7 @@ Store, window focus on a hosted runner), and with no retry any one of them stops
 One retry, on CI only; locally a failure stays a failure. Playwright reports a test that passed
 on retry as "flaky" in the job log, and a real race still fails twice. Races found this way are
 fixed in the test or the app, not left to the retry.
+
+## 2026-12-15 · Velair identity
+
+The visible name, workspace packages, internal URLs and repository use Velair. Keep the original bundle and installer ID to preserve the update path. When an installed build finds an existing Vela profile and no Velair state, it reuses the original directory without moving or deleting data. On macOS, initialize Electron with the original keychain name for that profile. Existing exports and saved internal URLs remain readable. Release tags, historical binary names and signed artifacts remain unchanged.

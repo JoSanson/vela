@@ -1,8 +1,14 @@
-import type { IpcEventChannel, IpcEventMap, IpcInvokeChannel, IpcInvokeMap, VelaBridge } from '@vela/shared';
+import type {
+  IpcEventChannel,
+  IpcEventMap,
+  IpcInvokeChannel,
+  IpcInvokeMap,
+  VelairBridge,
+} from '@velair/shared';
 import { contextBridge, ipcRenderer, webFrame } from 'electron';
 
 // Inlined on purpose: a sandboxed preload must be a single file with no shared chunks.
-const channel = (name: string): string => `vela:${name}`;
+const channel = (name: string): string => `velair:${name}`;
 
 declare const location: { protocol: string } | undefined;
 declare const window: {
@@ -19,7 +25,7 @@ interface KeyEvent {
   isTrusted: boolean;
 }
 
-// Unreserved browser shortcuts (mirror of UNRESERVED_SHORTCUTS in @vela/shared, inlined because a
+// Unreserved browser shortcuts (mirror of UNRESERVED_SHORTCUTS in @velair/shared, inlined because a
 // sandboxed preload must stay a single file). The page sees the key first; we only forward the
 // id when it did not preventDefault(), and main validates the id again.
 const UNRESERVED: [string, string][] = [
@@ -68,7 +74,7 @@ function matches(e: KeyEvent, accelerator: string): boolean {
 }
 // The user's own accelerators replace the defaults once main answers (and whenever they change).
 let shortcutTable: [string, string][] = UNRESERVED;
-if (typeof window !== 'undefined' && location?.protocol !== 'vela:') {
+if (typeof window !== 'undefined' && location?.protocol !== 'velair:') {
   ipcRenderer
     .invoke(channel('shortcuts/table'))
     .then((t: unknown) => {
@@ -225,7 +231,7 @@ const NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', 'Escape']);
 
 if (
   typeof document !== 'undefined' &&
-  location?.protocol !== 'vela:' &&
+  location?.protocol !== 'velair:' &&
   /^https?:$/.test(location?.protocol ?? '')
 ) {
   let lastFocus: HTMLElementLike | null = null;
@@ -377,12 +383,12 @@ if (
 }
 
 /**
- * Preload for tab WebContents. Only internal `vela://` documents get a bridge; ordinary web pages
+ * Preload for tab WebContents. Only internal `velair://` documents get a bridge; ordinary web pages
  * get nothing (main additionally gates every channel by sender).
  */
-if (location?.protocol === 'vela:') {
-  const bridge: VelaBridge = {
-    platform: process.platform as VelaBridge['platform'],
+if (location?.protocol === 'velair:') {
+  const bridge: VelairBridge = {
+    platform: process.platform as VelairBridge['platform'],
     invoke<K extends IpcInvokeChannel>(ch: K, req: IpcInvokeMap[K]['req']): Promise<IpcInvokeMap[K]['res']> {
       return ipcRenderer.invoke(channel(ch), req) as Promise<IpcInvokeMap[K]['res']>;
     },
@@ -395,5 +401,5 @@ if (location?.protocol === 'vela:') {
       return () => ipcRenderer.removeListener(channel(ch), listener);
     },
   };
-  contextBridge.exposeInMainWorld('vela', bridge);
+  contextBridge.exposeInMainWorld('velair', bridge);
 }

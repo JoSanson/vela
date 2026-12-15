@@ -1,4 +1,4 @@
-import { favoriteTabs, type Container, type Id } from '@vela/core';
+import { favoriteTabs, type Container, type Id } from '@velair/core';
 import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { dispatch, invoke } from '../../lib/api';
 import { useShell } from '../../lib/store';

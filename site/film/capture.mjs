@@ -11,9 +11,12 @@ const require = createRequire(join(here, '../../apps/desktop/package.json'));
 const { chromium } = require('@playwright/test');
 
 export const PAGES = [
-  { id: 'github', url: 'https://github.com/JoSanson/vela', domain: 'github.com' },
-  { id: 'wiki-vela', url: 'https://en.wikipedia.org/wiki/Vela_(constellation)', domain: 'wikipedia.org' },
-  { id: 'bench', url: 'https://github.com/JoSanson/vela/blob/main/docs/BENCHMARK.md', domain: 'github.com' },
+  { id: 'github', url: 'https://github.com/JoSanson/velair', domain: 'github.com' },
+  {
+    id: 'bench',
+    url: 'https://github.com/JoSanson/velair/blob/main/docs/BENCHMARK.md',
+    domain: 'github.com',
+  },
   { id: 'tailwind', url: 'https://tailwindcss.com/docs/installation', domain: 'tailwindcss.com' },
   { id: 'site', url: 'http://127.0.0.1:4321/', domain: 'github.com' },
   { id: 'wiki-bauhaus', url: 'https://en.wikipedia.org/wiki/Bauhaus', domain: 'wikipedia.org' },

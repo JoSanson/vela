@@ -1,4 +1,4 @@
-import type { DownloadItemState, MediaItem } from '@vela/shared';
+import type { DownloadItemState, MediaItem } from '@velair/shared';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { invoke } from '../lib/api';
 import { useT } from '../lib/i18n';

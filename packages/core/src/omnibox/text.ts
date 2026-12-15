@@ -56,7 +56,7 @@ export function prepareText(raw: string): PreparedText {
   return { raw, norm, map: Uint32Array.from(map), words: Uint32Array.from(words) };
 }
 
-/** Query tokens, normalized. Separators are whitespace only: `github.com/vela` stays one token. */
+/** Query tokens, normalized. Separators are whitespace only: `github.com/velair` stays one token. */
 export function tokenize(query: string): string[] {
   return normalizeText(query).split(/\s+/).filter(Boolean);
 }
@@ -212,7 +212,7 @@ export function matchField(tokens: readonly string[], f: PreparedText): FieldMat
 }
 
 /**
- * Tokens may be split across fields ("vela github" → title "vela", URL "github.com").
+ * Tokens may be split across fields ("velair github" → title "velair", URL "github.com").
  * Returns the best per-token score over all fields, or null if any token matches nowhere.
  */
 export function matchFields(

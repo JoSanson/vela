@@ -1,4 +1,4 @@
-import type { MessageKey } from '@vela/shared';
+import type { MessageKey } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n';
 import styles from './EmojiPicker.module.css';

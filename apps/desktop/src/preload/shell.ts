@@ -1,12 +1,18 @@
-import type { IpcEventChannel, IpcEventMap, IpcInvokeChannel, IpcInvokeMap, VelaBridge } from '@vela/shared';
+import type {
+  IpcEventChannel,
+  IpcEventMap,
+  IpcInvokeChannel,
+  IpcInvokeMap,
+  VelairBridge,
+} from '@velair/shared';
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { injectBrowserAction } from 'electron-chrome-extensions/browser-action';
 
 // Inlined on purpose: a sandboxed preload must be a single file with no shared chunks.
-const channel = (name: string): string => `vela:${name}`;
+const channel = (name: string): string => `velair:${name}`;
 
-const bridge: VelaBridge = {
-  platform: process.platform as VelaBridge['platform'],
+const bridge: VelairBridge = {
+  platform: process.platform as VelairBridge['platform'],
   invoke<K extends IpcInvokeChannel>(ch: K, req: IpcInvokeMap[K]['req']): Promise<IpcInvokeMap[K]['res']> {
     return ipcRenderer.invoke(channel(ch), req) as Promise<IpcInvokeMap[K]['res']>;
   },
@@ -23,6 +29,6 @@ const bridge: VelaBridge = {
   },
 };
 
-contextBridge.exposeInMainWorld('vela', bridge);
+contextBridge.exposeInMainWorld('velair', bridge);
 // `<browser-action-list>`: extension buttons, badges and popups in the sidebar (D036).
 injectBrowserAction();

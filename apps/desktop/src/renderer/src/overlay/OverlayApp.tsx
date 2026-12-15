@@ -1,7 +1,7 @@
-import { Spring, SPRING_CRISP } from '@vela/shared';
+import { Spring, SPRING_CRISP } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Sidebar } from '../components/Sidebar/Sidebar';
-import { invoke, vela } from '../lib/api';
+import { invoke, velair } from '../lib/api';
 import { connectStore, useShell } from '../lib/store';
 import { applyTheme, systemPrefersDark } from '../lib/theme';
 import { CommandBar, type CommandBarPayload } from './CommandBar';
@@ -17,7 +17,7 @@ import type {
   ExternalPrompt,
   PermissionPrompt,
   SavePasswordPrompt,
-} from '@vela/shared';
+} from '@velair/shared';
 import { SpaceEditor, type SpaceEditorPayload } from './SpaceEditor';
 import { SpacesPalette } from './SpacesPalette';
 import { Switcher, type SwitcherPayload } from './Switcher';
@@ -53,7 +53,7 @@ export function OverlayApp() {
   }, []);
 
   useEffect(() => {
-    return vela.on('ui/command', ({ id }) => {
+    return velair.on('ui/command', ({ id }) => {
       if (id === 'closeOverlay') void invoke('overlay/hide', undefined);
     });
   }, []);

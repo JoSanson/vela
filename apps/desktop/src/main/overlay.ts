@@ -1,4 +1,4 @@
-import type { OverlayKind, OverlayState } from '@vela/shared';
+import type { OverlayKind, OverlayState } from '@velair/shared';
 import { WebContentsView } from 'electron';
 import { preloadPath, rendererUrl } from './context';
 import { emit, trustShell } from './ipc/typed';

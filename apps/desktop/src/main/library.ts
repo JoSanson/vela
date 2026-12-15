@@ -1,4 +1,4 @@
-import type { MediaItem } from '@vela/shared';
+import type { MediaItem } from '@velair/shared';
 import { app, nativeImage, shell, type WebContents } from 'electron';
 import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';

@@ -50,4 +50,4 @@ createServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': type, 'content-length': size, 'accept-ranges': 'bytes' });
   createReadStream(file).pipe(res);
-}).listen(port, '127.0.0.1', () => console.info(`Vela site → http://127.0.0.1:${port}/`));
+}).listen(port, '127.0.0.1', () => console.info(`Velair site → http://127.0.0.1:${port}/`));

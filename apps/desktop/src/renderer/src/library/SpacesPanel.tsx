@@ -1,4 +1,4 @@
-import { displayTitle, pinnedTree, rootSpaceId, todayTabs, type Id, type Tab } from '@vela/core';
+import { displayTitle, pinnedTree, rootSpaceId, todayTabs, type Id, type Tab } from '@velair/core';
 import type { CSSProperties } from 'react';
 import { Favicon } from '../components/Favicon';
 import { Icon } from '../components/Icon';

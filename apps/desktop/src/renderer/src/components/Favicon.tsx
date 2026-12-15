@@ -1,4 +1,4 @@
-import { hostOf, type Tab } from '@vela/core';
+import { hostOf, type Tab } from '@velair/core';
 import { useState, type ReactNode } from 'react';
 import { useT } from '../lib/i18n';
 import { Icon, type IconName } from './Icon';
@@ -16,7 +16,7 @@ export function setFaviconToken(token: string): void {
   faviconToken = token;
 }
 
-const FAVICON_PREFIX = 'vela://favicon/';
+const FAVICON_PREFIX = 'velair://favicon/';
 
 const INTERNAL_ICONS: Record<string, IconName> = {
   settings: 'settings',
@@ -30,7 +30,7 @@ const INTERNAL_ICONS: Record<string, IconName> = {
 };
 
 function internalIcon(url: string): IconName {
-  const host = url.slice('vela://'.length).split(/[/?#]/)[0] ?? '';
+  const host = url.slice('velair://'.length).split(/[/?#]/)[0] ?? '';
   return INTERNAL_ICONS[host] ?? 'command';
 }
 
@@ -51,7 +51,7 @@ export function Favicon({ tab, size = 16 }: Props) {
         {tab.emoji}
       </span>
     );
-  } else if (tab.url.startsWith('vela://')) {
+  } else if (tab.url.startsWith('velair://')) {
     inner = (
       <span className={styles.badge} style={style} aria-hidden="true">
         <Icon name={internalIcon(tab.url)} size={size - 4} />

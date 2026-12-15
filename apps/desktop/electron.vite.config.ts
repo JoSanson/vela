@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import { resolve } from 'node:path';
 
-const bundled = ['@vela/core', '@vela/shared', '@ghostery/adblocker-electron', '@mozilla/readability'];
+const bundled = ['@velair/core', '@velair/shared', '@ghostery/adblocker-electron', '@mozilla/readability'];
 const dir = import.meta.dirname;
 
 export default defineConfig({

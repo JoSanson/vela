@@ -1,4 +1,4 @@
-import { createFolder, createTab, reduce, type CoreState, type Id } from '@vela/core';
+import { createFolder, createTab, reduce, type CoreState, type Id } from '@velair/core';
 
 export interface BookmarkLeaf {
   kind: 'url';
