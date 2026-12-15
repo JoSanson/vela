@@ -12,15 +12,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const changelog = join(root, 'CHANGELOG.md');
 const version = (process.argv[2] ?? '').replace(/^v/, '');
 
-// The version ends up in a RegExp: nothing but a semver gets there.
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(version)) {
   console.error('usage: release-notes.mjs <version>');
   process.exit(2);
 }
 if (!existsSync(changelog)) process.exit(0);
 
-const md = readFileSync(changelog, 'utf8');
-const escaped = version.replace(/\./g, '\\.');
-const re = new RegExp(`^## \\[?${escaped}\\]?[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm');
-const m = re.exec(md);
-if (m) process.stdout.write(`${m[1].trim()}\n`);
+const lines = readFileSync(changelog, 'utf8').split('\n');
+const start = lines.findIndex(
+  (l) => l.startsWith(`## [${version}]`) || l.split(' ', 2).join(' ') === `## ${version}`,
+);
+if (start >= 0) {
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => l.startsWith('## '));
+  process.stdout.write(`${(end < 0 ? rest : rest.slice(0, end)).join('\n').trim()}\n`);
+}

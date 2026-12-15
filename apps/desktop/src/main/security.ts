@@ -28,6 +28,12 @@ export type PermissionDecider = (
 
 let decider: PermissionDecider = () => Promise.resolve('deny');
 
+/**
+ * A screen capture goes through the permission handler and then the display media handler. The
+ * answer to the first is kept for the second, so "allow, don't remember" is one prompt, not two.
+ */
+const captureAllowed = new Set<string>();
+
 export function setPermissionDecider(fn: PermissionDecider): void {
   decider = fn;
 }
@@ -38,9 +44,19 @@ export function hardenSession(ses: Session): void {
     if (ALWAYS_DENY.has(permission)) return callback(false);
     const origin = safeOrigin(details.requestingUrl || wc?.getURL() || '');
     if (!origin || !wc) return callback(false);
+    const mediaTypes = (details as { mediaTypes?: string[] }).mediaTypes;
+    // Up to Electron 44 a screen capture arrives as 'media' with no media type, from 45 as
+    // 'display-capture'. Neither is a camera or microphone request.
+    if (permission === 'display-capture' || (permission === 'media' && mediaTypes?.length === 0)) {
+      void decider(origin, 'display-capture', wc.id).then((d) => {
+        if (d === 'allow') captureAllowed.add(`${wc.id}|${origin}`);
+        callback(d === 'allow');
+      });
+      return;
+    }
     if (permission === 'media') {
       // A call asking for both gets one combined prompt; a mic-only request never grants the camera.
-      const types = (details as { mediaTypes?: string[] }).mediaTypes ?? ['audio', 'video'];
+      const types = mediaTypes ?? ['audio', 'video'];
       const video = types.includes('video');
       const kind = video && types.includes('audio') ? 'media' : video ? 'camera' : 'microphone';
       void decider(origin, kind, wc.id).then(async (d) =>
@@ -55,7 +71,10 @@ export function hardenSession(ses: Session): void {
     const origin = safeOrigin(request.frame?.url ?? '');
     const wcId = request.frame ? webContents.fromFrame(request.frame)?.id : undefined;
     if (!origin || wcId === undefined) return callback({});
-    void decider(origin, 'display-capture', wcId).then(async (d) => {
+    const asked: Promise<'allow' | 'deny'> = captureAllowed.delete(`${wcId}|${origin}`)
+      ? Promise.resolve('allow')
+      : decider(origin, 'display-capture', wcId);
+    void asked.then(async (d) => {
       if (d !== 'allow') return callback({});
       const sources = await desktopCapturer.getSources({ types: ['screen'] });
       const primary = sources[0];
