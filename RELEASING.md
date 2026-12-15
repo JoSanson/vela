@@ -41,6 +41,7 @@ Helper scripts (plain Node, no dependencies):
 | `scripts/gh-run-wait.sh`        | `<workflow> <ref> <sha> [k=v…]` — dispatches a workflow, waits for that run, retries failed jobs once, exits with its result |
 | `scripts/changelog-add.mjs`     | `<Section> <line>` — adds a line to the changelog's Unreleased section                                                    |
 | `scripts/merge-latest-mac.mjs`  | merges the arm64 and x64 `latest-mac.yml` into one file (electron-updater needs both entries)                              |
+| `scripts/check-update-feed.mjs` | `<assets-dir>` — every file the update feeds list exists once among the assets, with the same size and sha512              |
 | `scripts/release-notes.mjs`     | prints the CHANGELOG section for a version (empty when absent → generated notes only)                                      |
 
 ## release.yml in detail
@@ -52,7 +53,7 @@ Helper scripts (plain Node, no dependencies):
    | ---------------- | --------------- | -------------------------------------------------------- |
    | `macos-15`       | `--mac --arm64` | `Vela-X.Y.Z-arm64.dmg`, `Vela-X.Y.Z-arm64-mac.zip`, `latest-mac.yml` |
    | `macos-15-intel` | `--mac --x64`   | `Vela-X.Y.Z.dmg`, `Vela-X.Y.Z-mac.zip`, `latest-mac.yml`  |
-   | `windows-2022`   | `--win --x64`   | `Vela Setup X.Y.Z.exe`, `latest.yml`                      |
+   | `windows-2022`   | `--win --x64`   | `Vela-Setup-X.Y.Z.exe`, `latest.yml`                      |
 
    Each arch builds on its native runner so the `better-sqlite3` binary rebuilt in `postinstall` matches the packaged Electron.
 

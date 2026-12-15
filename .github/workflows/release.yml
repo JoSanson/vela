@@ -145,7 +145,7 @@ jobs:
             apps/desktop/release/*.zip
             apps/desktop/release/*.exe
             apps/desktop/release/*.blockmap
-            apps/desktop/release/*.yml
+            apps/desktop/release/latest*.yml
           if-no-files-found: error
           retention-days: 7
 
@@ -175,6 +175,7 @@ jobs:
             dist/release-mac-arm64/latest-mac.yml dist/release-mac-x64/latest-mac.yml
           find dist -type f ! -name latest-mac.yml -exec cp {} assets/ \;
           ls -la assets
+          node scripts/check-update-feed.mjs assets
 
       - name: Release notes (CHANGELOG section + generated commit list)
         run: |
