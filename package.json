@@ -1,6 +1,6 @@
 {
   "name": "vela-monorepo",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "description": "Vela — the open-source Arc browser alternative: Chromium-based, Spaces, vertical tabs, command bar",
   "license": "GPL-3.0-or-later",
