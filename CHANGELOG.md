@@ -6,6 +6,12 @@ All notable changes to Vela are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-15
+
+### Fixed
+
+- Release packaging: each macOS runner builds its own architecture only, and the Windows installer keeps the name the update feed points to. 0.5.1 was tagged but never published.
+
 ## [0.5.1] - 2026-12-15
 
 ### Security
