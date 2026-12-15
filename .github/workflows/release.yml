@@ -156,6 +156,9 @@ jobs:
             fi
           done
 
+      - name: Start the packaged app
+        run: node scripts/smoke-packaged.mjs
+
       - name: Upload build output
         uses: actions/upload-artifact@v5
         with:
