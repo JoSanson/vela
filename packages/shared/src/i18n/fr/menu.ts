@@ -96,7 +96,6 @@ export const menu = {
   'menu.dialog.extension.allow': 'Autoriser',
   'menu.dialog.extension.confirm': 'Ajouter l’extension',
   'menu.dialog.extension.canDo': 'Elle pourra :',
-  'menu.dialog.extension.nothing': 'Elle ne demande aucune autorisation particulière.',
   'menu.dialog.extension.everywhere': 'Elle sera disponible dans tous les espaces et profils.',
   'menu.dialog.extension.perm.allSites': 'Lire et modifier toutes vos données sur tous les sites web',
   'menu.dialog.extension.perm.someSites': 'Lire et modifier vos données sur {hosts}',

@@ -307,9 +307,7 @@ async function boot(): Promise<void> {
           : i18n.t(`menu.dialog.extension.perm.${w.key}`),
       );
       const detail = [
-        lines.length
-          ? `${i18n.t('menu.dialog.extension.canDo')}\n${lines.map((l) => `• ${l}`).join('\n')}`
-          : i18n.t('menu.dialog.extension.nothing'),
+        `${i18n.t('menu.dialog.extension.canDo')}\n${lines.map((l) => `• ${l}`).join('\n')}`,
         i18n.t('menu.dialog.extension.everywhere'),
       ].join('\n\n');
       const opts = {

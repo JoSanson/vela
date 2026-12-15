@@ -18,3 +18,9 @@ overrides:
   # app-builder-lib 26 asks for ^7 (it only calls tar.extract on archives it downloads itself);
   # every node-tar fix since 2026 is 8.x only.
   tar: ^8.0.2
+
+# The library answers chrome.cookies.* for every extension, whatever its manifest asks: the patch
+# makes those calls require the "cookies" permission. A version bump must come with a new patch
+# (pnpm refuses to install otherwise), or with the check upstream.
+patchedDependencies:
+  electron-chrome-extensions@4.9.0: patches/electron-chrome-extensions@4.9.0.patch
