@@ -6,6 +6,16 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-15
+
+### Changed
+
+- Vela is now Velair. Your Spaces, tabs, history and settings are carried over on first launch.
+
+### Security
+
+- macOS builds are signed with a Developer ID certificate and notarized by Apple.
+
 ## [0.5.3] - 2026-12-15
 
 ### Security
