@@ -37,6 +37,7 @@ export function exportState(ctx: AppContext): string {
 }
 
 const SAFE_URL = /^(https?:\/\/|velair:\/\/)/i;
+const KEPT_ON_IMPORT = new Set(['extensionPaths', 'windowBounds', 'externalSchemes', 'downloadDir']);
 
 /** Drops ids that point nowhere so a hand-edited file can never desync the reducer. */
 export function sanitizeImported(input: CoreState): CoreState {
@@ -111,18 +112,21 @@ export function importState(ctx: AppContext, json: string): void {
   ctx.tabs.destroyAll();
   ctx.store.dispatch({ type: 'state/replace', state });
   if (raw.prefs && typeof raw.prefs === 'object') {
-    // Only known keys with the expected shape; paths and window geometry never come from a file.
+    // Only known keys with the expected shape. Never from a file: paths, window geometry, and the
+    // sites allowed to start other applications.
     const incoming = raw.prefs as unknown as Record<string, unknown>;
     const next: Record<string, unknown> = { ...DEFAULT_PREFS };
     for (const [key, def] of Object.entries(DEFAULT_PREFS)) {
       const v = incoming[key];
-      if (v === undefined || key === 'extensionPaths' || key === 'windowBounds') continue;
+      if (v === undefined || KEPT_ON_IMPORT.has(key)) continue;
       if (Array.isArray(def) ? Array.isArray(v) : typeof v === typeof def) next[key] = v;
     }
     ctx.prefs.set({
       ...(next as unknown as Prefs),
       extensionPaths: ctx.prefs.value.extensionPaths,
       windowBounds: ctx.prefs.value.windowBounds,
+      externalSchemes: ctx.prefs.value.externalSchemes,
+      downloadDir: ctx.prefs.value.downloadDir,
     });
   }
   if (Array.isArray(raw.boosts)) ctx.boosts.importJson(JSON.stringify({ boosts: raw.boosts }));

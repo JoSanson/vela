@@ -7,6 +7,8 @@ import {
   originOf,
   prettyUrl,
   resolveInput,
+  resolveUntrustedInput,
+  isWebUrl,
   searchUrl,
 } from './url';
 import type { SearchEngine } from './url';
@@ -134,5 +136,60 @@ describe('httpsUpgradeCandidate', () => {
     expect(httpsUpgradeCandidate('http://192.168.1.10/')).toBeNull();
     expect(httpsUpgradeCandidate('http://printer.local/')).toBeNull();
     expect(httpsUpgradeCandidate('not a url')).toBeNull();
+  });
+});
+
+// A link, an image address or a selection comes from the page; an extension picks its own URLs.
+// Neither may land a tab on Velair's privileged pages or on a local file.
+describe('resolveUntrustedInput', () => {
+  const search = (q: string): { url: string; isSearch: boolean } => ({
+    url: searchUrl(q, google),
+    isSearch: true,
+  });
+
+  it('opens web addresses as they are', () => {
+    expect(resolveUntrustedInput('https://example.org/a?b=1', google, 'page')).toEqual({
+      url: 'https://example.org/a?b=1',
+      isSearch: false,
+    });
+    expect(resolveUntrustedInput('example.org', google, 'page')).toEqual({
+      url: 'https://example.org',
+      isSearch: false,
+    });
+    expect(resolveUntrustedInput('some words', google, 'page')).toEqual(search('some words'));
+  });
+
+  it('turns internal pages, local files and other schemes into a search', () => {
+    for (const hostile of [
+      'velair://error/?kind=cert&url=https://bank.example',
+      'vela://settings',
+      'file:///etc/passwd',
+      'view-source:https://example.org',
+      'chrome-extension://abcdefghijklmnopabcdefghijklmnop/page.html',
+    ]) {
+      expect(resolveUntrustedInput(hostile, google, 'page')).toEqual(search(hostile));
+    }
+  });
+
+  it('lets an extension open its own pages and a blank tab, nothing more', () => {
+    const own = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop/options.html';
+    expect(resolveUntrustedInput(own, google, 'extension')).toEqual({ url: own, isSearch: false });
+    expect(resolveUntrustedInput('about:blank', google, 'extension')).toEqual({
+      url: 'about:blank',
+      isSearch: false,
+    });
+    expect(resolveUntrustedInput('velair://settings', google, 'extension').isSearch).toBe(true);
+    expect(resolveUntrustedInput('file:///etc/passwd', google, 'extension').isSearch).toBe(true);
+  });
+});
+
+describe('isWebUrl', () => {
+  it('is true for http and https only', () => {
+    expect(isWebUrl('https://example.org/')).toBe(true);
+    expect(isWebUrl('HTTP://example.org/')).toBe(true);
+    expect(isWebUrl('velair://settings')).toBe(false);
+    expect(isWebUrl('file:///tmp/a.html')).toBe(false);
+    expect(isWebUrl('javascript:alert(1)')).toBe(false);
+    expect(isWebUrl('')).toBe(false);
   });
 });

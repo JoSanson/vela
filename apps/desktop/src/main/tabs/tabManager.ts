@@ -5,7 +5,9 @@ import {
   isEphemeralSpace,
   matchAtc,
   pickNextActive,
+  isWebUrl,
   resolveInput,
+  resolveUntrustedInput,
   rootSpaceId,
   SEARCH_ENGINES,
   visibleTabIds,
@@ -15,6 +17,7 @@ import {
   type TabKind,
   type TabPatch,
 } from '@velair/core';
+import { PendingBypass } from '../bypass';
 import { paneRects, type OpenUrlRequest } from '@velair/shared';
 import { WebContentsView, type Rectangle, type WebContents } from 'electron';
 import { preloadPath } from '../context';
@@ -51,7 +54,7 @@ export class TabManager {
   /** Optional favicon resolver (set by FaviconCache); returns an internal URL or null. */
   faviconResolver:
     ((ses: Electron.Session, pageUrl: string, iconUrl: string) => Promise<string | null>) | null = null;
-  readonly trustedCertificates = new Set<string>();
+  readonly bypass = new PendingBypass();
 
   constructor(private readonly deps: TabManagerDeps) {
     deps.store.subscribe((next, prev) => this.reconcile(next, prev));
@@ -535,7 +538,9 @@ export class TabManager {
       const unsafe = this.unsafe.get(wc.id);
       if (unsafe?.url === url) {
         this.unsafe.delete(wc.id);
-        void wc.loadURL(errorPageUrl('unsafe', url, unsafe.threat)).catch(() => undefined);
+        const page = errorPageUrl('unsafe', url, unsafe.threat);
+        this.bypass.offer(wc.id, page, { kind: 'unsafe', url });
+        void wc.loadURL(page).catch(() => undefined);
         return;
       }
       if (ERROR_IGNORED_CODES.has(code)) return;
@@ -620,15 +625,15 @@ export class TabManager {
 
   // ---------------------------------------------------------------- commands
 
-  resolve(input: string): { url: string; isSearch: boolean } {
+  resolve(input: string, from?: OpenUrlRequest['from']): { url: string; isSearch: boolean } {
     const engine =
       SEARCH_ENGINES.find((e) => e.id === this.deps.prefs.value.searchEngineId) ?? SEARCH_ENGINES[0];
-    if (!engine) return { url: input, isSearch: false };
-    return resolveInput(input, engine);
+    if (!engine) return { url: !from || isWebUrl(input) ? input : 'about:blank', isSearch: false };
+    return from ? resolveUntrustedInput(input, engine, from) : resolveInput(input, engine);
   }
 
   openUrl(req: OpenUrlRequest): Id {
-    const { url } = this.resolve(req.input);
+    const { url } = this.resolve(req.input, req.from);
     const state = this.state;
     const kind: TabKind = req.kind ?? 'today';
     let spaceId = req.spaceId && state.spaces[req.spaceId] ? req.spaceId : state.activeSpaceId;

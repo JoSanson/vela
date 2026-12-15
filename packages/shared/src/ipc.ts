@@ -262,6 +262,8 @@ export interface OpenUrlRequest {
   index?: number;
   /** Bypass ATC routing. */
   noAtc?: boolean;
+  /** The input was chosen by a web page or an extension, not typed by the user: web addresses only. */
+  from?: 'page' | 'extension';
 }
 
 export interface FindRequest {
@@ -431,7 +433,7 @@ export interface IpcInvokeMap {
   'boosts/export': { req: undefined; res: string };
   'boosts/import': { req: { json: string }; res: number };
 
-  'certificate/trust': { req: { fingerprint: string; tabId: Id }; res: undefined };
+  'certificate/trust': { req: undefined; res: undefined };
 
   'import/sources': { req: undefined; res: BrowserImportSource[] };
   'import/run': {
@@ -478,7 +480,7 @@ export interface IpcInvokeMap {
   'downloads/pickDir': { req: undefined; res: string | null };
   'privacy/clear': { req: ClearDataRequest; res: undefined };
   'tab/print': { req: { tabId: Id }; res: undefined };
-  'safebrowsing/allow': { req: { host: string }; res: undefined };
+  'safebrowsing/allow': { req: undefined; res: undefined };
   /** Page preload: the unreserved shortcut table (id, accelerator) with the user's overrides. */
   'shortcuts/table': { req: undefined; res: [string, string][] };
   /** Page preload → main; resolves to whether the popover is now showing for that field. */

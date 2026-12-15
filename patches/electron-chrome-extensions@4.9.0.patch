@@ -1,0 +1,42 @@
+diff --git a/dist/cjs/index.js b/dist/cjs/index.js
+index b4242b0b847d33d8544832bfb2d8723a884a3072..095c9013652bb4c6a85754290c50c94789d7e39d 100644
+--- a/dist/cjs/index.js
++++ b/dist/cjs/index.js
+@@ -2018,11 +2018,11 @@ var CookiesAPI = class {
+       this.ctx.router.broadcastEvent("cookies.onChanged", changeInfo);
+     };
+     const handle = this.ctx.router.apiHandler();
+-    handle("cookies.get", this.get.bind(this));
+-    handle("cookies.getAll", this.getAll.bind(this));
+-    handle("cookies.set", this.set.bind(this));
+-    handle("cookies.remove", this.remove.bind(this));
+-    handle("cookies.getAllCookieStores", this.getAllCookieStores.bind(this));
++    handle("cookies.get", this.get.bind(this), { permission: "cookies" });
++    handle("cookies.getAll", this.getAll.bind(this), { permission: "cookies" });
++    handle("cookies.set", this.set.bind(this), { permission: "cookies" });
++    handle("cookies.remove", this.remove.bind(this), { permission: "cookies" });
++    handle("cookies.getAllCookieStores", this.getAllCookieStores.bind(this), { permission: "cookies" });
+     this.cookies.addListener("changed", this.onChanged);
+   }
+   get cookies() {
+diff --git a/dist/esm/index.mjs b/dist/esm/index.mjs
+index dc598ce8f74c1e813c4014ecf8fc6ca5809f4ba5..83cfbbacb7a3f0cced5d7a68b59a5a94ebd9f376 100644
+--- a/dist/esm/index.mjs
++++ b/dist/esm/index.mjs
+@@ -1981,11 +1981,11 @@ var CookiesAPI = class {
+       this.ctx.router.broadcastEvent("cookies.onChanged", changeInfo);
+     };
+     const handle = this.ctx.router.apiHandler();
+-    handle("cookies.get", this.get.bind(this));
+-    handle("cookies.getAll", this.getAll.bind(this));
+-    handle("cookies.set", this.set.bind(this));
+-    handle("cookies.remove", this.remove.bind(this));
+-    handle("cookies.getAllCookieStores", this.getAllCookieStores.bind(this));
++    handle("cookies.get", this.get.bind(this), { permission: "cookies" });
++    handle("cookies.getAll", this.getAll.bind(this), { permission: "cookies" });
++    handle("cookies.set", this.set.bind(this), { permission: "cookies" });
++    handle("cookies.remove", this.remove.bind(this), { permission: "cookies" });
++    handle("cookies.getAllCookieStores", this.getAllCookieStores.bind(this), { permission: "cookies" });
+     this.cookies.addListener("changed", this.onChanged);
+   }
+   get cookies() {
