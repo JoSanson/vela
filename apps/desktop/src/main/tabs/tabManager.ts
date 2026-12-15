@@ -806,7 +806,9 @@ export class TabManager {
     if (!wc || !tab || tab.sleeping || this.wantedWindow(tabId)) return;
     const scrollY = await Promise.race([
       wc.executeJavaScript('window.scrollY', false) as Promise<number>,
-      new Promise<number>((r) => setTimeout(() => r(0), 300)),
+      // Long enough for a throttled background page: giving up early saves 0 and the tab wakes at
+      // the top. Nobody waits on this, a tab is put to sleep behind the user's back.
+      new Promise<number>((r) => setTimeout(() => r(0), 3000)),
     ])
       .then((v) => Math.max(0, Math.min(1e7, Number(v) || 0)))
       .catch(() => 0);

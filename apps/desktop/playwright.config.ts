@@ -6,7 +6,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // One retry on CI only (D045): some tests reach a live site. A test that needed it is listed as flaky.
+  retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'e2e-artifacts/report' }]],
   outputDir: 'e2e-artifacts/results',
   use: { trace: 'retain-on-failure' },
