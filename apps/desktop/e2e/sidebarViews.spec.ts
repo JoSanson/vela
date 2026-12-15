@@ -66,7 +66,7 @@ test.describe('library', () => {
     await vela.tabPage('/page/Dl');
     await evalMain(
       vela,
-      `__vela.ctx.tabs.webContents(${JSON.stringify(id)}).downloadURL(${JSON.stringify(`${fixtures}/download/tool.sh`)})`,
+      `__vela.ctx.tabs.webContents(${JSON.stringify(id)}).downloadURL(${JSON.stringify(`${fixtures}/download/blob.bin`)})`,
     );
     await expect.poll(() => evalMain<number>(vela, 'return __vela.ctx.downloads.list().length')).toBe(1);
     await expect
@@ -76,7 +76,7 @@ test.describe('library', () => {
     await vela.shell.getByTestId('downloads-toggle').hover();
     const peek = vela.shell.getByTestId('library-peek');
     await expect(peek).toBeVisible();
-    await expect(peek.getByTestId('library-peek-item')).toContainText('tool');
+    await expect(peek.getByTestId('library-peek-item').filter({ hasText: 'blob' })).toBeVisible();
     await vela.shot('84-library-peek');
     await vela.shell.getByTestId('url-pill').hover();
     await expect(peek).toHaveCount(0);
