@@ -161,6 +161,8 @@ function parse(toks: Tok[]): { value: number; ops: number } | null {
 
 /** Evaluates an arithmetic expression; null unless it parses fully and has at least one operation. */
 export function evaluate(input: string): number | null {
+  // Length first: the trims below backtrack on a long run of spaces.
+  if (input.length > 400) return null;
   const src = input.trim().replace(/^=\s*/, '').replace(/\s*=$/, '');
   if (!src || src.length > 200 || !/[\d)π]/.test(src)) return null;
   // Dates and phone-like numbers are searches, not subtractions.

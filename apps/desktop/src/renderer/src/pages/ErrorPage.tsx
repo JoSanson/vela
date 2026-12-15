@@ -31,7 +31,10 @@ export function ErrorPage() {
   const t = useT();
   const params = useMemo(() => new URLSearchParams(location.search), []);
   const kind = params.get('kind') ?? 'net';
-  const url = params.get('url') ?? '';
+  // The page runs on vela://: "retry" and "proceed" must only ever lead back to a web page or a
+  // local file, whatever ends up in the query string.
+  const raw = params.get('url') ?? '';
+  const url = /^(https?|file):/i.test(raw) ? raw : '';
   const detail = params.get('detail') ?? '';
   const host = hostOf(url) || url;
   const cert = useMemo<CertDetail | null>(() => {

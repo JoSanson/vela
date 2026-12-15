@@ -8,6 +8,11 @@ export interface UpdateNotesPayload {
   notes: string | null;
 }
 
+/** GitHub release notes arrive as HTML; an inert document gives their text, entities decoded. */
+function plainText(html: string): string {
+  return new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
+}
+
 export function UpdateNotes({ payload }: { payload: UpdateNotesPayload }) {
   const t = useT();
   const close = (): void => void invoke('overlay/hide', undefined);
@@ -23,7 +28,7 @@ export function UpdateNotes({ payload }: { payload: UpdateNotesPayload }) {
         <strong>{t('overlay.updateNotes.ready', { version: payload.version })}</strong>
       </div>
       <p className={styles.sub}>{t('overlay.updateNotes.sub')}</p>
-      {payload.notes && <pre className={styles.notes}>{payload.notes.replace(/<[^>]+>/g, '')}</pre>}
+      {payload.notes && <pre className={styles.notes}>{plainText(payload.notes)}</pre>}
       <div className={styles.actions}>
         <button className={styles.secondary} onClick={close}>
           {t('overlay.updateNotes.later')}

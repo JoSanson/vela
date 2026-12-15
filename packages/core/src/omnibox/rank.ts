@@ -82,10 +82,10 @@ const INLINE_MIN = 0.35;
 
 /** Scheme-less, `www.`-less, hash-less, trailing-slash-less, lowercased: one key per page. */
 export function urlKey(url: string): string {
-  return url
+  const hash = url.indexOf('#');
+  return (hash === -1 ? url : url.slice(0, hash))
     .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
     .replace(/^www\./i, '')
-    .replace(/#.*$/, '')
     .replace(/\/$/, '')
     .toLowerCase();
 }
