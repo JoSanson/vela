@@ -6,6 +6,12 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-15
+
+### Fixed
+
+- Automatic updates never started in the released builds: the update check failed before reaching the network. Versions up to 0.5.5 cannot update themselves; install this one by hand once, later versions arrive on their own.
+
 ## [0.5.5] - 2026-12-15
 
 ### Changed

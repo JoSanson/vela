@@ -115,6 +115,15 @@ export function startFixtureServer(): Promise<{ server: Server; url: string }> {
       }, 1500);
       return;
     }
+    if (p === '/update/latest-mac.yml' || p === '/update/latest.yml') {
+      // A feed announcing a version that will never exist; the file itself is not served.
+      const file = p.endsWith('-mac.yml') ? 'Velair-99.0.0-mac.zip' : 'Velair-Setup-99.0.0.exe';
+      res.writeHead(200, { 'Content-Type': 'text/yaml' });
+      res.end(
+        `version: 99.0.0\nfiles:\n  - url: ${file}\n    sha512: AAAA\n    size: 1\npath: ${file}\nsha512: AAAA\nreleaseDate: '2030-01-01T00:00:00.000Z'\n`,
+      );
+      return;
+    }
     if (p === '/dark') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(
