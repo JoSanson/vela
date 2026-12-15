@@ -163,7 +163,16 @@ test.describe('sidebar', () => {
     await expect.poll(() => layout(velair).then((l) => l.sidebarVisible)).toBe(false);
     await velair.shell.getByTestId('sidebar-edge').hover();
     const overlay = await velair.overlay();
-    await expect(overlay.locator('[data-testid="sidebar"][data-floating="true"]')).toBeVisible();
+    const floating = overlay.locator('[data-testid="sidebar"][data-floating="true"]');
+    await expect(floating).toBeVisible();
+    // Over a window-drag region the panel gets no pointer events and closes as if the pointer left.
+    const regions = await floating.evaluate((el) =>
+      [el, ...el.querySelectorAll('*')].map((n) => {
+        const s = getComputedStyle(n);
+        return s.getPropertyValue('app-region') || s.getPropertyValue('-webkit-app-region');
+      }),
+    );
+    expect(regions).not.toContain('drag');
     await velair.shot('22-floating-sidebar');
     await overlay.keyboard.press('Escape');
     await expect(overlay.getByTestId('overlay')).toHaveCount(0);

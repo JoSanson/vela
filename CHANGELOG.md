@@ -6,6 +6,10 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The sidebar shown by hovering the left edge closed when the pointer moved above the address field.
+
 ## [0.5.7] - 2026-12-15
 
 ### Security
