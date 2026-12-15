@@ -267,6 +267,7 @@ if (
   document.addEventListener(
     'focusin',
     (e) => {
+      if (!(e as { isTrusted: boolean }).isTrusted) return;
       const el = loginField((e as { target: unknown }).target);
       if (!el) return;
       lastFocus = el;
@@ -278,6 +279,7 @@ if (
   document.addEventListener(
     'click',
     (e) => {
+      if (!(e as { isTrusted: boolean }).isTrusted) return;
       const el = loginField((e as { target: unknown }).target);
       if (el && shownFor !== el) report(el);
     },
@@ -321,6 +323,8 @@ if (
   document.addEventListener(
     'submit',
     (e) => {
+      // Events a script dispatches itself would let a page ask for save prompts in a loop.
+      if (!(e as { isTrusted: boolean }).isTrusted) return;
       const form = (e as { target: HTMLElementLike | null }).target;
       const pw = form ? Array.from(form.querySelectorAll(PASSWORD_SEL))[0] : undefined;
       if (pw) submitted(pw);
@@ -358,6 +362,7 @@ if (
   document.addEventListener(
     'click',
     (e) => {
+      if (!(e as { isTrusted: boolean }).isTrusted) return;
       const el = (e as { target: HTMLElementLike | null }).target;
       const btn = el?.closest('button, input[type="submit"]');
       const form = btn?.form ?? btn?.closest('form') ?? null;

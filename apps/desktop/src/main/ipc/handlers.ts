@@ -1,5 +1,5 @@
 import { isEphemeralSpace, normalizeText, rootSpaceId, SEARCH_ENGINES, tokenize } from '@velair/core';
-import type { ShellSnapshot } from '@velair/shared';
+import { pagePrefsPatch, type ShellSnapshot } from '@velair/shared';
 import { app, dialog, session, shell } from 'electron';
 import { pathToFileURL } from 'node:url';
 import { openLocalFile, runCommand, savePageAs } from '../commands';
@@ -86,7 +86,7 @@ export function registerCoreHandlers(ctx: AppContext): void {
     return undefined;
   });
 
-  handle('prefs/set', 'internal', (patch) => prefs.set(patch));
+  handle('prefs/set', 'internal', (patch) => prefs.set(pagePrefsPatch(patch)));
 
   handle('tab/openUrl', 'internal', (req) => tabs.openUrl(req));
   handle('tab/navigate', 'shell', ({ tabId, input }) => {
