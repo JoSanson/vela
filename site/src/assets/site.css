@@ -563,6 +563,11 @@ kbd + kbd {
   grid-column: 1 / -1;
   justify-self: start;
 }
+.hero-copy > .lead {
+  max-width: 52ch;
+  line-height: 1.6;
+  text-wrap: balance;
+}
 .hero-side {
   display: grid;
   justify-items: start;
@@ -1493,6 +1498,12 @@ section {
 }
 
 /* ---------- Responsive ---------- */
+
+@media (min-width: 861px) and (max-width: 1080px) {
+  .faq-grid .h2 {
+    font-size: 5vw;
+  }
+}
 
 @media (max-width: 1080px) {
   .nav-links {

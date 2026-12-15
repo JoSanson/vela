@@ -77,6 +77,7 @@
           <a href="#import">{{nav.import}}</a>
           <a href="#open-source">{{nav.open}}</a>
           <a href="#faq">{{nav.faq}}</a>
+          {{$blog}}
         </nav>
         <div class="nav-end">
           <div class="langs" role="group" aria-label="{{attr:a11y.language}}">{{$langLinks}}</div>
@@ -104,6 +105,7 @@
         <a href="#import">{{nav.import}}</a>
         <a href="#open-source">{{nav.open}}</a>
         <a href="#faq">{{nav.faq}}</a>
+        {{$blog}}
         <div class="sheet-langs" role="group" aria-label="{{attr:a11y.language}}">{{$langLinks}}</div>
       </div>
     </header>
@@ -421,9 +423,7 @@
             <p class="sub">{{import.lead}}</p>
             <p class="fine">
               {{import.other}}
-              <a href="https://github.com/JoSanson/vela/blob/main/docs/MIGRATING-FROM-ARC.md"
-                >{{import.guide}}</a
-              >.
+              <a href="{{$migration}}">{{import.guide}}</a>.
             </p>
           </div>
           <div class="mover rv d1" data-mover>
@@ -586,12 +586,11 @@
         </div>
         <nav aria-label="{{attr:footer.product}}">
           <h3>{{footer.product}}</h3>
+          {{$resources}} {{$blog}}
           <a href="https://github.com/JoSanson/vela/releases">{{footer.releases}}</a>
           <a href="https://github.com/JoSanson/vela/blob/main/CHANGELOG.md">{{footer.changelog}}</a>
           <a href="https://github.com/JoSanson/vela/blob/main/docs/BENCHMARK.md">{{footer.benchmark}}</a>
-          <a href="https://github.com/JoSanson/vela/blob/main/docs/MIGRATING-FROM-ARC.md"
-            >{{footer.migrate}}</a
-          >
+          <a href="{{$migration}}">{{footer.migrate}}</a>
           <a href="https://github.com/JoSanson/vela/blob/main/docs/EXTENSIONS.md">{{footer.extensions}}</a>
         </nav>
         <nav aria-label="{{attr:footer.project}}">

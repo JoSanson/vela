@@ -162,7 +162,7 @@
     "items": [
       {
         "q": "Is Arc dead?",
-        "a": "Not dead, frozen. The Browser Company stopped building new Arc features in May 2025 to focus on Dia. Arc still gets Chromium security patches. If you are happy with Arc as it is, keep it. Vela is for when you want it to keep moving."
+        "a": "The Browser Company announced that Arc for macOS and Windows will stop working on December 22, 2026. Export your data before then."
       },
       {
         "q": "Is Vela a fork of Arc?",
