@@ -488,3 +488,23 @@ the internal pages, and `grantFileProtocolExtraPrivileges` is off: a local HTML 
 tab gets what Chrome gives it, nothing more. Trust is unchanged: the shell's IPC rights come from
 its WebContents id (`trustShell`), never from its URL, so loading a shell document in a tab gives
 that tab nothing. The shell keeps no origin-bound storage, so the origin change loses no state.
+
+## D049 — Security review of December 2026: what was fixed, what was left
+
+A read-only review of the IPC handlers, preloads, protocol handler, password manager, downloads and
+extension layer found no path from a plain web page to privileged code without user action. Fixed
+in v0.5.9, one commit per finding in #69: cookie access for extensions (a `pnpm` patch on
+electron-chrome-extensions, guarded by a test), certificate and unsafe-site exceptions (`bypass.ts`:
+main accepts only what it showed, per host), the favicon endpoint (no bridge, sandboxed), addresses
+chosen by a page or an extension (web only), external applications (per site and scheme),
+downloads (more held types), imports and page-set settings.
+Left open, knowingly:
+- the extension library still does not check host permissions for `tabs.insertCSS` nor `tabs` for
+  the tab list; the install prompt says so instead ("read your browsing history" is always shown);
+- held downloads are a deny-list; an allow-list would hold common documents and is a product choice;
+- `prefs/set` from an internal page can still change ordinary settings (search engine, download
+  folder): internal pages are Velair's own code, and the keys that load code are refused;
+- phishing protection is still the local lists of D044; a real-time service needs a key that
+  cannot ship in an open-source binary, hence a relay server.
+The patch on electron-chrome-extensions makes a version bump of that library fail to install until
+the patch is redone or the check exists upstream: intended.

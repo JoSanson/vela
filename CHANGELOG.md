@@ -6,9 +6,20 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-12-15
+
 ### Fixed
 
 - The sidebar shown by hovering the left edge closed as soon as an extension's popup or a context menu opened from it.
+
+### Security
+
+- A review of the browser's internals closed several weaknesses: an extension needs the cookies permission to read cookies, and its install prompt says it can read the open tabs; a certificate exception covers one site only; warning pages can no longer be forged to bypass a protection; links chosen by a page or an extension cannot open internal pages or local files; "always open" for another application is remembered per site; more download types are held before opening; imported site scripts arrive switched off.
+- The window's own interface is served from the internal scheme instead of local files, which closes the last Electron fuse left open in 0.5.7.
+
+### Changed
+
+- Saved passwords use the asynchronous system key store, required by the next Electron version. Nothing changes for existing passwords.
 
 ## [0.5.8] - 2026-12-15
 
