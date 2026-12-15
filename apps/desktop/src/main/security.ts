@@ -29,9 +29,8 @@ export type PermissionDecider = (
 let decider: PermissionDecider = () => Promise.resolve('deny');
 
 /**
- * Since Electron 45 a screen capture goes through the permission handler and then the display
- * media handler. The answer to the first is kept for the second, so "allow, don't remember" is
- * one prompt, not two. Up to Electron 44 only the display media handler runs and this stays empty.
+ * A screen capture goes through the permission handler and then the display media handler. The
+ * answer to the first is kept for the second, so "allow, don't remember" is one prompt, not two.
  */
 const captureAllowed = new Set<string>();
 
@@ -45,9 +44,19 @@ export function hardenSession(ses: Session): void {
     if (ALWAYS_DENY.has(permission)) return callback(false);
     const origin = safeOrigin(details.requestingUrl || wc?.getURL() || '');
     if (!origin || !wc) return callback(false);
+    const mediaTypes = (details as { mediaTypes?: string[] }).mediaTypes;
+    // Up to Electron 44 a screen capture arrives as 'media' with no media type, from 45 as
+    // 'display-capture'. Neither is a camera or microphone request.
+    if (permission === 'display-capture' || (permission === 'media' && mediaTypes?.length === 0)) {
+      void decider(origin, 'display-capture', wc.id).then((d) => {
+        if (d === 'allow') captureAllowed.add(`${wc.id}|${origin}`);
+        callback(d === 'allow');
+      });
+      return;
+    }
     if (permission === 'media') {
       // A call asking for both gets one combined prompt; a mic-only request never grants the camera.
-      const types = (details as { mediaTypes?: string[] }).mediaTypes ?? ['audio', 'video'];
+      const types = mediaTypes ?? ['audio', 'video'];
       const video = types.includes('video');
       const kind = video && types.includes('audio') ? 'media' : video ? 'camera' : 'microphone';
       void decider(origin, kind, wc.id).then(async (d) =>
@@ -55,10 +64,7 @@ export function hardenSession(ses: Session): void {
       );
       return;
     }
-    void decider(origin, permission, wc.id).then((d) => {
-      if (permission === 'display-capture' && d === 'allow') captureAllowed.add(`${wc.id}|${origin}`);
-      callback(d === 'allow');
-    });
+    void decider(origin, permission, wc.id).then((d) => callback(d === 'allow'));
   });
   // getDisplayMedia(): ask once per origin, then share the primary screen.
   ses.setDisplayMediaRequestHandler((request, callback) => {

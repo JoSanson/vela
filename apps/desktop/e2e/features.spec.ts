@@ -110,6 +110,7 @@ test.describe('permissions', () => {
     const overlay = await vela.overlay();
     const prompt = overlay.getByTestId('permission-prompt');
     await expect(prompt).toBeVisible();
+    await expect(prompt).not.toContainText('microphone');
     await prompt.getByRole('checkbox').uncheck();
     await overlay.getByTestId('permission-allow').click();
     await page.evaluate(() => (window as unknown as { shared: Promise<string> }).shared);
