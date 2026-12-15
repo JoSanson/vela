@@ -12,7 +12,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const changelog = join(root, 'CHANGELOG.md');
 const version = (process.argv[2] ?? '').replace(/^v/, '');
 
-if (!version) {
+// The version ends up in a RegExp: nothing but a semver gets there.
+if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(version)) {
   console.error('usage: release-notes.mjs <version>');
   process.exit(2);
 }
