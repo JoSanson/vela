@@ -10,7 +10,7 @@ All notable changes to Velair are documented here. The format follows
 
 ### Changed
 
-- Vela is now Velair. Your Spaces, tabs, history and settings are carried over on first launch.
+- Vela is now Velair. Your existing profile (Spaces, tabs, history, settings) is kept.
 
 ### Security
 
