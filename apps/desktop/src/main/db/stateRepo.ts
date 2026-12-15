@@ -1,4 +1,4 @@
-import { upgradeTab, upgradeUrl } from '../legacy';
+import { upgradeArchived, upgradeTab } from '../legacy';
 import {
   createDefaultState,
   isEphemeralSpace,
@@ -67,7 +67,7 @@ export class StateRepo {
       data: string;
     }[]) {
       const a = parseRow<ArchivedTab>(r.data, 'archive');
-      if (a?.id && typeof a.url === 'string') archive.push({ ...a, url: upgradeUrl(a.url) });
+      if (a?.id && typeof a.url === 'string') archive.push(upgradeArchived(a));
     }
     const atcRules: AtcRule[] = [];
     for (const r of db.prepare('SELECT data FROM atc_rules ORDER BY position').all() as { data: string }[]) {

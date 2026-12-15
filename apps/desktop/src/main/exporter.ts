@@ -1,4 +1,4 @@
-import { upgradeTab, upgradeUrl } from './legacy';
+import { upgradeArchived, upgradeTab, upgradeUrl } from './legacy';
 import {
   createDefaultState,
   foldInstances,
@@ -82,7 +82,7 @@ export function sanitizeImported(input: CoreState): CoreState {
     favorites: input.favorites.filter((id) => id in tabs),
     mru: input.mru.filter((id) => id in tabs),
     archive: input.archive
-      .map((a) => ({ ...a, url: upgradeUrl(a.url) }))
+      .map(upgradeArchived)
       .filter((a) => SAFE_URL.test(a.url))
       .slice(0, 5000),
   };
