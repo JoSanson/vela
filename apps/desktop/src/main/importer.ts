@@ -500,7 +500,7 @@ async function importChromiumPasswords(ctx: AppContext, files: SecretFiles[], ke
           )
           .all() as ChromiumLoginRow[],
     );
-    n += ctx.credentials.importMany(loginsToCredentials(rows, key, Date.now()));
+    n += await ctx.credentials.importMany(loginsToCredentials(rows, key, Date.now()));
   }
   return n;
 }

@@ -42,8 +42,9 @@ export class CredentialsManager {
     private readonly isPrivateTab: (tabId: Id) => boolean,
   ) {}
 
-  get available(): boolean {
-    return safeStorage.isEncryptionAvailable();
+  // safeStorage's synchronous methods are deprecated in Electron 45 and go away in 46.
+  available(): Promise<boolean> {
+    return safeStorage.isAsyncEncryptionAvailable();
   }
 
   list(query = ''): CredentialSummary[] {
@@ -68,12 +69,18 @@ export class CredentialsManager {
     return this.list().filter((c) => c.origin === origin);
   }
 
-  reveal(id: string): string | null {
+  async reveal(id: string): Promise<string | null> {
     const row = this.db.prepare('SELECT secret FROM credentials WHERE id = ?').get(id) as
       Pick<Row, 'secret'> | undefined;
     if (!row) return null;
     try {
-      return safeStorage.decryptString(row.secret);
+      const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(row.secret);
+      // The OS key was rotated: store the secret again under the current one.
+      if (shouldReEncrypt) {
+        const secret = await safeStorage.encryptStringAsync(result);
+        this.db.prepare('UPDATE credentials SET secret = ? WHERE id = ?').run(secret, id);
+      }
+      return result;
     } catch {
       return null;
     }
@@ -104,8 +111,11 @@ export class CredentialsManager {
   }
 
   /** Bulk insert from another browser; existing (origin, username) pairs are updated. */
-  importMany(items: { origin: string; username: string; password: string; updatedAt: number }[]): number {
-    if (!this.available) return 0;
+  async importMany(
+    items: { origin: string; username: string; password: string; updatedAt: number }[],
+  ): Promise<number> {
+    if (!(await this.available())) return 0;
+    const secrets = await Promise.all(items.map((r) => safeStorage.encryptStringAsync(r.password)));
     const stmt = this.db.prepare(
       `INSERT INTO credentials (id, origin, username, secret, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?)
@@ -113,26 +123,19 @@ export class CredentialsManager {
     );
     let n = 0;
     const run = this.db.transaction((rows: typeof items) => {
-      for (const r of rows) {
-        stmt.run(
-          crypto.randomUUID(),
-          r.origin,
-          r.username,
-          safeStorage.encryptString(r.password),
-          r.updatedAt,
-          r.updatedAt,
-        );
+      rows.forEach((r, i) => {
+        stmt.run(crypto.randomUUID(), r.origin, r.username, secrets[i], r.updatedAt, r.updatedAt);
         n++;
-      }
+      });
     });
     run(items);
     return n;
   }
 
-  private save(origin: string, username: string, password: string): void {
-    if (!this.available) return;
+  private async save(origin: string, username: string, password: string): Promise<void> {
+    if (!(await this.available())) return;
     const now = Date.now();
-    const secret = safeStorage.encryptString(password);
+    const secret = await safeStorage.encryptStringAsync(password);
     this.db
       .prepare(
         `INSERT INTO credentials (id, origin, username, secret, created_at, updated_at)
@@ -205,35 +208,37 @@ export class CredentialsManager {
    * not closed here: closing it hands focus back to the page, and the field must already hold the
    * value by then or its focus event would open the popover again. The page reports once filled.
    */
-  fill(tabId: Id, id: string): void {
+  async fill(tabId: Id, id: string): Promise<void> {
     const wc = this.tabs.webContents(tabId);
-    const row = this.db.prepare('SELECT origin, username, secret FROM credentials WHERE id = ?').get(id) as
-      Pick<Row, 'origin' | 'username' | 'secret'> | undefined;
+    const row = this.db.prepare('SELECT origin, username FROM credentials WHERE id = ?').get(id) as
+      Pick<Row, 'origin' | 'username'> | undefined;
     if (!wc || !row) return;
+    const password = await this.reveal(id);
+    if (password === null || wc.isDestroyed()) return;
     let origin: string;
     try {
       origin = new URL(wc.getURL()).origin;
     } catch {
       return;
     }
-    // The page may have navigated since the popover opened: never type a secret into another origin.
+    // The page may have navigated since the popover opened, or while the secret was being
+    // decrypted: never type a secret into another origin. Checked last, with nothing awaited after.
     if (origin !== row.origin) return;
-    const password = this.reveal(id);
-    if (password === null) return;
     this.db.prepare('UPDATE credentials SET last_used_at = ? WHERE id = ?').run(Date.now(), id);
     emit(wc, 'credentials/fill', { username: row.username, password });
   }
 
   /** A form with a password was submitted: offer to save (or update) after the page settles. */
-  onSubmitted(wc: WebContents, origin: string, username: string, password: string): void {
+  async onSubmitted(wc: WebContents, origin: string, username: string, password: string): Promise<void> {
     const tabId = this.tabs.tabIdOf(wc);
-    if (!tabId || !password || !this.available || this.isNever(origin) || this.isPrivateTab(tabId)) return;
+    if (!tabId || !password || this.isNever(origin) || this.isPrivateTab(tabId)) return;
+    if (!(await this.available())) return;
     const existing = this.db
       .prepare('SELECT id, secret FROM credentials WHERE origin = ? AND username = ?')
       .get(origin, username) as Pick<Row, 'id' | 'secret'> | undefined;
     if (existing) {
       try {
-        if (safeStorage.decryptString(existing.secret) === password) return;
+        if ((await safeStorage.decryptStringAsync(existing.secret)).result === password) return;
       } catch {
         /* undecryptable: treat as update */
       }
@@ -262,11 +267,11 @@ export class CredentialsManager {
     if (ov) emit(ov, 'credentials/savePrompt', prompt);
   }
 
-  respond(id: string, action: 'save' | 'never' | 'dismiss'): void {
+  async respond(id: string, action: 'save' | 'never' | 'dismiss'): Promise<void> {
     const p = this.pending.get(id);
     this.pending.delete(id);
     if (!p) return;
-    if (action === 'save') this.save(p.prompt.origin, p.prompt.username, p.password);
+    if (action === 'save') await this.save(p.prompt.origin, p.prompt.username, p.password);
     if (action === 'never') this.setNever(p.prompt.origin, true);
     if (this.overlay.current.kind === 'savePassword') this.overlay.hide();
   }
