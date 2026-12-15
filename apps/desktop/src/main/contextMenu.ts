@@ -233,7 +233,7 @@ export function showSidebarMenu(
   if (template.length === 0) return;
   const win = ctx.windows.main?.win;
   if (!win) return;
-  Menu.buildFromTemplate(template).popup({ window: win });
+  Menu.buildFromTemplate(template).popup({ window: win, callback: ctx.overlay.sidebarHold.hold() });
   void wc;
 }
 

@@ -6,6 +6,10 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The sidebar shown by hovering the left edge closed as soon as an extension's popup or a context menu opened from it.
+
 ## [0.5.8] - 2026-12-15
 
 ### Fixed
