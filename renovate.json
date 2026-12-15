@@ -13,19 +13,9 @@
   },
   "packageRules": [
     {
-      "description": "Electron = Chromium: highest priority, any time, no limits, same commit message as engine-watch.yml so engine-release.yml picks it up after the squash merge.",
+      "description": "Electron = Chromium: owned by engine-watch.yml (bump, CI, merge, tag, release in one run). Two bots on the same pin only produced duplicate PRs.",
       "matchPackageNames": ["electron"],
-      "groupName": "electron",
-      "labels": ["engine"],
-      "prPriority": 10,
-      "automerge": true,
-      "schedule": ["at any time"],
-      "prConcurrentLimit": 0,
-      "prHourlyLimit": 0,
-      "commitMessagePrefix": "chore(engine):",
-      "commitMessageAction": "bump",
-      "commitMessageTopic": "electron",
-      "commitMessageExtra": "to {{{newVersion}}}"
+      "enabled": false
     },
     {
       "description": "Minor/patch of runtime dependencies: automerge once CI is green.",

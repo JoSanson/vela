@@ -1,23 +1,25 @@
-# Engine watch — keeps Chromium (via Electron) up to date in < 24 h.
+# Engine watch — keeps Chromium (via Electron) patched, from npm to the users' machines.
 #
-#   every 6 h ──► check: `npm view electron version` vs the exact pin in apps/desktop/package.json
-#                  │ newer?
+#   every 6 h ──► newer stable Electron in the pinned major?
+#                  │ yes
 #                  ▼
-#                 branch engine/electron-<ver> ─► pnpm add -D -E electron@<ver> ─► commit ─► push
-#                  ─► PR labelled `engine` ─► `gh pr merge --auto --squash`
-#                  │
-#                  ▼ (CI green + branch protection satisfied)  → squash-merged into main
-#                  ▼ engine-release.yml bumps the app patch version, tags → release.yml ships it
-#                  ▼ (CI red)  → report-failure job below opens "Electron <ver> bump failed"
+#                 branch engine/electron-<ver>: electron pin + app patch version + changelog
+#                 PR labelled `engine`  ─►  ci.yml on the branch (dispatched, awaited)
+#                  │ green                                   │ red (after one retry)
+#                  ▼                                         ▼
+#                 squash-merge ─► tag vX.Y.Z ─► release.yml  issue "Engine pipeline failed"
+#                 (dispatched, awaited) ─► release assets checked
 #
-# Token: PRs/branches created with GITHUB_TOKEN never trigger `pull_request` workflows, so CI
-# would not run on the PR and auto-merge would wait forever. Set the repo secret
-# ENGINE_WATCH_TOKEN (fine-grained PAT: contents + pull-requests + workflows + issues write).
-# Without it we fall back to GITHUB_TOKEN and explicitly dispatch ci.yml on the branch; the
-# check runs land on the same commit SHA, which is what branch protection looks at.
+# One job, start to finish, on GITHUB_TOKEN alone. Nothing here waits for an event: merges, tags
+# and branches made with GITHUB_TOKEN never start other workflows, which is how the previous
+# three-workflow chain stopped releasing without anyone noticing. No PAT to create or to expire.
 #
-# Renovate also watches `electron` (renovate.json) with the same commit message, so both paths
-# feed engine-release.yml; this workflow skips when an `engine` PR for that version is open.
+# A newer *major* never lands on its own (new Chromium major: review the breaking changes). The
+# run keeps patching the pinned major, opens one issue to say a major is waiting, and
+# `gh workflow run engine-watch.yml -f allow_major=true` sends it through the same pipeline.
+#
+# Each run starts by finishing what an earlier one left behind: an engine bump merged but not
+# tagged, or tagged but not released.
 name: Engine watch
 
 on:
@@ -25,13 +27,15 @@ on:
     - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
+      allow_major:
+        description: 'Move to the newest Electron major (after reading its breaking changes).'
+        required: false
+        type: boolean
+        default: false
       force_version:
-        description: 'Pretend this exact Electron version (x.y.z) is the latest — for testing the pipeline.'
+        description: 'Pretend this exact Electron version (x.y.z) is the target — to test the pipeline.'
         required: false
         type: string
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
 
 permissions:
   contents: write
@@ -43,20 +47,22 @@ concurrency:
   group: engine-watch
   cancel-in-progress: false
 
+env:
+  GH_TOKEN: ${{ github.token }}
+  FAILURE_TITLE: Engine pipeline failed
+  MAJOR_TITLE_SUFFIX: is available (major upgrade)
+
 jobs:
-  check:
-    name: check & bump
-    if: github.event_name != 'workflow_run'
+  engine:
+    name: check, bump, release
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      GH_TOKEN: ${{ secrets.ENGINE_WATCH_TOKEN || secrets.GITHUB_TOKEN }}
-      HAS_PAT: ${{ secrets.ENGINE_WATCH_TOKEN != '' }}
+    # CI (≤ 45 min) + release (≤ 60 min), each possibly retried once.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
-          token: ${{ secrets.ENGINE_WATCH_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
 
@@ -68,69 +74,143 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - name: Compare pinned vs latest Electron
-        id: check
+      - name: Finish an engine release left halfway
         run: |
-          if [ -n "${{ inputs.force_version }}" ]; then
-            node scripts/engine-check.mjs --force "${{ inputs.force_version }}"
-          else
-            node scripts/engine-check.mjs
+          echo "STAGE=finishing the previous engine release" >> "$GITHUB_ENV"
+          VERSION=$(node -p "require('./apps/desktop/package.json').version")
+          TAG="v$VERSION"
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "$TAG is released."
+            exit 0
           fi
+          SHA=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)
+          if [ -z "$SHA" ]; then
+            # Only an engine bump is ours to tag: a version a human wrote is theirs to release.
+            read -r SHA SUBJECT < <(git log -1 -S"\"version\": \"$VERSION\"" --format='%H %s' -- apps/desktop/package.json) || true
+            case "$SUBJECT" in
+              'chore(engine): bump electron'*) ;;
+              *)
+                echo "$TAG is not released, and was not set by an engine bump: leaving it to its author."
+                exit 0
+                ;;
+            esac
+            echo "::notice::$TAG was merged but never tagged — tagging $SHA"
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" --silent
+          fi
+          echo "::notice::$TAG was never released — releasing it now"
+          scripts/gh-run-wait.sh release.yml "$TAG" "$SHA" "tag=$TAG"
+
+      - name: Compare the pinned Electron with npm
+        id: check
+        env:
+          FORCE: ${{ inputs.force_version }}
+          ALLOW_MAJOR: ${{ inputs.allow_major }}
+        run: |
+          echo "STAGE=comparing versions" >> "$GITHUB_ENV"
+          ARGS=()
+          [ "$ALLOW_MAJOR" = "true" ] && ARGS+=(--major)
+          [ -n "$FORCE" ] && ARGS+=(--force "$FORCE")
+          node scripts/engine-check.mjs "${ARGS[@]}"
+
+      - name: Say when a newer major is waiting
+        env:
+          CURRENT: ${{ steps.check.outputs.current }}
+          LATEST: ${{ steps.check.outputs.latest }}
+          AVAILABLE: ${{ steps.check.outputs.major_available }}
+          EOL: ${{ steps.check.outputs.eol }}
+        run: |
+          OPEN=$(gh issue list --state open --label engine --json number,title \
+            --jq "[.[] | select(.title | endswith(\"$MAJOR_TITLE_SUFFIX\"))]")
+          MAJOR="${LATEST%%.*}"
+          TITLE="Electron $MAJOR $MAJOR_TITLE_SUFFIX"
+          [ "$EOL" = "true" ] && TITLE="Electron ${CURRENT%%.*} no longer gets security fixes: $TITLE"
+          # Close notices that no longer say the truth (landed, or a newer major since).
+          [ "$AVAILABLE" = "true" ] || TITLE=""
+          for old in $(echo "$OPEN" | jq -r --arg t "$TITLE" '.[] | select(.title != $t) | .number'); do
+            gh issue close "$old" --comment "Out of date."
+          done
+          [ "$AVAILABLE" = "true" ] || exit 0
+          [ "$(echo "$OPEN" | jq --arg t "$TITLE" '[.[] | select(.title == $t)] | length')" = "0" ] || exit 0
+          gh label create engine --color 7057ff --description "Electron / Chromium engine bump" --force
+          cat > body.md <<EOF
+          Vela is pinned to Electron **$CURRENT**; Electron **$LATEST** is the newest stable.
+
+          The engine pipeline keeps patching the ${CURRENT%%.*}.x line on its own. Moving to a new
+          major (a new Chromium major) waits for someone to read the breaking changes:
+          https://www.electronjs.org/docs/latest/breaking-changes
+
+          When ready, send it through the same pipeline (CI, merge, tag, release):
+
+          \`\`\`
+          gh workflow run engine-watch.yml -f allow_major=true
+          \`\`\`
+
+          Electron supports its three newest majors.
+          EOF
+          gh issue create --title "$TITLE" --label engine --body-file body.md
 
       - name: Up to date
         if: steps.check.outputs.update != 'true'
-        run: echo "Electron ${{ steps.check.outputs.current }} is the latest stable — nothing to do."
+        run: echo "Electron ${{ steps.check.outputs.current }} is the newest stable of its major — nothing to do."
 
-      - name: Skip if an engine PR for this version is already open
+      - name: Was this exact bump already tried on this main?
         if: steps.check.outputs.update == 'true'
-        id: existing
+        id: tried
         env:
-          VER: ${{ steps.check.outputs.latest }}
+          VER: ${{ steps.check.outputs.target }}
         run: |
-          OPEN=$(gh pr list --state open --label engine --json title,headRefName \
-            --jq "[.[] | select(.headRefName == \"engine/electron-$VER\" or (.title | contains(\"$VER\")))] | length")
-          if [ "$OPEN" != "0" ]; then
-            echo "::notice::an open engine PR for Electron $VER already exists — skipping"
+          # A scheduled run does not repeat a bump whose CI failed until main moves or a newer
+          # Electron ships. A manual run always tries again.
+          [ "$GITHUB_EVENT_NAME" = "schedule" ] || exit 0
+          BRANCH="engine/electron-$VER"
+          git fetch -q origin "$BRANCH" 2>/dev/null || exit 0
+          git merge-base --is-ancestor origin/main FETCH_HEAD || exit 0
+          LAST=$(gh run list --workflow ci.yml --commit "$(git rev-parse FETCH_HEAD)" --event workflow_dispatch \
+            --limit 1 --json conclusion --jq '.[0].conclusion // empty')
+          if [ "$LAST" = "failure" ]; then
+            echo "::notice::Electron $VER already failed CI on this main — waiting for a fix or a newer Electron"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Bump electron pin (updates pnpm-lock.yaml)
-        if: steps.check.outputs.update == 'true' && steps.existing.outputs.skip != 'true'
-        env:
-          VER: ${{ steps.check.outputs.latest }}
-        # --ignore-scripts: no need to download the Electron binary or rebuild better-sqlite3 here,
-        # CI on the PR does the real install.
-        run: |
-          pnpm --filter @vela/desktop add -D -E "electron@$VER" --ignore-scripts
-          node -e "const v=require('./apps/desktop/package.json').devDependencies.electron; if (v!==process.env.VER) { console.error('pin not updated: '+v); process.exit(1) }"
-          git status --short
-
-      - name: Commit, push, open PR
-        if: steps.check.outputs.update == 'true' && steps.existing.outputs.skip != 'true'
+      - name: Bump the engine on a branch, open the PR
+        if: steps.check.outputs.update == 'true' && steps.tried.outputs.skip != 'true'
         id: pr
         env:
-          VER: ${{ steps.check.outputs.latest }}
+          VER: ${{ steps.check.outputs.target }}
           PREV: ${{ steps.check.outputs.current }}
           CHROMIUM: ${{ steps.check.outputs.chromium }}
           NODE: ${{ steps.check.outputs.node }}
           MAJOR: ${{ steps.check.outputs.major }}
-          FORCED: ${{ inputs.force_version != '' }}
         run: |
+          echo "STAGE=bumping Electron to $VER" >> "$GITHUB_ENV"
           BRANCH="engine/electron-$VER"
-          # The commit title is what engine-release.yml matches after the squash merge — keep it
-          # in sync with the `contains()` filter there and with renovate.json.
           TITLE="chore(engine): bump electron to $VER"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add apps/desktop/package.json pnpm-lock.yaml
-          git commit -m "$TITLE" -m "Electron $PREV → $VER (Chromium $CHROMIUM, Node $NODE)"
-          git push --force-with-lease origin "HEAD:$BRANCH"
+          git checkout -q -B "$BRANCH" origin/main
+
+          # --ignore-scripts: no need to download the Electron binary or rebuild better-sqlite3
+          # here, CI on the branch does the real install.
+          pnpm --filter @vela/desktop add -D -E "electron@$VER" --ignore-scripts
+          node -e "const v=require('./apps/desktop/package.json').devDependencies.electron; if (v!==process.env.VER) { console.error('pin not updated: '+v); process.exit(1) }"
+
+          # The app version travels with the bump: after the merge there is nothing left to push to
+          # main, only a tag to put on the merge commit.
+          node scripts/changelog-add.mjs Security "Engine updated to Electron $VER (Chromium $CHROMIUM)."
+          NEW=$(node scripts/bump-version.mjs patch)
+          TAG="v$NEW"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::tag $TAG already exists"
+            exit 1
+          fi
+
+          git add apps/desktop/package.json package.json pnpm-lock.yaml CHANGELOG.md
+          git commit -q -m "$TITLE" -m "Electron $PREV → $VER (Chromium $CHROMIUM, Node $NODE). Vela $TAG."
+          git push -q --force origin "HEAD:refs/heads/$BRANCH"
 
           gh label create engine --color 7057ff --description "Electron / Chromium engine bump" --force
-
-          cat > pr-body.md <<EOF
+          cat > body.md <<EOF
           Automated engine bump by \`engine-watch.yml\`.
 
           | | Version |
@@ -138,101 +218,105 @@ jobs:
           | Electron | **$VER** (was $PREV) |
           | Chromium | $CHROMIUM |
           | Node | $NODE |
+          | Vela | $TAG |
 
           - Release notes: https://releases.electronjs.org/release/v$VER
-          $( [ "$MAJOR" = "true" ] && echo "- **Major Electron bump: auto-merge is off, review the Electron breaking changes before merging.**" || echo "- Auto-merge (squash) is enabled: merges as soon as \`quality\`, \`e2e\` and \`build\` are green." )
-          - On merge, \`engine-release.yml\` bumps the app patch version, tags it and \`release.yml\` ships it.
-          $( [ "$FORCED" = "true" ] && echo "- **Forced via workflow_dispatch (force_version) — test run.**" )
+          - The workflow run that opened this PR runs CI on the branch, merges when it is green,
+            tags $TAG and publishes the release. Nothing to do here unless it fails.
+          $( [ "$MAJOR" = "true" ] && echo "- **Major Electron bump**, requested with \`allow_major\`." )
           EOF
 
-          URL=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file pr-body.md --label engine)
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
-          echo "::notice::opened $URL"
-
-      - name: Enable auto-merge (squash)
-        # Majors (new Chromium) wait for a human: the PR is opened, CI runs, nobody merges it automatically.
-        if: steps.pr.outputs.url != '' && steps.check.outputs.major != 'true'
-        # Fails when "Allow auto-merge" is off in repo settings or branch protection has no
-        # required checks — the PR still exists, so only warn.
-        run: gh pr merge --auto --squash "${{ steps.pr.outputs.url }}" || echo "::warning::could not enable auto-merge — enable it in Settings ▸ General and add required checks (see RELEASING.md)"
-
-      - name: Trigger CI on the branch (GITHUB_TOKEN fallback)
-        if: steps.pr.outputs.url != ''
-        run: |
-          if [ "$HAS_PAT" = "true" ]; then
-            echo "PAT in use — the pull_request event already triggered CI."
+          NUMBER=$(gh pr list --state open --head "$BRANCH" --json number --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh pr edit "$NUMBER" --title "$TITLE" --body-file body.md
           else
-            echo "::warning::ENGINE_WATCH_TOKEN not set — dispatching ci.yml manually on ${{ steps.pr.outputs.branch }}"
-            gh workflow run ci.yml --ref "${{ steps.pr.outputs.branch }}"
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file body.md --label engine
+            NUMBER=$(gh pr list --state open --head "$BRANCH" --json number --jq '.[0].number')
           fi
 
-  report-failure:
-    name: report failed engine PR
-    # Fires for every completed CI run; only acts on red runs of engine/* branches.
-    if: >-
-      github.event_name == 'workflow_run' &&
-      github.event.workflow_run.conclusion == 'failure' &&
-      startsWith(github.event.workflow_run.head_branch, 'engine/electron-')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/github-script@v8
-        with:
-          script: |
-            const run = context.payload.workflow_run;
-            const version = run.head_branch.replace('engine/electron-', '');
-            const title = `Electron ${version} bump failed`;
-            const label = 'engine';
+          # One engine PR at a time: older bumps are contained in this one.
+          for old in $(gh pr list --state open --label engine --json number,headRefName \
+            --jq ".[] | select(.headRefName != \"$BRANCH\") | .number"); do
+            gh pr close "$old" --delete-branch --comment "Superseded by #$NUMBER (Electron $VER)." || true
+          done
 
-            const { data: open } = await github.rest.issues.listForRepo({
-              ...context.repo, state: 'open', labels: label, per_page: 100,
-            });
-            const existing = open.find((i) => i.title === title);
+          {
+            echo "number=$NUMBER"
+            echo "branch=$BRANCH"
+            echo "sha=$(git rev-parse HEAD)"
+            echo "title=$TITLE"
+            echo "tag=$TAG"
+          } >> "$GITHUB_OUTPUT"
 
-            // Failed jobs + tail of their logs.
-            const { data: jobsData } = await github.rest.actions.listJobsForWorkflowRun({
-              ...context.repo, run_id: run.id, per_page: 100,
-            });
-            const failedJobs = jobsData.jobs.filter((j) => j.conclusion === 'failure');
-            const sections = [];
-            for (const job of failedJobs.slice(0, 4)) {
-              let tail = '(logs unavailable)';
-              try {
-                const res = await github.rest.actions.downloadJobLogsForWorkflowRun({ ...context.repo, job_id: job.id });
-                const text = typeof res.data === 'string' ? res.data : Buffer.from(res.data).toString('utf8');
-                tail = text.split('\n').slice(-100).join('\n').replace(/\u001b\[[0-9;]*m/g, '');
-              } catch (e) {
-                tail = `(could not fetch logs: ${e.message})`;
-              }
-              sections.push(`<details><summary>${job.name} — last 100 log lines</summary>\n\n\`\`\`\n${tail}\n\`\`\`\n\n</details>`);
-            }
+      - name: CI on the branch
+        if: steps.pr.outputs.number != ''
+        run: |
+          echo "STAGE=CI on ${{ steps.pr.outputs.branch }}" >> "$GITHUB_ENV"
+          scripts/gh-run-wait.sh ci.yml "${{ steps.pr.outputs.branch }}" "${{ steps.pr.outputs.sha }}"
 
-            const prs = run.pull_requests?.map((p) => `#${p.number}`).join(', ');
-            const body = [
-              `CI failed on the automated Electron **${version}** bump (branch \`${run.head_branch}\`).`,
-              '',
-              `- Run: ${run.html_url}`,
-              `- Commit: ${run.head_sha}`,
-              prs ? `- PR: ${prs}` : `- PR: see branch \`${run.head_branch}\``,
-              `- Failed jobs: ${failedJobs.map((j) => `\`${j.name}\``).join(', ') || 'unknown'}`,
-              '',
-              'Auto-merge is blocked until CI is green. Fix on the branch or close the PR; the next',
-              'Electron release will open a new one.',
-              '',
-              ...sections,
-            ].join('\n');
+      - name: Merge, tag
+        if: steps.pr.outputs.number != ''
+        id: land
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+          TAG: ${{ steps.pr.outputs.tag }}
+        run: |
+          echo "STAGE=merging #$NUMBER" >> "$GITHUB_ENV"
+          gh pr merge "$NUMBER" --squash --match-head-commit "${{ steps.pr.outputs.sha }}" \
+            --subject "${{ steps.pr.outputs.title }} (#$NUMBER)"
+          MERGED=$(gh pr view "$NUMBER" --json mergeCommit --jq .mergeCommit.oid)
+          echo "STAGE=tagging $TAG" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$MERGED" --silent
+          echo "sha=$MERGED" >> "$GITHUB_OUTPUT"
+          echo "::notice::merged #$NUMBER as $MERGED, tagged $TAG"
 
-            if (existing) {
-              await github.rest.issues.createComment({
-                ...context.repo, issue_number: existing.number, body: `Failed again.\n\n${body}`,
-              });
-              return;
-            }
-            try {
-              await github.rest.issues.createLabel({ ...context.repo, name: label, color: '7057ff', description: 'Electron / Chromium engine bump' });
-            } catch (e) {
-              if (e.status !== 422) throw e;
-            }
-            const { data: issue } = await github.rest.issues.create({ ...context.repo, title, body, labels: [label] });
-            core.notice(`opened ${issue.html_url}`);
+      - name: Release
+        if: steps.land.outputs.sha != ''
+        env:
+          TAG: ${{ steps.pr.outputs.tag }}
+        run: |
+          echo "STAGE=releasing $TAG" >> "$GITHUB_ENV"
+          scripts/gh-run-wait.sh release.yml "$TAG" "${{ steps.land.outputs.sha }}" "tag=$TAG"
+          echo "STAGE=checking the assets of $TAG" >> "$GITHUB_ENV"
+          # What electron-updater reads: without these two files nobody gets the update.
+          ASSETS=$(gh release view "$TAG" --json assets,isDraft --jq 'if .isDraft then "" else [.assets[].name] | join(" ") end')
+          for need in latest.yml latest-mac.yml; do
+            case " $ASSETS " in
+              *" $need "*) ;;
+              *)
+                echo "::error::release $TAG is missing $need (or is still a draft)"
+                exit 1
+                ;;
+            esac
+          done
+          echo "::notice::Vela $TAG is released with Electron ${{ steps.check.outputs.target }}"
+
+      - name: Report a failure
+        if: failure()
+        run: |
+          RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          {
+            echo "The engine pipeline stopped while **${STAGE:-starting}**."
+            echo
+            echo "- Pipeline run: $RUN"
+            [ -n "${LAST_RUN_URL:-}" ] && echo "- Run it was waiting for: $LAST_RUN_URL"
+            echo "- Electron: ${{ steps.check.outputs.current }} → ${{ steps.check.outputs.target }}"
+            echo
+            echo "Scheduled runs retry by themselves when \`main\` moves or a newer Electron ships;"
+            echo "\`gh workflow run engine-watch.yml\` retries now. This issue closes on the next success."
+          } > body.md
+          gh label create engine --color 7057ff --description "Electron / Chromium engine bump" --force
+          NUMBER=$(gh issue list --state open --label engine --json number,title \
+            --jq "[.[] | select(.title == \"$FAILURE_TITLE\")][0].number // empty")
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body-file body.md
+          else
+            gh issue create --title "$FAILURE_TITLE" --label engine --body-file body.md
+          fi
+
+      - name: Close the failure report once the pipeline is healthy
+        if: success() && steps.tried.outputs.skip != 'true'
+        run: |
+          NUMBER=$(gh issue list --state open --label engine --json number,title \
+            --jq "[.[] | select(.title == \"$FAILURE_TITLE\")][0].number // empty")
+          [ -z "$NUMBER" ] || gh issue close "$NUMBER" --comment "Healthy again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
