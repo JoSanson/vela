@@ -8,7 +8,7 @@
 // a file whose sha512 differs. A name that changed on upload, or two builds of the same file,
 // gives a release that looks complete and updates nobody.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = process.argv[2];
@@ -19,12 +19,13 @@ if (!dir) {
 
 const errors = [];
 for (const feed of ['latest.yml', 'latest-mac.yml']) {
-  const file = join(dir, feed);
-  if (!existsSync(file)) {
+  let doc;
+  try {
+    doc = readFileSync(join(dir, feed), 'utf8');
+  } catch {
     errors.push(`${feed}: missing`);
     continue;
   }
-  const doc = readFileSync(file, 'utf8');
   const entries = [...doc.matchAll(/^ {2}- url: (.+)\n {4}sha512: (.+)\n {4}size: (\d+)$/gm)].map(
     ([, url, sha512, size]) => ({ url: url.trim(), sha512: sha512.trim(), size: Number(size) }),
   );
@@ -34,13 +35,15 @@ for (const feed of ['latest.yml', 'latest-mac.yml']) {
   for (const { url, sha512, size } of entries) {
     if (seen.has(url)) errors.push(`${feed}: ${url} is listed twice`);
     seen.add(url);
-    const asset = join(dir, url);
-    if (!existsSync(asset)) {
+    let bytes;
+    try {
+      bytes = readFileSync(join(dir, url));
+    } catch {
       errors.push(`${feed}: ${url} is not among the assets`);
       continue;
     }
-    if (statSync(asset).size !== size) errors.push(`${feed}: ${url} size differs from the asset`);
-    const actual = createHash('sha512').update(readFileSync(asset)).digest('base64');
+    if (bytes.length !== size) errors.push(`${feed}: ${url} size differs from the asset`);
+    const actual = createHash('sha512').update(bytes).digest('base64');
     if (actual !== sha512) errors.push(`${feed}: ${url} sha512 differs from the asset`);
   }
 
