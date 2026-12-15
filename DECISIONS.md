@@ -418,3 +418,26 @@ Desktop access the first time thumbnails load (chosen by the user over downloads
 are Quick Look (`nativeImage.createThumbnailFromPath`), loaded only as tiles near the viewport. Main
 only opens, previews or drags paths it listed itself. The tab views are hidden (`setVisible`) while
 the Library shows, so the shell draws it over the whole window without a second view.
+
+## D043 — The engine pipeline is one job that waits, on GITHUB_TOKEN alone
+Two months in, the automation had shipped nothing: engine bumps merged with `GITHUB_TOKEN` never
+fired the `push` workflow that tags and releases, auto-merge with no required checks merged red
+PRs in seconds, and once Electron 45 existed every bump counted as a major and waited for a human,
+so 44.x security fixes stopped as well. Nothing reported any of it.
+Choice: `engine-watch.yml` does the whole path in one job (bump pin and app version on a branch,
+dispatch CI and wait, squash-merge, tag, dispatch the release and wait, check the updater files are
+on the release) and opens one issue when a step fails. It follows the pinned major; a newer major
+is announced in an issue and lands through the same job with `allow_major`. Each run first finishes
+a release left halfway. `main` requires the CI checks. Renovate leaves `electron` alone.
+Why not the PAT the first design recommended: it expires, and the failure mode of an expired
+token is the one we just had, silence. Cost: an idle ubuntu runner for the length of CI plus the
+release (free on a public repo).
+
+## D044 — Malware hosts come from malware-filter, and dead feeds are a CI failure
+abuse.ch put the URLhaus host file behind a per-user Auth-Key on 2026-10-21; the app parsed the
+410 page as an empty list and kept its last list for good. A key cannot ship in an open-source
+binary, so hosts come from malware-filter's keyless republication of URLhaus (every 12 h, GitLab
+Pages with a GitHub Pages mirror). OpenPhish is unchanged. Non-2xx answers are errors, and
+`audit.yml` fetches every list the app fetches, daily: a feed that moves opens an issue.
+Cost: one more party between URLhaus and the user, up to 12 h behind it.
+

@@ -27,18 +27,19 @@ Engine (Chromium) releases are fully automated — see [Engine pipeline](#engine
 | ------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`           | PR, push to `main`, `workflow_dispatch`         | `quality` (lint, typecheck, format, coverage), `e2e` (Playwright on macOS and Windows), `build` matrix (mac arm64/x64, win x64)               |
 | `.github/workflows/release.yml`      | tag `v*`, `workflow_dispatch` (`tag` input)     | verifies tag == package version, builds + signs on 3 runners, merges `latest-mac.yml`, publishes the GitHub Release                   |
-| `.github/workflows/engine-watch.yml` | every 6 h, `workflow_dispatch`, CI `workflow_run` | bumps Electron when a newer stable exists, opens an auto-merging PR; opens an issue when CI on that PR fails                           |
-| `.github/workflows/engine-release.yml` | push to `main`                                | when the merged commit is an engine bump: patch-bump, commit `chore(release): vX.Y.Z`, tag, push (→ release.yml)                        |
+| `.github/workflows/engine-watch.yml` | every 6 h, `workflow_dispatch`                 | newer Electron in the pinned major → branch + PR, CI, squash-merge, tag, release, all in one run; one issue when a step fails            |
 | `.github/workflows/codeql.yml`       | PR, push to `main`, daily                       | CodeQL `javascript-typescript`, security-and-quality queries                                                                          |
-| `.github/workflows/audit.yml`        | daily, `workflow_dispatch`                      | `pnpm audit --audit-level=high`; opens/updates/closes a single issue labelled `security`                                              |
-| `renovate.json`                      | Renovate app                                    | pins ranges, automerges minor/patch, Electron prioritised with the engine commit message                                              |
+| `.github/workflows/audit.yml`        | daily, `workflow_dispatch`                      | `pnpm audit` (high + critical) and a fetch of every protection list the app downloads; one `security` issue each                       |
+| `renovate.json`                      | Renovate app                                    | pins ranges, automerges minor/patch once CI is green; does not touch `electron` (engine-watch owns it)                                |
 
 Helper scripts (plain Node, no dependencies):
 
 | Script                          | Purpose                                                                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `scripts/bump-version.mjs`      | `<patch\|minor\|major\|x.y.z> [--dry-run]` — updates root + `apps/desktop` `package.json`, promotes CHANGELOG "Unreleased" |
-| `scripts/engine-check.mjs`      | `[--force x.y.z]` — pinned vs latest Electron, Chromium/Node versions from releases.electronjs.org                         |
+| `scripts/engine-check.mjs`      | `[--major] [--force x.y.z]` — pinned Electron vs the newest stable of its major (or of all), Chromium/Node versions        |
+| `scripts/gh-run-wait.sh`        | `<workflow> <ref> <sha> [k=v…]` — dispatches a workflow, waits for that run, retries failed jobs once, exits with its result |
+| `scripts/changelog-add.mjs`     | `<Section> <line>` — adds a line to the changelog's Unreleased section                                                    |
 | `scripts/merge-latest-mac.mjs`  | merges the arm64 and x64 `latest-mac.yml` into one file (electron-updater needs both entries)                              |
 | `scripts/release-notes.mjs`     | prints the CHANGELOG section for a version (empty when absent → generated notes only)                                      |
 
@@ -93,81 +94,68 @@ Notarization (`-c.mac.notarize=true`) is only enabled when the certificate **and
 ## Engine pipeline (Chromium up to date in < 24 h)
 
 ```
-engine-watch.yml (every 6 h)
-  npm view electron version > pin?  ──►  branch engine/electron-<ver>
-                                         pnpm --filter @vela/desktop add -D -E electron@<ver>
-                                         PR "chore(engine): bump electron to <ver>" [label engine]
-                                         gh pr merge --auto --squash
-          ┌──────────────────────────────────────┴──────────────────────────────┐
-   CI green → squash-merged into main                              CI red → issue "Electron <ver> bump failed"
-          │                                                                 (run link + last 100 log lines, no duplicates)
-   engine-release.yml (push to main, commit message matches)
-          scripts/bump-version.mjs patch → "chore(release): vX.Y.Z" → tag vX.Y.Z → push
-          │
-   release.yml → GitHub Release → auto-update
+engine-watch.yml (every 6 h), one job, GITHUB_TOKEN only
+  0. finish what an earlier run left: engine bump merged but not tagged, or tagged but not released
+  1. newest stable Electron of the pinned major > pin?
+  2. branch engine/electron-<ver>: electron pin + lockfile, app patch version, changelog line
+     PR "chore(engine): bump electron to <ver>" [label engine]; older engine PRs are closed
+  3. dispatch ci.yml on the branch and wait (failed jobs retried once)
+  4. squash-merge, tag vX.Y.Z on the merge commit
+  5. dispatch release.yml on the tag and wait
+  6. the release must be published and carry latest.yml + latest-mac.yml
+  any step red → issue "Engine pipeline failed" (one issue, closed by the next success)
 ```
 
-Renovate watches `electron` too (`renovate.json`): `prPriority: 10`, `schedule: at any time`, no
-PR limits, label `engine`, automerge, and the **same commit message** (`chore(engine): bump
-electron to X`), so a Renovate-merged bump also triggers `engine-release.yml`. `engine-watch`
-skips when an open `engine` PR already mentions the version, so the two never race.
+Why one job that dispatches and waits: a branch, a merge or a tag made with `GITHUB_TOKEN` does
+not start other workflows. The first version chained three workflows on events (PR → auto-merge →
+push → tag → release); the merges happened, the release workflow never started, and nothing said
+so. `workflow_dispatch` is the one event `GITHUB_TOKEN` can raise, and waiting for the run keeps
+success and failure in one place. No personal access token to create, scope or renew.
+
+A scheduled run does not retry a bump whose CI failed until `main` moves or a newer Electron
+ships; `gh workflow run engine-watch.yml` always retries.
+
+### Electron majors
+
+The pipeline follows the **pinned major**: 44.x fixes keep shipping while 45 exists. A newer major
+opens one issue, "Electron N is available (major upgrade)", and waits for someone to read
+[the breaking changes](https://www.electronjs.org/docs/latest/breaking-changes). Then:
+
+```bash
+gh workflow run engine-watch.yml -f allow_major=true   # same pipeline: CI, merge, tag, release
+```
+
+Electron supports its three newest majors; when the pinned one falls out, the issue title says so.
 
 ### Required repo settings (owner checklist)
 
-1. **Settings ▸ General ▸ Pull Requests**: enable **Allow auto-merge**, enable **Allow squash
-   merging** with default message **Pull request title** (keeps `chore(engine): …` as the merge
-   commit title, which `engine-release.yml` matches on).
-2. **Branch protection / ruleset on `main`**:
-   - Require a pull request before merging.
-   - Require status checks to pass: **`quality`**, **`e2e`**, **`build (mac-arm64)`**,
-     **`build (mac-x64)`**, **`build (win-x64)`** (names as reported by
-     ci.yml). Require branches to be up to date: optional.
-   - **Bypass**: `engine-release.yml` pushes the `chore(release)` commit straight to `main`. Add
-     the PAT owner (you) — or, with GITHUB_TOKEN, the `github-actions` app — to "Allow specified
-     actors to bypass required pull requests". With rulesets: add a bypass for *Repository admin*
-     (if you own the PAT) or for the *GitHub Actions* app.
-3. **Labels**: `engine` and `security` are created on the fly by the workflows if missing.
-4. **Settings ▸ Actions ▸ General**: "Allow GitHub Actions to create and approve pull requests"
-   must be ON (needed when falling back to GITHUB_TOKEN).
-5. **Secret `ENGINE_WATCH_TOKEN`** (strongly recommended): fine-grained PAT scoped to this repo
-   with *Contents: write*, *Pull requests: write*, *Issues: write*, *Workflows: write*.
-   - Why: anything created with `GITHUB_TOKEN` (branches, PRs, tags) **does not trigger other
-     workflows**. Without the PAT the engine PR would get no `pull_request` CI run, and the tag
-     pushed by `engine-release.yml` would not start `release.yml`.
-   - Fallback without the PAT (built in): `engine-watch` dispatches `ci.yml` on the branch
-     (`gh workflow run ci.yml --ref engine/electron-<ver>`); the check runs land on the same
-     commit SHA, so required status checks are satisfied and auto-merge proceeds.
-     `engine-release` dispatches `release.yml` with the `tag` input. Both paths work, but the
-     PAT keeps everything on the normal event triggers and keeps audit logs attributed to you.
-6. **Code scanning**: Settings ▸ Code security ▸ Code scanning ▸ leave **Default setup OFF**
+1. **Branch protection on `main`**: require the status checks **`quality`**, **`e2e (macos-15)`**,
+   **`e2e (windows-2022)`**, **`build (mac-arm64)`**, **`build (mac-x64)`**, **`build (win-x64)`**
+   (names as reported by ci.yml; they change when a runner label changes). Do not include
+   administrators, so the owner can still push to `main`. Without required checks nothing stops
+   a red PR from merging: that is how untested engine bumps reached `main`.
+2. **Settings ▸ General ▸ Pull Requests**: **Allow squash merging** and **Allow auto-merge**
+   (Renovate uses it).
+3. **Settings ▸ Actions ▸ General**: "Allow GitHub Actions to create and approve pull requests" ON.
+4. **Labels**: `engine` and `security` are created on the fly by the workflows if missing.
+5. **Code scanning**: Settings ▸ Code security ▸ Code scanning ▸ leave **Default setup OFF**
    (codeql.yml is the advanced setup; both at once errors).
-7. **Renovate**: install the Renovate GitHub App on the repo. Do not add `dependabot.yml`.
+6. **Renovate**: install the Renovate GitHub App on the repo. Do not add `dependabot.yml`.
 
 Workflow permissions used: `contents: write`, `pull-requests: write`, `issues: write`,
-`actions: write` (engine-watch), `contents: write` + `actions: write` (engine-release),
-`contents: write` (release), `issues: write` (audit), `security-events: write` (codeql).
+`actions: write` (engine-watch), `contents: write` (release), `issues: write` (audit),
+`security-events: write` (codeql).
 
 ### Simulate an engine bump
 
 ```bash
-# Pretend 44.99.0 is the latest Electron: creates the branch, PR, auto-merge — the full path.
-gh workflow run engine-watch.yml -f force_version=44.99.0
-gh run watch
-gh pr list --label engine
-```
-
-`force_version` must be a real published Electron version or `pnpm add` fails (which is itself a
-good test of the failure → issue path once the PR's CI runs). To test only the comparison
-locally:
-
-```bash
-node scripts/engine-check.mjs                   # current/latest/chromium/node/update
-node scripts/engine-check.mjs --force 44.99.0   # update=true
+node scripts/engine-check.mjs                   # current/target/latest/chromium/node/update/…
+node scripts/engine-check.mjs --major           # what allow_major would target
 node scripts/bump-version.mjs patch --dry-run   # prints next version, writes nothing
-```
 
-To test the failure report: open a PR from a branch named `engine/electron-0.0.0` that breaks a
-test; when CI goes red, `engine-watch.yml` (`workflow_run`) opens "Electron 0.0.0 bump failed".
+# The full path, for real: branch, PR, CI, merge, tag, release.
+gh workflow run engine-watch.yml -f force_version=<a published x.y.z>
+```
 
 ## Testing auto-update (v0.1.0 → v0.1.1)
 
