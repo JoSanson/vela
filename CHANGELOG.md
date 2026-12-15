@@ -6,6 +6,12 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-15
+
+### Fixed
+
+- Favorites, pinned tabs, archive and history saved before the rename to Velair showed a letter instead of the site icon.
+
 ## [0.5.7] - 2026-12-15
 
 ### Security
