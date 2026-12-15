@@ -575,6 +575,7 @@ export function CommandBar({ payload }: { payload: CommandBarPayload }) {
                       engineName={engineName}
                       locale={locale}
                       entries={commands.entries}
+                      site={site}
                     />
                     <RowAside row={row} selected={i === selected} t={t} entries={commands.entries} />
                   </li>
@@ -714,12 +715,14 @@ function RowText({
   engineName,
   locale,
   entries,
+  site,
 }: {
   row: OmniRow;
   t: ReturnType<typeof useT>;
   engineName: string;
   locale: string;
   entries: { id: string; accelerator: string | null }[];
+  site: SiteSearch | null;
 }) {
   let title: ReactNode = highlight(row.title, row.titleRanges);
   let subtitle: ReactNode = null;
@@ -751,6 +754,8 @@ function RowText({
       break;
     default:
       if (row.url) subtitle = highlight(displayUrl(row.url), row.urlRanges);
+      else if (site && row.kind === 'history' && row.id.startsWith('sitesearch:'))
+        subtitle = t('overlay.commandBar.recentOnSite', { name: site.name });
   }
   return (
     <>
@@ -784,6 +789,7 @@ function RowAside({
     <span className={styles.aside}>
       {tag && <span className={styles.tag}>{tag}</span>}
       {acc && <kbd className={styles.acc}>{acceleratorLabel(acc)}</kbd>}
+      {row.id.startsWith('site:') && <kbd className={styles.acc}>{acceleratorLabel('Tab')}</kbd>}
       {selected && <kbd className={styles.enter}>↵</kbd>}
     </span>
   );
