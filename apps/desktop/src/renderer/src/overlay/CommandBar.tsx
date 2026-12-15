@@ -741,7 +741,9 @@ function RowText({
       break;
     case 'url':
       title = row.url ? displayUrl(row.url) : row.title;
-      subtitle = row.id.startsWith('siteopen:') ? null : t('overlay.commandBar.openWebsite');
+      subtitle = row.id.startsWith('siteopen:')
+        ? t('overlay.commandBar.openSite', { name: site?.name ?? row.title })
+        : t('overlay.commandBar.openWebsite');
       break;
     case 'command':
       subtitle =
