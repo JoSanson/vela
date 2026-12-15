@@ -11,6 +11,7 @@ All notable changes to Velair are documented here. The format follows
 ### Fixed
 
 - Favorites, pinned tabs, archive and history saved before the rename to Velair showed a letter instead of the site icon.
+- The sidebar shown by hovering the left edge closed when the pointer moved above the address field.
 
 ## [0.5.7] - 2026-12-15
 

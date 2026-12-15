@@ -184,6 +184,12 @@ input {
   -webkit-app-region: no-drag;
 }
 
+/* The pointer over a drag region belongs to the OS: the hover sidebar stops seeing it, takes it
+   for a leave and closes. A panel that only lives while hovered has no window to drag anyway. */
+[data-floating='true'] .drag {
+  -webkit-app-region: no-drag;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
