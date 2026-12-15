@@ -18,7 +18,10 @@ export class UpdateManager {
   /** electron-updater (and its fs-extra/js-yaml graph) is only loaded on the first check. */
   private async load(): Promise<AppUpdater> {
     if (this.updater) return this.updater;
-    const { autoUpdater } = await import('electron-updater');
+    // electron-updater is CommonJS and defines `autoUpdater` with a getter: a native import()
+    // only exposes it on the default export. Destructuring the namespace gave undefined in the
+    // packaged app, and every check failed before reaching the network.
+    const { autoUpdater } = (await import('electron-updater')).default;
     this.updater = autoUpdater;
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
