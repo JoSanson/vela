@@ -28,6 +28,13 @@ export type PermissionDecider = (
 
 let decider: PermissionDecider = () => Promise.resolve('deny');
 
+/**
+ * Since Electron 45 a screen capture goes through the permission handler and then the display
+ * media handler. The answer to the first is kept for the second, so "allow, don't remember" is
+ * one prompt, not two. Up to Electron 44 only the display media handler runs and this stays empty.
+ */
+const captureAllowed = new Set<string>();
+
 export function setPermissionDecider(fn: PermissionDecider): void {
   decider = fn;
 }
@@ -48,14 +55,20 @@ export function hardenSession(ses: Session): void {
       );
       return;
     }
-    void decider(origin, permission, wc.id).then((d) => callback(d === 'allow'));
+    void decider(origin, permission, wc.id).then((d) => {
+      if (permission === 'display-capture' && d === 'allow') captureAllowed.add(`${wc.id}|${origin}`);
+      callback(d === 'allow');
+    });
   });
   // getDisplayMedia(): ask once per origin, then share the primary screen.
   ses.setDisplayMediaRequestHandler((request, callback) => {
     const origin = safeOrigin(request.frame?.url ?? '');
     const wcId = request.frame ? webContents.fromFrame(request.frame)?.id : undefined;
     if (!origin || wcId === undefined) return callback({});
-    void decider(origin, 'display-capture', wcId).then(async (d) => {
+    const asked: Promise<'allow' | 'deny'> = captureAllowed.delete(`${wcId}|${origin}`)
+      ? Promise.resolve('allow')
+      : decider(origin, 'display-capture', wcId);
+    void asked.then(async (d) => {
       if (d !== 'allow') return callback({});
       const sources = await desktopCapturer.getSources({ types: ['screen'] });
       const primary = sources[0];

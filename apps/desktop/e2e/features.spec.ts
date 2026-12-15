@@ -80,6 +80,44 @@ test.describe('permissions', () => {
     await expect(overlay.getByTestId('permission-prompt')).toHaveCount(0);
   });
 
+  test('screen sharing allowed without remembering asks once', async ({ vela, fixtures }) => {
+    await vela.openTab(`${fixtures}/page/Share`);
+    const page = await vela.tabPage('/page/Share');
+    // getDisplayMedia needs a user gesture; whether the capture itself works on the runner is
+    // not the point, only how many times Vela asks.
+    await page.evaluate(() => {
+      const w = window as unknown as { shared?: Promise<string> };
+      document.getElementById('link')?.remove();
+      const button = document.createElement('button');
+      button.id = 'share';
+      button.textContent = 'share';
+      button.onclick = () => {
+        const settled = navigator.mediaDevices.getDisplayMedia({ video: true }).then(
+          (stream) => {
+            for (const track of stream.getTracks()) track.stop();
+            return 'ok';
+          },
+          (err: Error) => `error:${err.name}`,
+        );
+        w.shared = Promise.race([
+          settled,
+          new Promise<string>((resolve) => setTimeout(() => resolve('timeout'), 8000)),
+        ]);
+      };
+      document.body.prepend(button);
+    });
+    await page.click('#share');
+    const overlay = await vela.overlay();
+    const prompt = overlay.getByTestId('permission-prompt');
+    await expect(prompt).toBeVisible();
+    await prompt.getByRole('checkbox').uncheck();
+    await overlay.getByTestId('permission-allow').click();
+    await page.evaluate(() => (window as unknown as { shared: Promise<string> }).shared);
+    await expect(prompt).toHaveCount(0);
+    const list = await evalMain<unknown[]>(vela, 'return __vela.ctx.permissions.list()');
+    expect(list).toEqual([]);
+  });
+
   test('geolocation is denied when the user blocks', async ({ vela, fixtures }) => {
     await vela.openTab(`${fixtures}/page/Geo`);
     const page = await vela.tabPage('/page/Geo');
