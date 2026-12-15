@@ -71,7 +71,7 @@ export const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL;
 export function rendererUrl(page: RendererPage, hash = ''): string {
   const devUrl = process.env.ELECTRON_RENDERER_URL;
   if (devUrl) return `${devUrl}/${page}.html${hash}`;
-  return `file://${join(__dirname, '../renderer', `${page}.html`)}${hash}`;
+  return `velair://shell/${page}.html${hash}`;
 }
 
 export function preloadPath(name: 'shell' | 'tab' | 'extensionCompat'): string {
