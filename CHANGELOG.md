@@ -6,6 +6,12 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-15
+
+### Changed
+
+- Maintenance release: the website moved to velair.app, nothing changes in the app.
+
 ## [0.5.4] - 2026-12-15
 
 ### Changed
