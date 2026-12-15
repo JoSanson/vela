@@ -134,7 +134,21 @@ jobs:
           for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; do
             [ -n "${!name}" ] || unset "$name"
           done
+          # Without WIN_CSC_LINK electron-builder falls back to CSC_LINK, and would sign the Windows
+          # installer with the Apple certificate.
+          [ "$RUNNER_OS" = "macOS" ] || unset CSC_LINK CSC_KEY_PASSWORD
           pnpm exec electron-builder --publish never ${{ matrix.args }} $EB_EXTRA_ARGS
+
+      - name: Check the macOS signature
+        if: runner.os == 'macOS' && env.CSC_LINK != ''
+        working-directory: apps/desktop
+        run: |
+          for app in release/mac*/Vela.app; do
+            codesign --verify --deep --strict "$app"
+            codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority|TeamIdentifier)='
+            codesign -dv --verbose=2 "$app" 2>&1 | grep -q '^Authority=Developer ID Application' \
+              || { echo "::error::$app is not signed with a Developer ID certificate"; exit 1; }
+          done
 
       - name: Upload build output
         uses: actions/upload-artifact@v5
