@@ -27,9 +27,9 @@
   "hero": {
     "eyebrow": "Gratuit et open source",
     "eyebrowLink": "Nouvelle version 0.5",
-    "title": "Votre internet,<br>enfin calme.",
-    "lead": "Vela reprend tout ce qu'on aimait dans Arc : les Spaces, les onglets verticaux, la barre de commande. En plus léger, en plus rapide, et en open source pour qu'il ne s'arrête jamais.",
-    "note": "macOS (Apple silicon et Intel) et Windows · Votre barre latérale Arc importée en un clic"
+    "title": "Arc ferme.<br>Passez à Vela.",
+    "lead": "Avant le 22 décembre, importez en un clic vos Spaces, dossiers et onglets épinglés depuis Arc.",
+    "note": "Disponible sur macOS (Apple silicon et Intel) et Windows"
   },
   "cta": {
     "mac": "Télécharger pour macOS",
@@ -162,7 +162,7 @@
     "items": [
       {
         "q": "Arc, c'est fini ?",
-        "a": "Pas tout à fait : il est figé. The Browser Company a cessé d'ajouter des fonctionnalités à Arc en mai 2025 pour se consacrer à Dia. Arc reçoit toujours les correctifs de sécurité de Chromium. S'il vous convient tel quel, gardez-le. Vela est fait pour ceux qui veulent qu'il continue d'évoluer."
+        "a": "The Browser Company a annoncé la fermeture d’Arc sur macOS et Windows le 22 décembre 2026. Pour retrouver votre barre latérale dans Vela, choisissez Arc comme source d’importation au premier lancement."
       },
       {
         "q": "Vela est-il un fork d'Arc ?",

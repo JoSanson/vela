@@ -162,7 +162,7 @@
     "items": [
       {
         "q": "¿Se acabó Arc?",
-        "a": "No del todo: está congelado. The Browser Company dejó de añadir funciones a Arc en mayo de 2025 para centrarse en Dia. Arc sigue recibiendo los parches de seguridad de Chromium. Si te sirve tal como está, quédate con él. Vela es para quien quiere que siga evolucionando."
+        "a": "The Browser Company anunció el cierre de Arc para macOS y Windows el 22 de diciembre de 2026. Exporta tus datos antes de esa fecha."
       },
       {
         "q": "¿Vela es un fork de Arc?",

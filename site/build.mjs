@@ -6,6 +6,7 @@
 //   {{json:key.path}}       JSON for an inline <script type="application/json">
 //   {{#each key}}…{{/each}} repeat; inside, {{.}} is the item and {{field}} looks in the item first
 //   {{$lang}} {{$home}} {{$url}} {{$alternates}} {{$langLinks}} {{$siteUrl}} {{$year}}
+import { editorial } from './editorial.mjs';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -76,6 +77,15 @@ const abs = (p) => (site ? `${site}${p}` : p);
 for (const lang of LANGS) {
   const t = JSON.parse(readFileSync(join(src, 'i18n', `${lang.code}.json`), 'utf8'));
   const vars = {
+    $resources:
+      lang.code === 'fr'
+        ? '<a href="/fr/alternative-arc/">Alternatives à Arc</a><a href="/fr/navigateur-leger/">Performance sur Mac</a><a href="/fr/navigateur-open-source/">Navigateur open source</a>'
+        : '',
+    $migration:
+      lang.code === 'fr'
+        ? '/fr/importer-arc/'
+        : 'https://github.com/JoSanson/vela/blob/main/docs/MIGRATING-FROM-ARC.md',
+    $blog: lang.code === 'fr' ? '<a href="/fr/blog/">Blog</a>' : '',
     $lang: lang.code,
     $home: lang.home,
     $url: abs(lang.home),
@@ -106,11 +116,14 @@ writeFileSync(
   join(out, 'robots.txt'),
   `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}`,
 );
+const paths = editorial(out, site);
 if (site) {
   const urls = LANGS.map(
     (l) =>
       `  <url><loc>${site}${l.home}</loc>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a.code}" href="${site}${a.home}"/>`).join('')}</url>`,
-  ).join('\n');
+  )
+    .concat(paths.map((path) => `  <url><loc>${site}${path}</loc></url>`))
+    .join('\n');
   writeFileSync(
     join(out, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,

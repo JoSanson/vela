@@ -77,6 +77,10 @@ test.describe('internal pages', () => {
     await openUrl(vela, `${fixtures}/page/Gone`);
     await vela.tabPage('/page/Gone');
     await expect.poll(() => tabCount(vela)).toBe(1);
+    // The archive keeps the title the tab had when it closed: wait for it to arrive from the page.
+    await expect
+      .poll(async () => Object.values((await vela.state()).tabs).map((t) => t.title))
+      .toContain('Gone');
     await vela.command('closeTab');
     await expect.poll(async () => (await vela.state()).archive.length).toBe(1);
 
