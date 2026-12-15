@@ -151,6 +151,10 @@ test.describe('memory saver', () => {
     await evalMain(vela, `return __vela.ctx.tabs.sleep(${JSON.stringify(a)})`);
     await expect.poll(async () => (await vela.state()).tabs[a]?.sleeping).toBe(true);
     expect(
+      ((await vela.state()).tabs[a] as unknown as { scrollY: number }).scrollY,
+      'the scroll position is saved with the sleeping tab',
+    ).toBeGreaterThan(100);
+    expect(
       await evalMain<boolean>(vela, `return __vela.ctx.tabs.webContents(${JSON.stringify(a)}) === undefined`),
     ).toBe(true);
     await expect(sidebarTab(vela, a)).toHaveClass(/sleeping/);
