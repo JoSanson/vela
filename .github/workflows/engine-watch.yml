@@ -98,7 +98,7 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" --silent
           fi
           echo "::notice::$TAG was never released — releasing it now"
-          scripts/gh-run-wait.sh release.yml "$TAG" "$SHA" "tag=$TAG"
+          scripts/gh-run-wait.sh release.yml main "$(git rev-parse origin/main)" "tag=$TAG"
 
       - name: Compare the pinned Electron with npm
         id: check
@@ -295,7 +295,8 @@ jobs:
           TAG: ${{ steps.pr.outputs.tag }}
         run: |
           echo "STAGE=releasing $TAG" >> "$GITHUB_ENV"
-          scripts/gh-run-wait.sh release.yml "$TAG" "${{ steps.land.outputs.sha }}" "tag=$TAG"
+          # release.yml as it is on main, building the tag.
+          scripts/gh-run-wait.sh release.yml main "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" "tag=$TAG"
           echo "STAGE=checking the assets of $TAG" >> "$GITHUB_ENV"
           # What electron-updater reads: without these two files nobody gets the update.
           ASSETS=$(gh release view "$TAG" --json assets,isDraft --jq 'if .isDraft then "" else [.assets[].name] | join(" ") end')

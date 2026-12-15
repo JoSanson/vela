@@ -101,7 +101,7 @@ engine-watch.yml (every 6 h), one job, GITHUB_TOKEN only
      PR "chore(engine): bump electron to <ver>" [label engine]; older engine PRs are closed
   3. approve the PR's own CI run and wait (failed jobs retried once)
   4. squash-merge, tag vX.Y.Z on the merge commit
-  5. dispatch release.yml on the tag and wait
+  5. dispatch release.yml (from main, with the tag as input) and wait
   6. the release must be published and carry latest.yml + latest-mac.yml
   any step red → issue "Engine pipeline failed" (one issue, closed by the next success)
 ```
@@ -167,7 +167,7 @@ gh workflow run engine-watch.yml -f force_version=<a published x.y.z>
 electron-updater reads `latest*.yml` from the **latest published** GitHub Release of
 `JoSanson/vela` (`publish.provider: github` in `electron-builder.yml`).
 
-1. Release **v0.1.0** (tag + release.yml, or `gh workflow run release.yml --ref v0.1.0 -f tag=v0.1.0`).
+1. Release **v0.1.0** (tag + release.yml, or `gh workflow run release.yml -f tag=v0.1.0`).
 2. Install v0.1.0 from the release assets on a test machine and launch it once. The log
    (`~/Library/Logs/Vela/main.log` on macOS, `%APPDATA%\Vela\logs` on Windows) should show `Checking for update` with no update found.
 3. Bump and release **v0.1.1**:

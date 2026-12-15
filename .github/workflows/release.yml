@@ -9,8 +9,9 @@
 # runner uploads its output as a workflow artifact, and the `publish` job merges the two mac
 # metadata files (scripts/merge-latest-mac.mjs) before attaching everything to the release.
 #
-# workflow_dispatch: engine-release.yml falls back to it when the tag was pushed with GITHUB_TOKEN
-# (tags pushed by GITHUB_TOKEN never fire `push` workflows). Run it with `--ref <tag>`.
+# workflow_dispatch: how engine-watch.yml releases (a tag made with GITHUB_TOKEN never fires `push`
+# workflows). It runs this file from `main` with the tag as input, so a fix to the release
+# workflow also applies to a tag that already exists: `gh workflow run release.yml -f tag=vX.Y.Z`.
 name: Release
 
 on:
@@ -19,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to release (vX.Y.Z). Must match --ref.'
+        description: 'Existing tag to release (vX.Y.Z).'
         required: true
         type: string
 
@@ -74,7 +75,8 @@ jobs:
             os: windows-2022
             args: --win --x64
     env:
-      # All optional. electron-builder reads them directly; empty values are treated as unset.
+      # All optional. A secret that does not exist arrives as an empty string, which
+      # electron-builder takes for a certificate path: the packaging step unsets the empty ones.
       CSC_LINK: ${{ secrets.CSC_LINK }}
       CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
       APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -128,7 +130,11 @@ jobs:
         # the step above are layered on top (mixing `--config <file>` with `-c.key` is fragile).
         working-directory: apps/desktop
         shell: bash
-        run: pnpm exec electron-builder --publish never ${{ matrix.args }} $EB_EXTRA_ARGS
+        run: |
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; do
+            [ -n "${!name}" ] || unset "$name"
+          done
+          pnpm exec electron-builder --publish never ${{ matrix.args }} $EB_EXTRA_ARGS
 
       - name: Upload build output
         uses: actions/upload-artifact@v5
