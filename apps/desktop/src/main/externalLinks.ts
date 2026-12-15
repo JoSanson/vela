@@ -7,11 +7,15 @@ import type { PrefsStore } from './prefs';
 
 interface Pending {
   prompt: ExternalPrompt;
+  /** Where a remembered answer is stored: the asking site and the scheme. */
+  key: string;
 }
 
 /**
  * Links to other applications (`zoommtg:`, `slack:`, `vscode:`…). Chromium would silently drop
- * them; Velair asks once per scheme ("Open in app?") and remembers the answer in prefs.
+ * them; Velair asks ("Open in app?") and remembers the answer in prefs, per site and scheme: an
+ * "always" given to one site must not let every other site start that application with its own
+ * arguments. Answers saved per scheme alone by older versions still refuse, never allow.
  */
 export class ExternalLinkManager {
   private queue: Pending[] = [];
@@ -21,24 +25,31 @@ export class ExternalLinkManager {
   constructor(
     private readonly overlay: OverlayManager,
     private readonly prefs: PrefsStore,
+    /** The web origin of the page shown in a tab, '' when it has none. */
+    private readonly siteOf: (tabId: Id) => string,
   ) {}
 
   request(tabId: Id, url: string): void {
     const scheme = url.slice(0, url.indexOf(':')).toLowerCase();
-    if (!scheme) return;
-    const remembered = this.prefs.value.externalSchemes[scheme];
-    if (remembered === 'allow') {
+    const site = this.siteOf(tabId);
+    if (!scheme || !/^https?:\/\//.test(site)) return;
+    const key = `${site} ${scheme}`;
+    const saved = this.prefs.value.externalSchemes;
+    if (saved[key] === 'allow') {
       void shell.openExternal(url).catch(() => undefined);
       return;
     }
-    if (remembered === 'deny') return;
+    if (saved[key] === 'deny' || saved[scheme] === 'deny') return;
+    // A page can ask in a loop: one question per tab and scheme is enough.
+    const asked = (p: Pending | null): boolean => p?.prompt.tabId === tabId && p.prompt.scheme === scheme;
+    if (asked(this.current) || this.queue.some(asked)) return;
     let host = '';
     try {
       host = new URL(url).host;
     } catch {
       /* opaque scheme */
     }
-    this.queue.push({ prompt: { id: crypto.randomUUID(), tabId, url, scheme, host } });
+    this.queue.push({ prompt: { id: crypto.randomUUID(), tabId, url, scheme, host }, key });
     this.pump();
   }
 
@@ -50,7 +61,7 @@ export class ExternalLinkManager {
       this.prefs.set({
         externalSchemes: {
           ...this.prefs.value.externalSchemes,
-          [cur.prompt.scheme]: allow ? 'allow' : 'deny',
+          [cur.key]: allow ? 'allow' : 'deny',
         },
       });
     }

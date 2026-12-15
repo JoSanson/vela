@@ -11,6 +11,7 @@ import {
   isEphemeralSpace,
   createSpace,
   type Id,
+  originOf,
 } from '@velair/core';
 import { resolveShortcuts, unreservedOf, type BrowserImportSourceId } from '@velair/shared';
 import { app, crashReporter, dialog, session } from 'electron';
@@ -249,7 +250,9 @@ async function boot(): Promise<void> {
   };
   const permissions = new PermissionManager(new PermissionsRepo(db), overlay, tabIdOfWc);
   const auth = new AuthManager(overlay, tabIdOfWc, tabs.authPending);
-  const external = new ExternalLinkManager(overlay, prefs);
+  const external = new ExternalLinkManager(overlay, prefs, (tabId) =>
+    originOf(tabs.webContents(tabId)?.getURL() ?? ''),
+  );
   tabs.onExternalScheme = (tabId, url) => external.request(tabId, url);
   const credentials = new CredentialsManager(db, overlay, tabs, (tabId) =>
     isEphemeralSpace(store.state, store.state.tabs[tabId]?.spaceId),
