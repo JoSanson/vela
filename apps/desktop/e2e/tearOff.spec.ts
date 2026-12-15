@@ -9,6 +9,13 @@ const invoke = (shell: Page, channel: string, req: unknown): Promise<unknown> =>
 const windowCount = (vela: VelaApp): Promise<number> =>
   vela.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => w.isVisible()).length);
 
+const visibleWindowIds = (vela: VelaApp): Promise<number[]> =>
+  vela.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()
+      .filter((w) => w.isVisible())
+      .map((w) => w.id),
+  );
+
 /** A screen point beside the window, inside the display: "dropped on the desktop". */
 async function pointOutside(vela: VelaApp): Promise<{ x: number; y: number }> {
   return vela.app.evaluate(({ screen }) => {
@@ -61,6 +68,7 @@ test('⌘N opens the same Space with a Today of its own, and closing it folds th
 }) => {
   await vela.openTab(`${fixtures}/page/Home1`);
   const rootId = (await vela.state()).activeSpaceId;
+  const first = await visibleWindowIds(vela);
   await vela.command('newWindow');
   await expect.poll(() => windowCount(vela)).toBe(2);
   const s = await vela.state();
@@ -68,7 +76,10 @@ test('⌘N opens the same Space with a Today of its own, and closing it folds th
   const instanceId = Object.keys(spaces).find((id) => spaces[id]?.parentId === rootId);
   expect(instanceId).toBeDefined();
   expect(spaces[instanceId ?? '']?.today).toEqual([]);
-  await vela.app.evaluate(({ BrowserWindow }) => BrowserWindow.getFocusedWindow()?.close());
+  // Not the focused window: on a runner the new window does not always take focus.
+  await vela.app.evaluate(({ BrowserWindow }, known) => {
+    for (const w of BrowserWindow.getAllWindows()) if (w.isVisible() && !known.includes(w.id)) w.close();
+  }, first);
   await expect.poll(() => windowCount(vela)).toBe(1);
   await expect
     .poll(async () => Object.keys((await vela.state()).spaces).filter((id) => id !== rootId).length)
