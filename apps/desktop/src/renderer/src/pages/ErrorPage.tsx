@@ -27,14 +27,24 @@ function withHost(message: string, host: string): ReactNode {
   );
 }
 
+/**
+ * The page runs on vela://: "retry" and "proceed" must only ever lead back to a web page, a
+ * local file or one of Vela's own pages, whatever ends up in the query string.
+ */
+function navigable(raw: string): string {
+  try {
+    const u = new URL(raw);
+    return ['http:', 'https:', 'file:', 'vela:'].includes(u.protocol) ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function ErrorPage() {
   const t = useT();
   const params = useMemo(() => new URLSearchParams(location.search), []);
   const kind = params.get('kind') ?? 'net';
-  // The page runs on vela://: "retry" and "proceed" must only ever lead back to a web page or a
-  // local file, whatever ends up in the query string.
-  const raw = params.get('url') ?? '';
-  const url = /^(https?|file):/i.test(raw) ? raw : '';
+  const url = navigable(params.get('url') ?? '');
   const detail = params.get('detail') ?? '';
   const host = hostOf(url) || url;
   const cert = useMemo<CertDetail | null>(() => {
