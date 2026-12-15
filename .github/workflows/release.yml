@@ -148,6 +148,12 @@ jobs:
             codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority|TeamIdentifier)='
             codesign -dv --verbose=2 "$app" 2>&1 | grep -q '^Authority=Developer ID Application' \
               || { echo "::error::$app is not signed with a Developer ID certificate"; exit 1; }
+            # Notarization was asked for: the ticket must be stapled and Gatekeeper must accept the app.
+            if [ -n "$EB_EXTRA_ARGS" ]; then
+              xcrun stapler validate "$app"
+              spctl --assess --type execute -vv "$app" 2>&1 | tee /dev/stderr | grep -q 'source=Notarized Developer ID' \
+                || { echo "::error::$app is not notarized"; exit 1; }
+            fi
           done
 
       - name: Upload build output
