@@ -10,7 +10,7 @@ import { contextBridge, ipcRenderer, webFrame } from 'electron';
 // Inlined on purpose: a sandboxed preload must be a single file with no shared chunks.
 const channel = (name: string): string => `velair:${name}`;
 
-declare const location: { protocol: string } | undefined;
+declare const location: { protocol: string; hostname: string } | undefined;
 declare const window: {
   addEventListener: (type: 'keydown', cb: (e: KeyEvent) => void, capture?: boolean) => void;
 };
@@ -386,7 +386,8 @@ if (
  * Preload for tab WebContents. Only internal `velair://` documents get a bridge; ordinary web pages
  * get nothing (main additionally gates every channel by sender).
  */
-if (location?.protocol === 'velair:') {
+// Same rule as isInternalPageUrl in @velair/shared (inlined, see above): never the favicon endpoint.
+if (location?.protocol === 'velair:' && location.hostname !== 'favicon') {
   const bridge: VelairBridge = {
     platform: process.platform as VelairBridge['platform'],
     invoke<K extends IpcInvokeChannel>(ch: K, req: IpcInvokeMap[K]['req']): Promise<IpcInvokeMap[K]['res']> {

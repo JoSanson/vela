@@ -1,5 +1,6 @@
 import {
   channel,
+  isInternalPageUrl,
   type IpcEventChannel,
   type IpcEventMap,
   type IpcInvokeChannel,
@@ -49,7 +50,7 @@ function allowed(event: IpcMainInvokeEvent | IpcMainEvent, access: Access): bool
   if (trustedShell.has(event.sender.id)) return true;
   if (access === 'internal') {
     const url = event.senderFrame?.url ?? '';
-    return url.startsWith('velair://') && event.senderFrame?.parent === null;
+    return isInternalPageUrl(url) && event.senderFrame?.parent === null;
   }
   if (access === 'page') return pageSenders.has(event.sender.id) && event.senderFrame?.parent === null;
   return false;

@@ -57,7 +57,14 @@ export function installInternalProtocol(
       if (!icon) return new Response(null, { status: 404 });
       return new Response(new Uint8Array(icon.data), {
         status: 200,
-        headers: { 'Content-Type': icon.mime, 'Cache-Control': 'public, max-age=604800' },
+        // The bytes come from a website. As an <img> they are inert; opened as a document (an SVG
+        // can carry script) they must run nothing and belong to no origin.
+        headers: {
+          'Content-Type': icon.mime,
+          'Cache-Control': 'public, max-age=604800',
+          'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+          'X-Content-Type-Options': 'nosniff',
+        },
       });
     }
     const pathname = decodeURIComponent(url.pathname);
