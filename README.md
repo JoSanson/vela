@@ -22,6 +22,7 @@
 <p align="center">
   <a href="https://github.com/JoSanson/velair/releases/latest"><b>Download for macOS</b></a> ·
   <a href="https://github.com/JoSanson/velair/releases/latest"><b>Windows</b></a> ·
+  <a href="https://velair.app">Website</a> ·
   <a href="docs/MIGRATING-FROM-ARC.md">Switching from Arc</a> ·
   <a href="docs/BENCHMARK.md">Benchmark</a> ·
   <a href="#contributing">Contribute</a>
@@ -139,9 +140,7 @@ The most-upvoted ones are built first.
 
 **macOS** (Apple silicon and Intel): download the `.dmg` from the
 [latest release](https://github.com/JoSanson/velair/releases/latest) and drag Velair to Applications.
-Builds are not notarized by Apple yet, so the first launch needs one extra step: open it, then
-System Settings → Privacy & Security → **Open Anyway**. Or, in Terminal:
-`xattr -dr com.apple.quarantine /Applications/Velair.app`.
+Since v0.5.4 the builds are signed and notarized by Apple, so it opens like any other app.
 
 **Windows**: run the `.exe` installer. SmartScreen may warn about an unknown publisher: More info →
 Run anyway.
