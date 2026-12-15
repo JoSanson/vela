@@ -5,10 +5,30 @@ import { join } from 'node:path';
 import type { PrefsStore } from './prefs';
 
 const REFRESH_MS = 24 * 3600 * 1000;
+// Keep in sync with scripts/fetch-safebrowsing.mjs. URLhaus itself needs a per-user Auth-Key since
+// 2026-10-21; malware-filter republishes its hosts every 12 h, keyless, from two origins.
 const FEEDS = {
-  hosts: 'https://urlhaus.abuse.ch/downloads/hostfile/',
-  urls: 'https://openphish.com/feed.txt',
+  hosts: [
+    'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts.txt',
+    'https://curbengh.github.io/malware-filter/urlhaus-filter-hosts.txt',
+  ],
+  urls: ['https://openphish.com/feed.txt'],
 };
+
+/** First mirror that answers 2xx; an error page must never be parsed as an empty list. */
+async function fetchFeed(mirrors: readonly string[]): Promise<string> {
+  let last: unknown = new Error('no mirror');
+  for (const url of mirrors) {
+    try {
+      const res = await net.fetch(url, { signal: AbortSignal.timeout(30_000) });
+      if (res.ok) return await res.text();
+      last = new Error(`${url}: HTTP ${res.status}`);
+    } catch (err) {
+      last = err;
+    }
+  }
+  throw last;
+}
 
 interface List {
   fetchedAt: string | null;
@@ -68,10 +88,7 @@ export class SafeBrowsing {
 
   async refresh(): Promise<void> {
     try {
-      const [hostfile, phish] = await Promise.all([
-        net.fetch(FEEDS.hosts, { signal: AbortSignal.timeout(30_000) }).then((r) => r.text()),
-        net.fetch(FEEDS.urls, { signal: AbortSignal.timeout(30_000) }).then((r) => r.text()),
-      ]);
+      const [hostfile, phish] = await Promise.all([fetchFeed(FEEDS.hosts), fetchFeed(FEEDS.urls)]);
       const hosts = hostfile
         .split('\n')
         .map((l) => l.trim())

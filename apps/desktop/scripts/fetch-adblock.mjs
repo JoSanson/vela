@@ -1,6 +1,6 @@
 // Downloads Ghostery's prebuilt EasyList + EasyPrivacy engine and stores it serialized in
 // resources/adblock/engine.bin so the app never parses filter lists in the main process.
-// Runs before build/dev; keeps the previous file when offline.
+// Runs before build/dev; keeps the previous file when offline (--strict: exit 1 instead).
 import { ElectronBlocker } from '@ghostery/adblocker-electron';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,7 +30,12 @@ try {
   );
   process.stdout.write(`[adblock] wrote ${(bytes.byteLength / 1024 / 1024).toFixed(1)} MB engine\n`);
 } catch (err) {
+  const why = err instanceof Error ? err.message : String(err);
+  if (process.argv.includes('--strict')) {
+    process.stderr.write(`[adblock] fetch failed (${why})\n`);
+    process.exit(1);
+  }
   process.stdout.write(
-    `[adblock] fetch failed (${err instanceof Error ? err.message : String(err)}); ${existsSync(file) ? 'keeping previous engine' : 'no engine available'}\n`,
+    `[adblock] fetch failed (${why}); ${existsSync(file) ? 'keeping previous engine' : 'no engine available'}\n`,
   );
 }
