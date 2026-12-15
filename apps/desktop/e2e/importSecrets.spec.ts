@@ -172,17 +172,19 @@ test('imports Arc passwords and cookies into the matching profiles', async ({ fi
           ctx: {
             credentials: {
               list: () => { origin: string; username: string }[];
-              reveal: (id: string) => string | null;
+              reveal: (id: string) => Promise<string | null>;
             };
           };
         };
       };
       const list = g.__velair.ctx.credentials.list() as { id: string; origin: string; username: string }[];
-      return list.map((c) => ({
-        origin: c.origin,
-        username: c.username,
-        password: g.__velair.ctx.credentials.reveal(c.id),
-      }));
+      return Promise.all(
+        list.map(async (c) => ({
+          origin: c.origin,
+          username: c.username,
+          password: await g.__velair.ctx.credentials.reveal(c.id),
+        })),
+      );
     });
     expect(creds).toEqual(
       expect.arrayContaining([

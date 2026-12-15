@@ -995,7 +995,7 @@ test.describe('daily-driver compatibility', () => {
   });
 
   test('passwords: save after sign-in, then fill from the popover', async ({ velair, fixtures }) => {
-    const available = await evalMain<boolean>(velair, 'return __velair.ctx.credentials.available');
+    const available = await evalMain<boolean>(velair, 'return __velair.ctx.credentials.available()');
     test.skip(!available, 'OS keychain unavailable on this runner');
     await velair.openTab(`${fixtures}/login`);
     const page = await velair.tabPage('/login');
@@ -1038,7 +1038,7 @@ test.describe('daily-driver compatibility', () => {
     // Typing filters the accounts; Enter picks the highlighted one from the page itself.
     await evalMain(
       velair,
-      `__velair.ctx.credentials.importMany([{ origin: ${JSON.stringify(new URL(fixtures).origin)}, username: 'bob@example.com', password: 'b0b', updatedAt: Date.now() }])`,
+      `return __velair.ctx.credentials.importMany([{ origin: ${JSON.stringify(new URL(fixtures).origin)}, username: 'bob@example.com', password: 'b0b', updatedAt: Date.now() }])`,
     );
     await login.fill('#p', '');
     await login.fill('#u', '');
@@ -1055,7 +1055,7 @@ test.describe('daily-driver compatibility', () => {
   });
 
   test('passwords: "Never" blocks future prompts for the site', async ({ velair, fixtures }) => {
-    const available = await evalMain<boolean>(velair, 'return __velair.ctx.credentials.available');
+    const available = await evalMain<boolean>(velair, 'return __velair.ctx.credentials.available()');
     test.skip(!available, 'OS keychain unavailable on this runner');
     await velair.openTab(`${fixtures}/login`);
     const page = await velair.tabPage('/login');
