@@ -167,7 +167,7 @@ test.describe('sidebar', () => {
     await expect(floating).toBeVisible();
     // Over a window-drag region the panel gets no pointer events and closes as if the pointer left.
     const regions = await floating.evaluate((el) =>
-      [el, ...el.querySelectorAll('*')].map((n) => {
+      [el, ...Array.from(el.querySelectorAll('*'))].map((n) => {
         const s = getComputedStyle(n);
         return s.getPropertyValue('app-region') || s.getPropertyValue('-webkit-app-region');
       }),
