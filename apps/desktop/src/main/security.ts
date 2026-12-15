@@ -157,7 +157,10 @@ export function installAppSecurity(ctx: AppContext): void {
     wc.on('did-redirect-navigation', (details) => {
       if (details.isMainFrame) pendingMainFrame.set(wc.id, details.url);
     });
-    wc.once('destroyed', () => pendingMainFrame.delete(wc.id));
+    wc.once('destroyed', () => {
+      pendingMainFrame.delete(wc.id);
+      ctx.tabs.bypass.forget(wc.id);
+    });
     wc.on('will-attach-webview', (e) => e.preventDefault());
     wc.on('will-redirect', (e, url) => {
       if (url.startsWith('file:') || url.startsWith('velair://')) e.preventDefault();
@@ -165,7 +168,7 @@ export function installAppSecurity(ctx: AppContext): void {
   });
 
   app.on('certificate-error', (event, wc, url, error, certificate, callback) => {
-    if (ctx.tabs.trustedCertificates.has(certificate.fingerprint)) {
+    if (ctx.tabs.bypass.certificateTrusted(url, certificate.fingerprint)) {
       event.preventDefault();
       ctx.tabs.markCertBypass(wc.id);
       callback(true);
@@ -192,6 +195,8 @@ export function installAppSecurity(ctx: AppContext): void {
       validTo: certificate.validExpiry * 1000,
       fingerprint: certificate.fingerprint,
     });
-    void wc.loadURL(errorPageUrl('cert', url, detail)).catch(() => undefined);
+    const page = errorPageUrl('cert', url, detail);
+    ctx.tabs.bypass.offer(wc.id, page, { kind: 'cert', url, fingerprint: certificate.fingerprint });
+    void wc.loadURL(page).catch(() => undefined);
   });
 }

@@ -15,6 +15,7 @@ import {
   type TabKind,
   type TabPatch,
 } from '@velair/core';
+import { PendingBypass } from '../bypass';
 import { paneRects, type OpenUrlRequest } from '@velair/shared';
 import { WebContentsView, type Rectangle, type WebContents } from 'electron';
 import { preloadPath } from '../context';
@@ -51,7 +52,7 @@ export class TabManager {
   /** Optional favicon resolver (set by FaviconCache); returns an internal URL or null. */
   faviconResolver:
     ((ses: Electron.Session, pageUrl: string, iconUrl: string) => Promise<string | null>) | null = null;
-  readonly trustedCertificates = new Set<string>();
+  readonly bypass = new PendingBypass();
 
   constructor(private readonly deps: TabManagerDeps) {
     deps.store.subscribe((next, prev) => this.reconcile(next, prev));
@@ -535,7 +536,9 @@ export class TabManager {
       const unsafe = this.unsafe.get(wc.id);
       if (unsafe?.url === url) {
         this.unsafe.delete(wc.id);
-        void wc.loadURL(errorPageUrl('unsafe', url, unsafe.threat)).catch(() => undefined);
+        const page = errorPageUrl('unsafe', url, unsafe.threat);
+        this.bypass.offer(wc.id, page, { kind: 'unsafe', url });
+        void wc.loadURL(page).catch(() => undefined);
         return;
       }
       if (ERROR_IGNORED_CODES.has(code)) return;

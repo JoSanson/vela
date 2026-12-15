@@ -413,8 +413,9 @@ export function registerCoreHandlers(ctx: AppContext): void {
     if (dir) prefs.set({ downloadDir: dir });
     return dir;
   });
-  handle('safebrowsing/allow', 'internal', ({ host }) => {
-    ctx.safeBrowsing.allow(host);
+  handle('safebrowsing/allow', 'internal', (_req, event) => {
+    const offer = tabs.bypass.accept(event.sender.id, 'unsafe', event.sender.getURL());
+    if (offer) ctx.safeBrowsing.allow(offer.host);
     return undefined;
   });
   handle('tab/print', 'internal', ({ tabId }) => {
@@ -522,8 +523,9 @@ export function registerCoreHandlers(ctx: AppContext): void {
   );
   handle('theme/fromImagePath', 'shell', ({ path }) => paletteFromFile(path));
 
-  handle('certificate/trust', 'internal', ({ fingerprint }) => {
-    tabs.trustedCertificates.add(fingerprint);
+  // Nothing comes from the page: main trusts the certificate it showed the warning for (bypass.ts).
+  handle('certificate/trust', 'internal', (_req, event) => {
+    tabs.bypass.accept(event.sender.id, 'cert', event.sender.getURL());
     return undefined;
   });
 
