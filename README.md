@@ -29,6 +29,11 @@
 </p>
 
 <p align="center">
+  <code>brew install --cask josanson/tap/velair</code><br>
+  <sub>macOS 12 or later, Apple silicon and Intel · signed and notarized by Apple · Windows 10 and 11 · updates itself</sub>
+</p>
+
+<p align="center">
   <img src="docs/demo.gif" alt="Velair: command bar, Spaces with their own colours, split view, collapsible sidebar" width="100%">
 </p>
 
@@ -138,9 +143,16 @@ The most-upvoted ones are built first.
 
 ## Install
 
-**macOS** (Apple silicon and Intel): download the `.dmg` from the
-[latest release](https://github.com/JoSanson/velair/releases/latest) and drag Velair to Applications.
-Since v0.5.4 the builds are signed and notarized by Apple, so it opens like any other app.
+**macOS** (12 or later, Apple silicon and Intel), with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask josanson/tap/velair
+```
+
+Or download the `.dmg` from the
+[latest release](https://github.com/JoSanson/velair/releases/latest) (`arm64` in the name is for Apple
+silicon) and drag Velair to Applications. The builds are signed and notarized by Apple, so it opens
+like any other app.
 
 **Windows**: run the `.exe` installer. SmartScreen may warn about an unknown publisher: More info →
 Run anyway.
