@@ -3,6 +3,7 @@ import { useMemo, type PointerEvent } from 'react';
 import { dispatch, invoke } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useShell } from '../../lib/store';
+import { ChosenIcon } from '../Favicon';
 import { InlineEdit } from '../InlineEdit';
 import { useFlip } from '../useFlip';
 import type { DragItem } from './dnd';
@@ -81,7 +82,7 @@ function FolderRow({ folder, depth, container, index, onDragStart }: RowProps) {
       data-dnd-depth={depth}
     >
       <span className={styles.folderIcon} aria-hidden="true">
-        {folder.emoji ?? <FolderGlyph open={!folder.collapsed} />}
+        {folder.emoji ? <ChosenIcon icon={folder.emoji} /> : <FolderGlyph open={!folder.collapsed} />}
       </span>
       {editing ? (
         <InlineEdit

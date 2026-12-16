@@ -285,3 +285,37 @@ test('"Change icon" from the hover sidebar opens the picker in the hover sidebar
   await expect(overlay.getByTestId('emoji-picker')).toBeVisible();
   await expect(velair.shell.getByTestId('emoji-picker')).toHaveCount(0);
 });
+
+test('an image of your own becomes the icon of a tab', async ({ velair, fixtures }) => {
+  const tab = await velair.openTab(`${fixtures}/page/OwnIcon`);
+  await velair.app.evaluate((_electron, tabId) => {
+    type Item = { click?: () => void };
+    const g = globalThis as unknown as {
+      __velair: {
+        ctx: { windows: { main: { win: Electron.BrowserWindow } | null } };
+        sidebarMenu: (kind: string, id: string, asker: Electron.WebContents) => Item[];
+      };
+    };
+    const asker = g.__velair.ctx.windows.main?.win.webContents;
+    if (!asker) throw new Error('no main window');
+    g.__velair.sidebarMenu('tab', tabId, asker)[1]?.click?.();
+  }, tab);
+  await expect(velair.shell.getByTestId('emoji-picker')).toBeVisible();
+  // A 1x1 PNG: whatever is picked is redrawn as a small square PNG kept with the tab.
+  await velair.shell.getByTestId('emoji-image-input').setInputFiles({
+    name: 'icon.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await expect
+    .poll(async () => {
+      const tabs = (await velair.state()).tabs as Record<string, { emoji: string | null }>;
+      return tabs[tab]?.emoji?.slice(0, 22);
+    })
+    .toBe('data:image/png;base64,');
+  await expect(velair.shell.locator(`[data-tab-id="${tab}"]`).getByTestId('image-icon')).toBeVisible();
+  await velair.shot('42-own-image-icon');
+});

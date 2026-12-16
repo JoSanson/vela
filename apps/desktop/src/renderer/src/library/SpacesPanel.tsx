@@ -1,6 +1,6 @@
 import { displayTitle, pinnedTree, rootSpaceId, todayTabs, type Id, type Tab } from '@velair/core';
 import type { CSSProperties } from 'react';
-import { Favicon } from '../components/Favicon';
+import { ChosenIcon, Favicon } from '../components/Favicon';
 import { Icon } from '../components/Icon';
 import { dispatch, invoke } from '../lib/api';
 import { useT } from '../lib/i18n';
@@ -71,7 +71,9 @@ export function SpacesPanel({ onClose }: { onClose: () => void }) {
                     <li key={item.folder.id}>
                       <button className={`${styles.colRow} ${styles.colFolder}`} onClick={() => go(id)}>
                         {item.folder.emoji ? (
-                          <span aria-hidden="true">{item.folder.emoji}</span>
+                          <span aria-hidden="true">
+                            <ChosenIcon icon={item.folder.emoji} />
+                          </span>
                         ) : (
                           <Icon name="folder" size={16} />
                         )}

@@ -165,6 +165,7 @@ export function Sidebar({ width, onToggle, floating = false }: Props) {
       {iconPickerFor && pickerTarget && (
         <div className={styles.pickerAnchor}>
           <EmojiPicker
+            allowImage
             value={pickerValue}
             onClose={() => setIconPickerFor(null)}
             onPick={(emoji) => {
