@@ -1,6 +1,7 @@
 import { activeItemId, pickNextActive, rootSpaceId, type Id } from '@velair/core';
 import { BrowserWindow, screen, type Rectangle } from 'electron';
 import type { AppContext } from '../context';
+import type { MainWindow } from './mainWindow';
 import { activateInWindow } from '../tabs/shadows';
 
 const GHOST_WIDTH = 300;
@@ -15,14 +16,18 @@ const GRAB_Y = 18;
 export class TearOff {
   private ghost: BrowserWindow | null = null;
   private ghostTab: Id | null = null;
+  /** Keeps the hover sidebar up while a tab dragged from it is outside (the pointer has left it). */
+  private releaseSidebar: (() => void) | null = null;
 
   constructor(private readonly ctx: AppContext) {}
 
   async drag(req: { tabId: Id; x: number; y: number } | null, source: Electron.WebContents): Promise<void> {
     if (!req || !this.canTear(req.tabId)) {
       this.hideGhost();
+      this.letSidebarGo();
       return;
     }
+    if (this.fromHoverSidebar(source)) this.releaseSidebar ??= this.ctx.overlay.sidebarHold.hold();
     if (this.windowAt(req)) {
       this.ghost?.hide();
       return;
@@ -37,8 +42,9 @@ export class TearOff {
 
   async drop(req: { tabId: Id; x: number; y: number }, source: Electron.WebContents): Promise<void> {
     this.hideGhost();
-    const { store, windows } = this.ctx;
-    const from = windows.byShell(source);
+    this.letSidebarGo();
+    const { store } = this.ctx;
+    const from = this.windowOf(source);
     if (!from || !this.canTear(req.tabId)) return;
     const target = this.windowAt(req);
     if (target === from) return;
@@ -82,6 +88,24 @@ export class TearOff {
     activateInWindow(this.ctx, tabId, spaceId);
   }
 
+  /** The window a drag started in: its shell, or the hover sidebar, which is a view of its own. */
+  private windowOf(source: Electron.WebContents): MainWindow | undefined {
+    return (
+      this.ctx.windows.byShell(source) ??
+      (this.fromHoverSidebar(source) ? this.ctx.overlay.host : null) ??
+      undefined
+    );
+  }
+
+  private fromHoverSidebar(source: Electron.WebContents): boolean {
+    return this.ctx.overlay.view?.webContents.id === source.id;
+  }
+
+  private letSidebarGo(): void {
+    this.releaseSidebar?.();
+    this.releaseSidebar = null;
+  }
+
   private canTear(tabId: Id): boolean {
     const tab = this.ctx.store.state.tabs[tabId];
     return !!tab && !tab.shadowOf;
@@ -100,7 +124,7 @@ export class TearOff {
     const state = this.ctx.store.state;
     const tab = state.tabs[tabId];
     const theme = tab?.spaceId ? state.spaces[tab.spaceId]?.theme : undefined;
-    const from = this.ctx.windows.byShell(source)?.win.getBounds() ?? { width: 1200, height: 800 };
+    const from = this.windowOf(source)?.win.getBounds() ?? { width: 1200, height: 800 };
     const height = Math.round((GHOST_WIDTH * from.height) / from.width);
     const page = this.pageShown(tabId, source);
     const shot = await this.ctx.tabs.capture(page, GHOST_WIDTH * 2);
@@ -133,7 +157,7 @@ export class TearOff {
 
   /** The page the source window shows for a sidebar item: its own shadow, else the tab itself. */
   private pageShown(tabId: Id, source: Electron.WebContents): Id {
-    const spaceId = this.ctx.windows.byShell(source)?.spaceId;
+    const spaceId = this.windowOf(source)?.spaceId;
     const active = spaceId ? this.ctx.store.state.spaces[spaceId]?.activeTabId : undefined;
     return active && this.ctx.store.state.tabs[active]?.shadowOf === tabId ? active : tabId;
   }
