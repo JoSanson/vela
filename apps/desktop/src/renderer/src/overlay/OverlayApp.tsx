@@ -9,12 +9,14 @@ import { PeekChrome } from './PeekChrome';
 import { AuthPromptView } from './AuthPrompt';
 import { AutofillPopover, SavePasswordView } from './Autofill';
 import { ExternalPromptView } from './ExternalPrompt';
+import { PasskeyPromptView } from './PasskeyPrompt';
 import { PermissionPromptView } from './PermissionPrompt';
 import { UpdateNotes, type UpdateNotesPayload } from './UpdateNotes';
 import type {
   AuthPrompt,
   AutofillPrompt,
   ExternalPrompt,
+  PasskeyPrompt,
   PermissionPrompt,
   SavePasswordPrompt,
 } from '@velair/shared';
@@ -95,6 +97,7 @@ export function OverlayApp() {
       )}
       {view.kind === 'authPrompt' && <AuthPromptView initial={view.payload as AuthPrompt} />}
       {view.kind === 'externalPrompt' && <ExternalPromptView initial={view.payload as ExternalPrompt} />}
+      {view.kind === 'passkeyPrompt' && <PasskeyPromptView initial={view.payload as PasskeyPrompt} />}
       {view.kind === 'autofill' && <AutofillPopover initial={view.payload as AutofillPrompt} />}
       {view.kind === 'savePassword' && <SavePasswordView initial={view.payload as SavePasswordPrompt} />}
       {view.kind === 'updateNotes' && <UpdateNotes payload={view.payload as UpdateNotesPayload} />}

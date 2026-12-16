@@ -31,6 +31,7 @@
 .root[data-kind='permissionPrompt'] .backdrop,
 .root[data-kind='authPrompt'] .backdrop,
 .root[data-kind='externalPrompt'] .backdrop,
+.root[data-kind='passkeyPrompt'] .backdrop,
 .root[data-kind='toast'] .backdrop,
 .root[data-kind='autofill'] .backdrop,
 .root[data-kind='savePassword'] .backdrop,

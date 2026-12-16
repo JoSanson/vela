@@ -398,6 +398,10 @@ export function registerCoreHandlers(ctx: AppContext): void {
     ctx.external.respond(id, allow, remember);
     return undefined;
   });
+  handle('passkey/respond', 'shell', ({ id, credentialId }) => {
+    ctx.passkeys.respond(id, credentialId);
+    return undefined;
+  });
   handle('tab/openPath', 'shell', ({ path }) => {
     if (!path.startsWith('/') && !/^[a-zA-Z]:[\\/]/.test(path)) return null;
     return tabs.openRaw(pathToFileURL(path).toString());

@@ -28,6 +28,17 @@ export type PermissionDecider = (
 
 let decider: PermissionDecider = () => Promise.resolve('deny');
 
+type PasskeyChooser = (
+  site: string,
+  accounts: readonly Electron.WebAuthnAccount[],
+  done: (credentialId?: string) => void,
+) => void;
+let passkeyChooser: PasskeyChooser = (_site, _accounts, done) => done();
+
+export function setPasskeyChooser(fn: PasskeyChooser): void {
+  passkeyChooser = fn;
+}
+
 /**
  * A screen capture goes through the permission handler and then the display media handler. The
  * answer to the first is kept for the second, so "allow, don't remember" is one prompt, not two.
@@ -39,6 +50,10 @@ export function setPermissionDecider(fn: PermissionDecider): void {
 }
 
 export function hardenSession(ses: Session): void {
+  // Without a listener Chromium cancels the sign-in as soon as an authenticator holds an account.
+  ses.on('select-webauthn-account', (_event, details, callback) => {
+    passkeyChooser(details.relyingPartyId, details.accounts, (credentialId) => callback(credentialId));
+  });
   ses.setPermissionRequestHandler((wc, permission, callback, details) => {
     if (ALWAYS_ALLOW.has(permission)) return callback(true);
     if (ALWAYS_DENY.has(permission)) return callback(false);
