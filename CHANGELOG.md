@@ -6,6 +6,10 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- "Change icon…", "Rename…" and "New folder" did nothing when the menu was opened from the sidebar shown by hovering the left edge, and acted on the wrong window when several were open.
+
 ## [0.5.10] - 2026-12-16
 
 ### Fixed

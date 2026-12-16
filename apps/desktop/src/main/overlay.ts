@@ -25,6 +25,7 @@ export class OverlayManager {
   readonly sidebarHold = new HoverHold(() => {
     if (this.current.kind === 'sidebar' && !this.pointerOverView()) this.hide();
   });
+  private editingRelease: (() => void) | null = null;
   private hideHooks: ((kind: OverlayKind) => void)[] = [];
   private onceHooks: (() => void)[] = [];
   private detachTimer: NodeJS.Timeout | null = null;
@@ -129,6 +130,7 @@ export class OverlayManager {
     const wasVisible = this.visible;
     const wasKind = this.current.kind;
     this.current = { kind: 'none', payload: null };
+    this.setSidebarEditing(false);
     emit(this.view.webContents, 'overlay/changed', this.current);
     if (this.visible && host && !host.win.isDestroyed()) {
       // Detach a beat later so the renderer can play its 90 ms exit; a show() in between cancels it.
@@ -154,6 +156,17 @@ export class OverlayManager {
     const active = host ? this.tabs.state.spaces[host.spaceId]?.activeTabId : null;
     if (active) this.tabs.focusTab(active);
     else host?.win.webContents.focus();
+  }
+
+  /** A rename field or the icon picker is open in the hover sidebar: it stays up until that is done. */
+  setSidebarEditing(editing: boolean): void {
+    if (editing) {
+      if (this.current.kind === 'sidebar') this.editingRelease ??= this.sidebarHold.hold();
+      return;
+    }
+    const release = this.editingRelease;
+    this.editingRelease = null;
+    release?.();
   }
 
   /** The overlay page asks to close (pointer left, Escape, backdrop): not while the sidebar is held. */

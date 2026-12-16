@@ -1,6 +1,6 @@
 import { createFolder, rootSpaceId, type Id } from '@velair/core';
 import { useCallback, useEffect, useRef, useState, type WheelEvent } from 'react';
-import { dispatch, velair } from '../../lib/api';
+import { dispatch, invoke, velair } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useShell } from '../../lib/store';
 import { EmojiPicker } from '../EmojiPicker';
@@ -30,6 +30,11 @@ export function Sidebar({ width, onToggle, floating = false }: Props) {
   const iconPickerFor = useShell((s) => s.iconPickerFor);
   const setIconPickerFor = useShell((s) => s.setIconPickerFor);
   const setEditing = useShell((s) => s.setEditingItem);
+  const editingOpen = useShell((s) => s.editingItemId !== null || s.iconPickerFor !== null);
+  useEffect(() => {
+    // The hover sidebar closes when the pointer leaves it: not under a field the user is typing in.
+    if (floating) void invoke('overlay/sidebarEditing', { editing: editingOpen });
+  }, [floating, editingOpen]);
   const [peek, setPeek] = useState(false);
   const t = useT();
   const [slide, setSlide] = useState<'left' | 'right' | null>(null);

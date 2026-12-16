@@ -30,7 +30,23 @@ function moveToSpaceItems(ctx: AppContext, tabId: Id): MenuItemConstructorOption
     });
 }
 
-export function sidebarMenu(ctx: AppContext, kind: ContextMenuKind, id?: Id): MenuItemConstructorOptions[] {
+/**
+ * `asker` is the sidebar the menu was opened from: its window's shell or the hover sidebar. What a
+ * menu item opens (rename field, icon picker, new folder) must appear there, not in the main window.
+ */
+export function sidebarMenu(
+  ctx: AppContext,
+  kind: ContextMenuKind,
+  id?: Id,
+  asker?: WebContents,
+): MenuItemConstructorOptions[] {
+  const inSidebar = (command: string, payload?: unknown): void => {
+    const hover = asker && ctx.overlay.view?.webContents.id === asker.id;
+    // Held before the menu lets go of it: the pointer is over the menu, not the sidebar.
+    if (hover) ctx.overlay.setSidebarEditing(true);
+    if (asker && !asker.isDestroyed()) emit(asker, 'ui/command', { id: command, payload });
+    else toShell(ctx, command, payload);
+  };
   const { store, tabs } = ctx;
   const t = ctx.i18n.t;
   const state = store.state;
@@ -43,8 +59,8 @@ export function sidebarMenu(ctx: AppContext, kind: ContextMenuKind, id?: Id): Me
     const isPinned = tab.kind === 'pinned';
     const isFav = tab.kind === 'favorite';
     return [
-      { label: t('menu.context.rename'), click: () => toShell(ctx, 'renameItem', { id }) },
-      { label: t('menu.context.changeIcon'), click: () => toShell(ctx, 'pickIcon', { id }) },
+      { label: t('menu.context.rename'), click: () => inSidebar('renameItem', { id }) },
+      { label: t('menu.context.changeIcon'), click: () => inSidebar('pickIcon', { id }) },
       { type: 'separator' },
       isFav
         ? {
@@ -124,11 +140,11 @@ export function sidebarMenu(ctx: AppContext, kind: ContextMenuKind, id?: Id): Me
     const folder = state.folders[id];
     if (!folder) return [];
     return [
-      { label: t('menu.context.rename'), click: () => toShell(ctx, 'renameItem', { id }) },
-      { label: t('menu.context.changeIcon'), click: () => toShell(ctx, 'pickIcon', { id }) },
+      { label: t('menu.context.rename'), click: () => inSidebar('renameItem', { id }) },
+      { label: t('menu.context.changeIcon'), click: () => inSidebar('pickIcon', { id }) },
       {
         label: t('menu.context.newFolderInside'),
-        click: () => toShell(ctx, 'newFolder', { parentFolderId: id }),
+        click: () => inSidebar('newFolder', { parentFolderId: id }),
       },
       { type: 'separator' },
       { label: t('menu.context.deleteFolder'), click: () => store.dispatch({ type: 'folder/delete', id }) },
@@ -144,7 +160,7 @@ export function sidebarMenu(ctx: AppContext, kind: ContextMenuKind, id?: Id): Me
         click: () => ctx.overlay.show('spaceEditor', { spaceId: rootId }),
       },
       { label: t('menu.context.newSpace'), click: () => ctx.overlay.show('spaceEditor', { spaceId: 'new' }) },
-      { label: t('menu.context.newFolder'), click: () => toShell(ctx, 'newFolder', {}) },
+      { label: t('menu.context.newFolder'), click: () => inSidebar('newFolder', {}) },
       { type: 'separator' },
       {
         label: t('menu.context.clearToday'),
@@ -189,7 +205,7 @@ export function sidebarMenu(ctx: AppContext, kind: ContextMenuKind, id?: Id): Me
   }
 
   if (kind === 'pinnedArea' || kind === 'today') {
-    return [{ label: t('menu.context.newFolder'), click: () => toShell(ctx, 'newFolder', {}) }];
+    return [{ label: t('menu.context.newFolder'), click: () => inSidebar('newFolder', {}) }];
   }
 
   if (kind === 'urlPill') {
@@ -229,12 +245,12 @@ export function showSidebarMenu(
   id: Id | undefined,
   wc: WebContents,
 ): void {
-  const template = sidebarMenu(ctx, kind, id);
+  const template = sidebarMenu(ctx, kind, id, wc);
   if (template.length === 0) return;
-  const win = ctx.windows.main?.win;
+  const hover = ctx.overlay.view?.webContents.id === wc.id;
+  const win = (ctx.windows.byShell(wc) ?? (hover ? ctx.overlay.host : null) ?? ctx.windows.main)?.win;
   if (!win) return;
   Menu.buildFromTemplate(template).popup({ window: win, callback: ctx.overlay.sidebarHold.hold() });
-  void wc;
 }
 
 /** Right-click inside web content. */

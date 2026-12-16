@@ -253,3 +253,35 @@ test.describe('spaces', () => {
     expect(st.activeSpaceId).toBe(st.spaceOrder[0]);
   });
 });
+
+test('"Change icon" from the hover sidebar opens the picker in the hover sidebar', async ({
+  velair,
+  fixtures,
+}) => {
+  const tab = await velair.openTab(`${fixtures}/page/HoverIcon`);
+  await velair.shell.evaluate(
+    (r) =>
+      (
+        window as unknown as { velair: { invoke: (c: string, r: unknown) => Promise<unknown> } }
+      ).velair.invoke('overlay/show', r),
+    { kind: 'sidebar', payload: { width: 260 } },
+  );
+  const overlay = await velair.overlay();
+  await expect(overlay.locator('[data-floating="true"]')).toBeVisible();
+  // The native menu cannot be clicked from a test: its "Change icon…" item is run directly, asked
+  // for by the hover sidebar's own page as a right-click there does.
+  await velair.app.evaluate((_electron, tabId) => {
+    type Item = { click?: () => void };
+    const g = globalThis as unknown as {
+      __velair: {
+        ctx: { overlay: { view: { webContents: Electron.WebContents } | null } };
+        sidebarMenu: (kind: string, id: string, asker: Electron.WebContents) => Item[];
+      };
+    };
+    const asker = g.__velair.ctx.overlay.view?.webContents;
+    if (!asker) throw new Error('no overlay view');
+    g.__velair.sidebarMenu('tab', tabId, asker)[1]?.click?.();
+  }, tab);
+  await expect(overlay.getByTestId('emoji-picker')).toBeVisible();
+  await expect(velair.shell.getByTestId('emoji-picker')).toHaveCount(0);
+});
