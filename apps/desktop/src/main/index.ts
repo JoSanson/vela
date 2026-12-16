@@ -13,7 +13,12 @@ import {
   type Id,
   originOf,
 } from '@velair/core';
-import { resolveShortcuts, unreservedOf, type BrowserImportSourceId } from '@velair/shared';
+import {
+  resolveShortcuts,
+  unreservedOf,
+  type BrowserImportSourceId,
+  type ContextMenuKind,
+} from '@velair/shared';
 import { app, crashReporter, dialog, session } from 'electron';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,7 +36,7 @@ import { installMenu } from './menu';
 import { I18n } from './i18n';
 import { OverlayManager } from './overlay';
 import { PeekManager } from './peek';
-import { installPageContextMenu } from './contextMenu';
+import { installPageContextMenu, sidebarMenu } from './contextMenu';
 import { installFind } from './find';
 import { LittleWindow } from './windows/littleWindow';
 import { BoostsRepo, DownloadsRepo, FaviconsRepo, PermissionsRepo } from './db/repos';
@@ -437,6 +442,8 @@ async function boot(): Promise<void> {
       sweep: () => sweepers?.sleepNow(),
       ctx: c,
       runCommand: (id: string, payload?: unknown) => runCommand(c, id, payload),
+      sidebarMenu: (kind: ContextMenuKind, id: string, asker: Electron.WebContents) =>
+        sidebarMenu(c, kind, id, asker),
     };
   }
 

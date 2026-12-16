@@ -192,6 +192,10 @@ export function registerCoreHandlers(ctx: AppContext): void {
     overlay.show(kind, payload);
     return undefined;
   });
+  handle('overlay/sidebarEditing', 'shell', ({ editing }, event) => {
+    if (overlay.view?.webContents.id === event.sender.id) overlay.setSidebarEditing(editing);
+    return undefined;
+  });
   handle('overlay/hide', 'shell', () => {
     overlay.requestHide();
     return undefined;

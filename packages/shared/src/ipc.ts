@@ -384,6 +384,8 @@ export interface IpcInvokeMap {
 
   'overlay/show': { req: { kind: OverlayKind; payload?: unknown }; res: undefined };
   'overlay/hide': { req: undefined; res: undefined };
+  /** The hover sidebar reports an open rename field or icon picker, so it is not closed under it. */
+  'overlay/sidebarEditing': { req: { editing: boolean }; res: undefined };
 
   'suggest/query': { req: { query: string; siteId?: string }; res: SuggestionResult };
   /** `spaceId` restricts to pages visited from that Space (D030); omitted = everything. */
