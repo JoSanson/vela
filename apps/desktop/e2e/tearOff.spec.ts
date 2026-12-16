@@ -64,6 +64,18 @@ test('a Today tab dropped outside the window tears off into a new window on the 
   await velair.shot('40-tear-off-new-window');
 });
 
+test('a tab dragged from the hover sidebar tears off too', async ({ velair, fixtures }) => {
+  const a = await velair.openTab(`${fixtures}/page/HoverTearA`);
+  await velair.openTab(`${fixtures}/page/HoverTearB`);
+  const p = await pointOutside(velair);
+  // The hover sidebar is the overlay view, not the window's shell: its drop must count the same.
+  await invoke(velair.shell, 'overlay/show', { kind: 'sidebar', payload: { width: 260 } });
+  const overlay = await velair.overlay();
+  await invoke(overlay, 'tab/dragOut', { tabId: a, ...p });
+  await invoke(overlay, 'tab/dropOut', { tabId: a, ...p });
+  await expect.poll(() => windowCount(velair)).toBe(2);
+});
+
 test('⌘N opens the same Space with a Today of its own, and closing it folds the Today back', async ({
   velair,
   fixtures,
