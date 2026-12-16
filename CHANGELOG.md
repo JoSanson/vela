@@ -6,6 +6,8 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.10] - 2026-12-16
+
 ### Fixed
 
 - A tab dragged out of the sidebar shown by hovering the left edge did not open in a new window.
