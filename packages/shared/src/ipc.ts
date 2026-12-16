@@ -135,6 +135,14 @@ export interface ExternalPrompt {
   host: string;
 }
 
+/** A site asked for a passkey and the authenticator holds these accounts for it. */
+export interface PasskeyPrompt {
+  id: string;
+  /** The relying party the passkeys belong to, e.g. `github.com`. */
+  site: string;
+  accounts: { credentialId: string; name: string; displayName: string }[];
+}
+
 /** A stored login, never with its secret (secrets leave main only to fill a field). */
 export interface CredentialSummary {
   id: string;
@@ -476,6 +484,8 @@ export interface IpcInvokeMap {
   'app/openFile': { req: undefined; res: Id | null };
   'auth/respond': { req: { id: string; username: string | null; password: string | null }; res: undefined };
   'external/respond': { req: { id: string; allow: boolean; remember: boolean }; res: undefined };
+  /** `credentialId: null` cancels the sign-in. */
+  'passkey/respond': { req: { id: string; credentialId: string | null }; res: undefined };
   'tab/openPath': { req: { path: string }; res: Id | null };
   'downloads/pickDir': { req: undefined; res: string | null };
   'privacy/clear': { req: ClearDataRequest; res: undefined };
@@ -508,6 +518,7 @@ export type OverlayKind =
   | 'permissionPrompt'
   | 'authPrompt'
   | 'externalPrompt'
+  | 'passkeyPrompt'
   | 'toast'
   | 'autofill'
   | 'savePassword'
@@ -532,6 +543,7 @@ export interface IpcEventMap {
   'permissions/prompt': PermissionPrompt;
   'auth/prompt': AuthPrompt;
   'external/prompt': ExternalPrompt;
+  'passkey/prompt': PasskeyPrompt;
   'credentials/autofill': AutofillPrompt | null;
   'credentials/savePrompt': SavePasswordPrompt;
   /** Main → page preload: fill the focused login form. */

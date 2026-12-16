@@ -51,7 +51,8 @@ import { AuthManager } from './auth';
 import { CredentialsManager } from './credentials';
 import { SafeBrowsing } from './safeBrowsing';
 import { ExternalLinkManager } from './externalLinks';
-import { setPermissionDecider } from './security';
+import { PasskeyPrompts } from './passkeys';
+import { setPasskeyChooser, setPermissionDecider } from './security';
 import { PrefsStore } from './prefs';
 import { installInternalProtocol, registerInternalScheme } from './protocol';
 import { hardenSession, installAppSecurity } from './security';
@@ -254,6 +255,8 @@ async function boot(): Promise<void> {
     originOf(tabs.webContents(tabId)?.getURL() ?? ''),
   );
   tabs.onExternalScheme = (tabId, url) => external.request(tabId, url);
+  const passkeys = new PasskeyPrompts(overlay);
+  setPasskeyChooser((site, accounts, done) => passkeys.choose(site, accounts, done));
   const credentials = new CredentialsManager(db, overlay, tabs, (tabId) =>
     isEphemeralSpace(store.state, store.state.tabs[tabId]?.spaceId),
   );
@@ -361,6 +364,7 @@ async function boot(): Promise<void> {
     permissions,
     auth,
     external,
+    passkeys,
     credentials,
     safeBrowsing,
     i18n,
@@ -460,6 +464,7 @@ async function boot(): Promise<void> {
     if (kind === 'permissionPrompt') permissions.dismissAll();
     if (kind === 'authPrompt') auth.dismissAll();
     if (kind === 'externalPrompt') external.dismissAll();
+    if (kind === 'passkeyPrompt') passkeys.dismissAll();
     if (kind === 'autofill') credentials.dismissAll();
   });
   auth.install();

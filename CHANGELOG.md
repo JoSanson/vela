@@ -6,6 +6,10 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Passkeys: when a security key (or Touch ID, once enabled) holds several accounts for a site, Velair asks which one to use. Before, the sign-in was cancelled.
+
 ## [0.5.10] - 2026-12-16
 
 ### Fixed
