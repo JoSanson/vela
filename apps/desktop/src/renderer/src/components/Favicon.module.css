@@ -57,3 +57,13 @@
     animation: none !important;
   }
 }
+
+/* The user's own image: shown as it is, without the plate site icons get on dark sidebars. */
+.chosen {
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  border-radius: 4px;
+  object-fit: contain;
+  vertical-align: middle;
+}

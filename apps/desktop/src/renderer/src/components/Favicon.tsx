@@ -1,4 +1,4 @@
-import { hostOf, type Tab } from '@velair/core';
+import { hostOf, isImageIcon, type Tab } from '@velair/core';
 import { useState, type ReactNode } from 'react';
 import { useT } from '../lib/i18n';
 import { Icon, type IconName } from './Icon';
@@ -40,12 +40,32 @@ export function faviconSrc(url: string): string {
     : url;
 }
 
+/** An icon the user chose for a tab or a folder: an emoji, or an image of their own. */
+export function ChosenIcon({ icon }: { icon: string }) {
+  return isImageIcon(icon) ? (
+    <img className={styles.chosen} src={icon} alt="" draggable={false} data-testid="image-icon" />
+  ) : (
+    <>{icon}</>
+  );
+}
+
 export function Favicon({ tab, size = 16 }: Props) {
   const [broken, setBroken] = useState(false);
   const t = useT();
   const style = { width: size, height: size, fontSize: size * 0.75 };
   let inner: ReactNode;
-  if (tab.emoji) {
+  if (isImageIcon(tab.emoji)) {
+    inner = (
+      <img
+        className={styles.chosen}
+        style={style}
+        src={tab.emoji}
+        alt=""
+        draggable={false}
+        data-testid="image-icon"
+      />
+    );
+  } else if (tab.emoji) {
     inner = (
       <span className={styles.emoji} style={style} aria-hidden="true">
         {tab.emoji}

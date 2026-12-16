@@ -143,6 +143,7 @@ export const shell = {
   'shell.emojiPicker.title': 'Choisir une icône',
   'shell.emojiPicker.placeholder': 'Saisissez ou collez un emoji…',
   'shell.emojiPicker.reset': 'Réinitialiser',
+  'shell.emojiPicker.image': 'Utiliser une image…',
   'shell.emojiPicker.use': 'Utiliser {emoji}',
   'shell.emojiPicker.set.smileys': 'Smileys',
   'shell.emojiPicker.set.objects': 'Objets',

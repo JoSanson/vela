@@ -1,6 +1,7 @@
 import type { MessageKey } from '@velair/shared';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n';
+import { imageIconFromFile } from '../lib/imageIcon';
 import styles from './EmojiPicker.module.css';
 
 const SETS: { name: MessageKey; emojis: string }[] = [
@@ -19,12 +20,15 @@ interface Props {
   onPick: (emoji: string | null) => void;
   onClose: () => void;
   allowClear?: boolean;
+  /** Offer "use an image": the caller's `onPick` then receives an inline PNG instead of an emoji. */
+  allowImage?: boolean;
 }
 
-export function EmojiPicker({ value, onPick, onClose, allowClear = true }: Props) {
+export function EmojiPicker({ value, onPick, onClose, allowClear = true, allowImage = false }: Props) {
   const t = useT();
   const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onDown = (e: MouseEvent): void => {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
@@ -72,6 +76,25 @@ export function EmojiPicker({ value, onPick, onClose, allowClear = true }: Props
           </button>
         )}
       </div>
+      {allowImage && (
+        <>
+          <button className={styles.customRow} onClick={() => fileRef.current?.click()}>
+            {t('shell.emojiPicker.image')}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            data-testid="emoji-image-input"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void imageIconFromFile(file).then((icon) => icon && onPick(icon));
+            }}
+          />
+        </>
+      )}
       {isCustomEmoji && (
         <button className={styles.customRow} onClick={() => onPick(custom)}>
           {useBefore}

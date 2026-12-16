@@ -6,6 +6,14 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- "Change icon…", "Rename…" and "New folder" did nothing when the menu was opened from the sidebar shown by hovering the left edge, and acted on the wrong window when several were open.
+
+### Added
+
+- An image of your own as the icon of a tab or a folder: "Change icon…" → "Use an image…" (PNG, JPEG, WebP, GIF, SVG…).
+
 ## [0.5.10] - 2026-12-16
 
 ### Fixed

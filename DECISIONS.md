@@ -508,3 +508,13 @@ Left open, knowingly:
   cannot ship in an open-source binary, hence a relay server.
 The patch on electron-chrome-extensions makes a version bump of that library fail to install until
 the patch is redone or the check exists upstream: intended.
+
+## D050 — An image of your own as a tab or folder icon is kept inline
+
+"Change icon…" offered emoji only. A picked image (anything Chromium decodes) is redrawn by the
+sidebar as a 64 px square PNG, whole and centred, and stored where the emoji was, as a
+`data:image/png;base64,…` value. Reasons: it travels with the state (backup, export, second window)
+with no file to keep in step, it needs no new protocol endpoint or IPC, and a few kilobytes per
+customised item is negligible. Only that exact shape, under 96 KB, is drawn as an image
+(`isImageIcon` in core): any other text in the field stays text, so an imported file cannot make the
+sidebar load an address. Spaces keep emoji only, their icon is also used in native menus.
