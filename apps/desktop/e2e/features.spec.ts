@@ -1127,3 +1127,22 @@ test.describe('daily-driver compatibility', () => {
     await expect(velair.shell.getByTestId('find-bar')).toBeVisible();
   });
 });
+
+test.describe('browser identity', () => {
+  test('a cross-site iframe sees the same Chrome user agent as its page', async ({ velair, fixtures }) => {
+    await velair.openTab(`${fixtures}/page/Identity`);
+    const page = await velair.tabPage('/page/Identity');
+    const other = `${fixtures.replace('127.0.0.1', 'localhost')}/page/Framed`;
+    await page.evaluate((src) => {
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      document.body.appendChild(frame);
+    }, other);
+    await expect.poll(() => page.frames().some((f) => f.url() === other)).toBe(true);
+    const framed = page.frames().find((f) => f.url() === other);
+    const top = await page.evaluate(() => navigator.userAgent);
+    expect(top).toMatch(/Chrome\/\d+\.0\.0\.0 Safari/);
+    expect(top).not.toMatch(/Electron|Velair/);
+    expect(await framed?.evaluate(() => navigator.userAgent)).toBe(top);
+  });
+});
