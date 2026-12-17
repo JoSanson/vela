@@ -6,6 +6,12 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.12] - 2026-12-17
+
+### Security
+
+- Engine updated to Electron 45.8.1 (Chromium 156.0.8078.157).
+
 ## [0.5.11] - 2026-12-16
 
 ### Added
