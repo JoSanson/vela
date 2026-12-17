@@ -6,9 +6,15 @@ All notable changes to Velair are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.11] - 2026-12-16
+
 ### Added
 
 - Passkeys: when a security key (or Touch ID, once enabled) holds several accounts for a site, Velair asks which one to use. Before, the sign-in was cancelled.
+
+### Security
+
+- Engine updated to Electron 45.8.0 (Chromium 156.0.8078.149).
 
 ## [0.5.10] - 2026-12-16
 
