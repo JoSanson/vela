@@ -21,6 +21,15 @@ export class SessionManager {
   private configured = new Set<string>();
   private configurators: SessionConfigurator[] = [];
 
+  /**
+   * On the fallback, not per session: `ses.setUserAgent` rewrites the request header everywhere but
+   * leaves `navigator.userAgent` of cross-origin iframes on the fallback, so a Turnstile frame saw
+   * `Electron/x` in JS against a Chrome header and Cloudflare never let the challenge pass.
+   */
+  constructor() {
+    app.userAgentFallback = chromeLikeUserAgent();
+  }
+
   addConfigurator(fn: SessionConfigurator): void {
     this.configurators.push(fn);
     for (const partition of this.configured) fn(session.fromPartition(partition), partition);
@@ -34,7 +43,6 @@ export class SessionManager {
     const ses = session.fromPartition(partition);
     if (!this.configured.has(partition)) {
       this.configured.add(partition);
-      ses.setUserAgent(chromeLikeUserAgent());
       for (const fn of this.configurators) fn(ses, partition);
     }
     return ses;
