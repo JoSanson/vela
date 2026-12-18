@@ -1,6 +1,6 @@
 {
   "name": "velair-monorepo",
-  "version": "0.5.12",
+  "version": "0.5.13",
   "private": true,
   "description": "Velair — the open-source Arc browser alternative: Chromium-based, Spaces, vertical tabs, command bar",
   "license": "GPL-3.0-or-later",
