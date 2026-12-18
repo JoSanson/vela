@@ -59,19 +59,19 @@ jobs:
     # CI (≤ 45 min) + release (≤ 60 min), each possibly retried once.
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5.1.0
         with:
           ref: main
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
 
       # No pnpm cache: when Electron is already current nothing is installed, the store never
       # exists and the post-step cache save errors out. setup-node v5 enables it on its own from
       # `packageManager`, hence the explicit opt-out.
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5.0.0
         with:
-          node-version: 22
+          node-version: 22.24.0
           package-manager-cache: false
 
       - name: Finish an engine release left halfway

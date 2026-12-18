@@ -12,12 +12,12 @@ onlyBuiltDependencies:
 # Remove an entry once the parent depends on a fixed version by itself.
 overrides:
   # electron-chrome-web-store 0.13 still asks for ^0.5.16; unzips extensions at run time.
-  adm-zip: ^0.6.1
+  adm-zip: 0.6.1
   # @electron/rebuild 4 asks for ^12; 13 is the first with a patched tar (>= 8.0.2).
-  node-gyp: ^13.2.0
+  node-gyp: 13.2.0
   # app-builder-lib 26 asks for ^7 (it only calls tar.extract on archives it downloads itself);
   # every node-tar fix since 2026 is 8.x only.
-  tar: ^8.0.2
+  tar: 8.1.10
 
 # The library answers chrome.cookies.* for every extension, whatever its manifest asks: the patch
 # makes those calls require the "cookies" permission. A version bump must come with a new patch
